@@ -1,0 +1,22 @@
+# Core numerics and geometry
+numpy==2.4.6
+scipy==1.17.1
+shapely==2.2.0
+pandas==3.1.2
+pyyaml==6.0.5
+# Optimization (trajectory optimization, MPC)
+casadi==3.8.2
+# Visualization and media
+matplotlib==3.11.2
+imageio==2.38.2
+imageio-ffmpeg==0.8.2
+pillow==13.0.0
+# Report generation (pandoc binary is bundled in the wheel)
+pypandoc_binary==1.17
+typst==0.15.2
+python-docx==1.2.0
+# Testing
+pytest==9.2.0
+pytest-cov==7.1.0
+# This project (src layout)
+-e .

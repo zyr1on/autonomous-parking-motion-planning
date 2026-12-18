@@ -1,0 +1,7 @@
+name: S07_unexpected_obstacle
+description: Dik park sırasında yol üzerine beklenmedik bir engel (koni) eklenir; plan geçersizleşir ve yeniden planlanır.
+layout: {type: slots, angle_deg: 90, slot_width: 2.6, aisle_width: 7.0, entry: reverse}
+vehicle: sedan
+seed: 7
+events:
+  - {type: obstacle_on_path, time: 2.0, path_fraction: 0.55, size: 0.5, lateral: 0.0}

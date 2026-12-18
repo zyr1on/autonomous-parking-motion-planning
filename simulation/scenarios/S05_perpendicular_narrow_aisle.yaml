@@ -1,0 +1,5 @@
+name: S05_perpendicular_narrow_aisle
+description: Dar koridorlu dik park (koridor 4.5 m, yer 2.4 m); zorlanma senaryosu.
+layout: {type: slots, angle_deg: 90, slot_width: 2.4, aisle_width: 4.5, entry: reverse}
+vehicle: sedan
+seed: 5

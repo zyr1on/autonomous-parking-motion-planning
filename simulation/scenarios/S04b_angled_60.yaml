@@ -1,0 +1,5 @@
+name: S04b_angled_60
+description: 60 derece açılı park, ileri giriş (60 derece state lattice yön kümesinde yoktur).
+layout: {type: slots, angle_deg: 60, slot_width: 2.6, aisle_width: 5.5, entry: forward, start_dx: -9.0}
+vehicle: sedan
+seed: 4

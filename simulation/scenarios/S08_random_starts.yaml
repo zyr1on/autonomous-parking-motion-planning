@@ -1,0 +1,6 @@
+name: S08_random_starts
+description: S01 ile aynı park yeri; başlangıç pozu sabit tohumla rastgele değiştirilir (deneylerde N tekrar).
+layout: {type: parallel, gap_factor: 1.5, lane_width: 4.0}
+vehicle: sedan
+seed: 8
+start_jitter: {pos_std: 0.8, yaw_std_deg: 8.0}

@@ -1,0 +1,5 @@
+name: S03_perpendicular_reverse
+description: Dik park, geri giriş (hedef burun koridora bakar).
+layout: {type: slots, angle_deg: 90, slot_width: 2.6, aisle_width: 6.0, entry: reverse}
+vehicle: sedan
+seed: 3

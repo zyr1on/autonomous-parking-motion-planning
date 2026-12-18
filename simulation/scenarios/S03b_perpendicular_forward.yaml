@@ -1,0 +1,5 @@
+name: S03b_perpendicular_forward
+description: Dik park, ileri giriş (aynı yer, farklı hedef yönelimi).
+layout: {type: slots, angle_deg: 90, slot_width: 2.6, aisle_width: 6.0, entry: forward}
+vehicle: sedan
+seed: 3

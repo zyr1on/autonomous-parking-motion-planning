@@ -1,0 +1,5 @@
+name: S12_goal_shift
+description: S03 ile aynı yer; hedef 0.6 m koridora daha yakın ve 8 derece döndürülmüş (hedef yerleşimi değişimi).
+layout: {type: slots, angle_deg: 90, slot_width: 2.6, aisle_width: 6.0, entry: reverse, goal_depth_offset: -0.6, goal_yaw_offset_deg: 8}
+vehicle: sedan
+seed: 12
