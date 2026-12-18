@@ -61,6 +61,22 @@ Tarayıcı panelinde el ile test (2026-12-18, ekran görüntüleriyle doğruland
 
 **Gözlenen bulgu (hata değil):** S07'de TrajOpt + LQR, dinamik tesis: engel planı geçersiz kılınca yeniden planlama Hybrid A* ile yapılıyor ve bu ham yol dinamik tesiste izlenemiyor (çarpışma). Bu durum "geometrik olarak mümkün ≠ izlenebilir" bulgusunun yeniden planlamadaki karşılığıdır (bkz. README §12).
 
+## Planlama gösterimi, aracın önü ve oynatma hızı (2B ve canlı 3B)
+
+Otomatik test: [`tests/test_search_record.py`](../../tests/test_search_record.py). Dört planlayıcıda arama kaydı açıkken üretilen plan, kayıt kapalıyken üretilenle birebir aynıdır. Kayıt, arama kökünden başlayan bir ağaç ve TrajOpt'ta ara çözümler içerir.
+
+El ile kontrol (2026-12-18; 2B gerçek TkAgg penceresi, 3B tarayıcı paneli; ekran görüntüleriyle):
+
+| Kontrol | Sonuç |
+|---|---|
+| Açılışta yalnızca senaryo yüklenir; hiçbir şey kendiliğinden başlamaz (2B, canlı 3B; tekrar oynatıcı duraklatılmış açılır) | ✔ |
+| **Planla + Yürüt** sonrası önce arama ağacı büyür (Hybrid A\*: genişletilen düğümler ve denenen Reeds–Shepp eğrileri; arama yönü yazılır), TrajOpt'ta ara çözümler (2B kahverengi, 3B pembe) ve kesikli Hybrid A\* başlangıç yolu gösterilir, sonra yol başlangıçtan hedefe çizilir; araç bu sırada bekler | ✔ |
+| Yürütme gerçek zamanlıdır (S07: 3.5 s gösterim + 9 s duvar saati → t = 6.5 s yürütme) | ✔ |
+| Yeniden planlanan yol ve beklenmedik engel ancak oluştukları anda görünür; zaman grafikleri imleçle birlikte ilerler | ✔ |
+| Aracın önü: 2B sarı ok; 3B farlar, ön cam, tavanda sarı ok; tavanda mor lidar sensörü, lidar noktaları ve ışınları | ✔ |
+
+**Testte bulunan ve düzeltilen sorunlar:** 3B'de bulunan yol ve TrajOpt ara çözümü 1 piksellik WebGL çizgileri olduğu için arama ağacının içinde kayboluyordu; kalın şerit olarak çiziliyor ve yol çizilirken arama soluklaşıyor. Koyu zeminde kahverengi ve gri seçilmiyordu; 3B'de pembe ve açık gri kullanılıyor. Üstten kamerada harita panellerin altında kalıyordu; görüntü kaydırıldı, lejant açılır kapanır yapıldı. RRT\* kaydında sıfır uzunluklu kenar bir hataya yol açıyordu; düzeltildi.
+
 ## 3B görüntüleyici (tarayıcı panelinde el ile test)
 
 Dosyalar: `simulation/viewer3d/S07_obs0.5_hybrid_astar_lqr_kinematic.html`, `S11_hybrid_astar_lqr_dynamic.html`.

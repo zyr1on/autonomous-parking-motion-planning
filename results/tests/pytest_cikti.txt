@@ -1,19 +1,2 @@
-============================= test session starts =============================
-platform win32 -- Python 3.11.9, pytest-9.2.0, pluggy-1.7.0
-rootdir: C:\Users\Semih\Desktop\autonomous-parking-motion-planning
-configfile: pyproject.toml
-testpaths: tests
-plugins: cov-7.1.0
-collected 71 items
-
-tests\test_control.py .....................                              [ 29%]
-tests\test_core.py .....................                                 [ 59%]
-tests\test_curves.py .....                                               [ 66%]
-tests\test_docs.py .......                                               [ 76%]
-tests\test_gui_walkthrough.py .                                          [ 77%]
-tests\test_lidar.py ....                                                 [ 83%]
-tests\test_planners.py ..........                                        [ 97%]
-tests\test_viz.py ..                                                     [100%]
-
-- generated xml file: C:\Users\Semih\Desktop\autonomous-parking-motion-planning\results\tests\pytest_junit.xml -
-======================== 71 passed in 92.09s (0:01:32) ========================
+........................................................................ [ 80%]
+.................                                                        [100%]

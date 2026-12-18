@@ -23,6 +23,15 @@ PLANNERS = ["hybrid_astar", "state_lattice", "rrt_star", "trajopt"]
 CTRLS = ["pure_pursuit", "stanley", "lqr", "mpc"]
 
 
+# why a controller copes with curvature jumps (used where the best controller is named from the data)
+WHY_BEST = {
+    "pure_pursuit": "Bu denetleyicinin ileri bakış (look-ahead) mesafesi eğrilik sıçramalarını bir ölçüde yumuşatarak izler.",
+    "mpc": "MPC ufuk boyunca referans eğriliğini önizler ve direksiyon hızı sınırını bildiği için sıçramaya önceden dönmeye başlar.",
+    "lqr": "LQR, eğrilik ileri beslemesi ve hıza göre güncellenen kazançlarla sıçramadan sonraki sapmayı hızlı kapatır.",
+    "stanley": "Stanley, ön aks hatasını doğrudan düzelttiği için sıçramadan sonraki sapmayı hızlı kapatır.",
+}
+
+
 def s(name):
     return pd.read_csv(SUM / f"{name}.csv")
 
@@ -195,7 +204,14 @@ def sub_trackability(doc):
     fw_ok = ", ".join(x.split("_")[0] for x in fw[fw.plan_success == 1].scenario)
     fw_fail = ", ".join(x.split("_")[0] for x in fw[fw.plan_success == 0].scenario)
     mp = m[(m.plant == "dynamic") & (m.controller == "mpc")].set_index("planner")
+    lq = m[(m.plant == "dynamic") & (m.controller == "lqr")].set_index("planner")
+    mpc_better = d.loc["hybrid_astar", "mpc"] > d.loc["hybrid_astar", "lqr"] and d.loc["rrt_star", "mpc"] > d.loc["rrt_star", "lqr"]
+    mpc_cmp = ("Önizleme, eğriliği süreksiz planlarda MPC'ye LQR'a göre açık bir üstünlük sağlar." if mpc_better
+               else "Önizlemeye rağmen MPC, eğriliği süreksiz planlarda LQR'dan tutarlı biçimde daha başarılı değildir.")
     ho_tab, ho_ns, ho_text = heldout_controllers()
+    act = s("D3_actuator_sweeps")
+    act_ha = act[(act.tag == "rate") & (act.planner == "hybrid_astar")].groupby("value").success_rate.mean()
+    act_ha.index = act_ha.index.round(2)
     return f"""## 13.2 Geometrik olarak mümkün ≠ izlenebilir (D1, D2, D3)
 
 Bu bölüm projenin ana sorusunu yanıtlar. D1'deki **aynı** planlar, hem ideal kinematik modelde hem de fiziksel tesiste, dört denetleyiciyle yürütülmüştür (Tablo <<tab:exec>>, Şekil <<fig:F04_execution_matrix>>).
@@ -211,14 +227,14 @@ Bulgular şunlardır:
 1. **Kinematik olarak uygulanabilir planlar fiziksel tesiste büyük ölçüde başarısız olur.** Hybrid A\\* planları ideal kinematik yürütmede en iyi denetleyiciyle {pct(ha_k)} başarıya ulaşırken, dinamik tesiste en fazla {pct(ha_d)} başarıya ulaşır. Toplam {tot_kok} plan–denetleyici çifti “kinematikte başarılı / dinamikte başarısız” sınıfındadır. Bu çiftlerin büyük kısmı eğriliği süreksiz planlayıcılardan (Hybrid A\\*, RRT\\*, State Lattice) gelir.
 2. **Fark, eğrilik süreksizliği ile direksiyon hızı sınırının etkileşiminden kaynaklanır.** Dinamik yürütmede direksiyon hızının doyumda geçirdiği süre Hybrid A\\* planlarında {pct(dev.loc["hybrid_astar", "steer_rate_sat"])}, TrajOpt planlarında {pct(dev.loc["trajopt", "steer_rate_sat"])} düzeyindedir. En büyük çapraz iz hatası buna paralel olarak {f2(dev.loc["hybrid_astar", "cte_max"])} m'den {f2(dev.loc["trajopt", "cte_max"])} m'ye düşer. Plan açıklığı yaklaşık 0.1 m olduğundan, birkaç santimetrelik sapmalar bile çarpışmaya dönüşür.
 3. **Direksiyon hızı sınırını planlama aşamasında içeren TrajOpt yolları izlenebilirdir.** TrajOpt planları dinamik tesiste {best_to} ile {pct(to_d.max())} başarıya ulaşmıştır. Optimizasyonun katkısı daha kısa yol değil, yürütülebilir yoldur.
-4. **MPC'nin davranışı öğreticidir.** MPC direksiyon hızı sınırını bildiği için sıçrayan eğriliği izlemeye çalışmaz; doyuma girmez (dinamik yürütmede doyum oranı Hybrid A\\* planlarında {pct(mp.loc["hybrid_astar", "steer_rate_sat_ratio"])}), ancak sapmayı kabul eder. Bu nedenle başarısı süreksiz yollarda düşük kalır. Kısıtların bilinmesi, plan izlenemez olduğunda başarıyı kendiliğinden artırmaz.
+4. **Kısıtları bilen denetleyici (MPC).** MPC direksiyon hızı sınırını ve ufuk boyunca referans eğriliğini bilir; bir eğrilik sıçramasına önceden dönmeye başlar. Hybrid A\\* planlarıyla dinamik tesiste başarısı {pct(d.loc["hybrid_astar", "mpc"])}, LQR'ın {pct(d.loc["hybrid_astar", "lqr"])}, Stanley'nin {pct(d.loc["hybrid_astar", "stanley"])}; RRT\\* planlarıyla sırasıyla {pct(d.loc["rrt_star", "mpc"])}, {pct(d.loc["rrt_star", "lqr"])} ve {pct(d.loc["rrt_star", "stanley"])} olmuştur. Direksiyon hızının doyumda geçirdiği süre Hybrid A\\* planlarında MPC'de {pct(mp.loc["hybrid_astar", "steer_rate_sat_ratio"])}, LQR'da {pct(lq.loc["hybrid_astar", "steer_rate_sat_ratio"])} düzeyindedir. {mpc_cmp} Yine de bu oranlar TrajOpt planlarıyla ulaşılan {pct(d.loc["trajopt", "mpc"])} değerinin çok altındadır: kısıtın denetleyicide bilinmesi, izlenebilirliğin planlama aşamasında sağlanmasının yerini tutmaz.
 5. **Nonholonomic kısıtın kendisi.** Holonomik kestirme (önce şerit boyunca, ardından yana kayarak boşluğa girme) geometrik olarak çarpışmasızdır (`plan_geometric_collision` = {int(h.plan_geometric_collision.max())}). Ancak kısıt ihlal oranı {f2(h.plan_nonholonomic_violation.max(), 1)}'dir (saf yanal hareket) ve ideal kinematik araçla bile izlenemez: sonuçlar {", ".join(sorted(set(h.outcome)))}, son konum hatası {f2(h.pos_err.min(), 1)}–{f2(h.pos_err.max(), 1)} m (Şekil <<fig:F08_holonomic_shortcut>>). Geri vitesi olmayan araç (Hybrid A\\*, yalnız ileri) {fw_ok if fw_ok else "hiçbir"} senaryosunda çözüm bulmuş, {fw_fail} senaryolarında 30 s içinde bulamamıştır. Paralel ve geri girişli park için geri manevra zorunludur.
 
 <<figure:F08_holonomic_shortcut.png|Holonomik kestirme yol (turuncu) ve kinematik aracın bu yolu izleme girişimi (siyah).>>
 
 <<figure:F07_S11_traces.png|S11: aynı senaryoda Hybrid A\\* ve TrajOpt planlarının ideal kinematik ve dinamik tesis izleri (üstte) ile direksiyon açısı zaman serileri (altta). Kırmızı kesikli çizgiler ±δmax sınırlarıdır.>>
 
-**Aktüatör taramaları.** Şekil <<fig:F06_actuator_sweeps>>, aynı geometrik planlar sabit tutulurken yalnızca direksiyon hız sınırı ve gecikmesi değiştirildiğinde başarının nasıl değiştiğini gösterir. TrajOpt planları, kendi planlama sınırına ({f2(0.5 * 0.9, 2)} rad/s) yakın veya ondan büyük direksiyon hızlarında izlenebilir kalır, 0.2 rad/s'de ise başarısız olur. Hybrid A\\* planlarında başarı, direksiyon hızı arttıkça yalnızca sınırlı ölçüde iyileşir. Gecikme ise her iki plan türünde de başarıyı düşürür. İzlenebilirlik, plan ile araç arasındaki bir uyum özelliğidir: aynı yol bir araç için izlenebilir, başka bir araç için izlenemez olabilir.
+**Aktüatör taramaları.** Şekil <<fig:F06_actuator_sweeps>>, aynı geometrik planlar sabit tutulurken yalnızca direksiyon hız sınırı ve gecikmesi değiştirildiğinde başarının nasıl değiştiğini gösterir. TrajOpt planları, kendi planlama sınırına ({f2(0.5 * 0.9, 2)} rad/s) yakın veya ondan büyük direksiyon hızlarında izlenebilir kalır, 0.2 rad/s'de ise başarısız olur. Hybrid A\\* planlarında başarı, aracın sınırında (0.5 rad/s) {pct(act_ha.get(0.5))} iken 1.2 rad/s'de {pct(act_ha.get(1.2))} olur: eğrilik sıçramalarını izlemek, aracın gerçek sınırının çok üstünde bir direksiyon hızı gerektirir. Gecikme ise her iki plan türünde de başarıyı düşürür. İzlenebilirlik, plan ile araç arasındaki bir uyum özelliğidir: aynı yol bir araç için izlenebilir, başka bir araç için izlenemez olabilir.
 
 <<figure:F06_actuator_sweeps.png|Direksiyon hız sınırı (üstte) ve direksiyon gecikmesi (altta) taramaları; S01, S02 ve S11 üzerinden ortalama başarı.>>
 
@@ -314,6 +330,8 @@ def sub_uncertainty(doc):
     lerr = sorted(to[to.factor == "wheelbase"].value.unique())
     ha = u[(u.planner == "hybrid_astar")]
     ha_best = ha.groupby("controller").success_rate.mean().idxmax()
+    m2 = s("D2_execution_matrix")
+    d1_best = m2[(m2.plant == "dynamic") & (m2.planner == "hybrid_astar")].set_index("controller").success_rate.idxmax()
     return f"""## 13.4 Belirsizlik ve model hatası (D5)
 
 TrajOpt planları sabit tutularak dört faktör tek tek değiştirilmiştir: sürtünme (bu taramada hız 2 katına çıkarılmıştır), ölçüm gürültüsü (5 tohum), direksiyon gecikmesi ve tesisin gerçek dingil mesafesindeki hata (Şekil <<fig:F10_uncertainty>>, Tablo <<tab:d5>>). Aşağıda verilen ortalamalar dört denetleyici ve üç senaryo (S01, S03, S04) üzerindendir.
@@ -326,7 +344,7 @@ TrajOpt planları sabit tutularak dört faktör tek tek değiştirilmiştir: sü
 - **Ölçüm gürültüsü.** Ortalama başarı σ = 0'da {pct(mean_succ("noise", noises[0]))} iken σ = {noises[-1]:g} m'de {pct(mean_succ("noise", noises[-1]))}'e düşer. Gürültü, aracın santimetre düzeyindeki paylarla çalıştığı son yaklaşmada belirleyicidir.
 - **Direksiyon gecikmesi.** Ortalama başarı τd = 0'da {pct(mean_succ("delay", delays[0]))} iken τd = {delays[-1]:g} s'de {pct(mean_succ("delay", delays[-1]))}'e düşer. Bu, 13.2'deki aktüatör taramasıyla tutarlıdır.
 - **Model hatası.** Tesisin dingil mesafesi planlayıcınınkinden %{abs(lerr[0]) * 100:.0f} kısa veya uzun olduğunda ortalama başarı sırasıyla {pct(mean_succ("wheelbase", lerr[0]))} ve {pct(mean_succ("wheelbase", lerr[-1]))}'dir (hatasız durum: {pct(mean_succ("wheelbase", 0.0))}). Geri besleme, model hatasını kısmen telafi eder.
-- **Hybrid A\\* planları** aynı taramalarda en iyi ortalama sonucu {CT[ha_best]} ile vermiştir. Bu denetleyicinin ileri bakış (look-ahead) mesafesi, eğrilik sıçramalarını bir ölçüde yumuşatarak izler. Bu yorum, D1'de Hybrid A\\* planlarıyla dinamik tesiste en yüksek başarının da Pure Pursuit'te görülmesiyle tutarlıdır (Tablo <<tab:exec>>).
+- **Hybrid A\\* planları** aynı taramalarda en iyi ortalama sonucu {CT[ha_best]} ile vermiştir. {WHY_BEST[ha_best]} D1'de Hybrid A\\* planlarıyla dinamik tesiste en yüksek başarı {CT[d1_best]} ile görülmüştür (Tablo <<tab:exec>>){" ve bu sonuçla tutarlıdır" if d1_best == ha_best else ""}.
 - **S10 (tüm olumsuz koşullar birlikte).** Dinamik tesiste başarı oranları şöyledir: {"; ".join(f"{PL[r.planner]} + {CT[r.controller]}: {pct(r.success)}" for r in s10d.itertuples())}. Aynı planlar ideal kinematik yürütmede (aynı ölçüm gürültüsüyle) {pct(s10k.success.mean())} başarılıdır. Etkiler birleştiğinde, tek tek ele alındığında tolere edilebilen bozulmalar birlikte izlenebilirliği tamamen ortadan kaldırabilir."""
 
 
@@ -451,13 +469,15 @@ def sub_random(doc):
             y = ex[(ex.planner == pl) & (ex.controller == c) & (ex.plant == "dynamic")]
             r[f"{CT[c]} din. yürütme"] = pct(y.exec_success.mean()) if len(y) else "–"
         rows.append(r)
+    _k = ex[(ex.planner.isin(["hybrid_astar", "rrt_star"])) & (ex.controller == "lqr") & (ex.plant == "kinematic")].exec_success
+    kin_rng = pct(_k.min()) if np.isclose(_k.min(), _k.max()) else f"{pct(_k.min())}–{pct(_k.max())}"
     return f"""## 13.8 Farklı başlangıç pozları (D10)
 
 S08'de başlangıç pozu sabit tohumlarla rastgele oynatılmıştır (20 tohum; konum σ = 0.8 m, yönelim σ = 8°). Yürütme oranları yalnızca planın bulunduğu koşular üzerinden hesaplanmıştır.
 
 {doc.table("d10", "Rastgele başlangıç pozları (S08).", table(pd.DataFrame(rows)))}
 
-Başlangıç pozu değiştiğinde planlayıcıların çözülebilirlik sıralaması D1 ile tutarlıdır. State Lattice bu düzende {pct(t.loc["state_lattice", "plan_success"])} planlama başarısı göstermiştir: başlangıç kafes dışı bir pozda olduğunda kafese çarpışmasız bağlantı ve kafes üzerinde dar boşluğa giriş birlikte zorlaşmaktadır. Yürütme tarafında TrajOpt planları dinamik tesiste LQR ile {pct(ex[(ex.planner == "trajopt") & (ex.controller == "lqr") & (ex.plant == "dynamic")].exec_success.mean())} başarıya ulaşmıştır. Hybrid A\\* ve RRT\\* planları ise ideal kinematik yürütmede başarılı olmalarına rağmen dinamik tesiste başarısızdır. Bu, 13.2'deki bulgunun farklı başlangıç koşullarında da geçerli olduğunu gösterir."""
+Başlangıç pozu değiştiğinde planlayıcıların çözülebilirlik sıralaması D1 ile tutarlıdır. State Lattice bu düzende {pct(t.loc["state_lattice", "plan_success"])} planlama başarısı göstermiştir: başlangıç kafes dışı bir pozda olduğunda kafese çarpışmasız bağlantı ve kafes üzerinde dar boşluğa giriş birlikte zorlaşmaktadır. Yürütme tarafında TrajOpt planları dinamik tesiste LQR ile {pct(ex[(ex.planner == "trajopt") & (ex.controller == "lqr") & (ex.plant == "dynamic")].exec_success.mean())} başarıya ulaşmıştır. Hybrid A\\* ve RRT\\* planları ise ideal kinematik yürütmede LQR ile {kin_rng} başarıya ulaşırken, dinamik tesiste en fazla {pct(ex[(ex.planner.isin(["hybrid_astar", "rrt_star"])) & (ex.plant == "dynamic")].exec_success.max())} başarıya ulaşabilmiştir. Bu, 13.2'deki bulgunun farklı başlangıç koşullarında da geçerli olduğunu gösterir."""
 
 
 def sub_strengths(doc):
@@ -515,4 +535,4 @@ Bu çalışmada nonholonomic kısıtlı bir aracın otonom parkı için planlama
 3. Dar alanlarda planlayıcıların güçlü ve zayıf yanları belirginleşir. Hybrid A\\* (ters yönde arama ile) D1 kataloğundaki çözülebilir senaryoların tümünde plan bulmuştur. State Lattice ayrıklaştırma, RRT\\* ise dar paralel boşlukta dar geçit nedeniyle çözüm kaybetmiştir. Buna karşılık en dar dik park koridorunda kısmi çözümü yalnızca RRT\\* bulmuştur (13.3). Hiçbir planlayıcı tüm geometrilerde üstün değildir. TrajOpt en izlenebilir yolları üretmiş, ancak bir sıcak başlangıca bağımlıdır ve medyan maliyeti ({f2(ps.loc["trajopt", "plan_time_s"])} s), Hybrid A\\*'ınkinden ({f2(ps.loc["hybrid_astar", "plan_time_s"])} s) yüksektir.
 4. Güvenlik payı, planlanabilirlik ile izleme toleransı arasında bir ödünleşim parametresidir ve planlayıcı ile denetleyici birlikte düşünülerek seçilmelidir.
 
-Pratik bir park sistemi için deneyler şu zinciri desteklemektedir: hızlı bir kinematik arama (ters yönlü Hybrid A\\*), ardından aktüatör sınırlarını içeren bir yörünge optimizasyonu ve son olarak bir model tabanlı izleyici (LQR veya Stanley), yeniden planlama izleyicisiyle birlikte. Gelecek çalışmalar için şu yönler önerilmektedir: eğrilik sürekli Reeds–Shepp varyantlarının [@fraichard2004continuous] kafes ve örnekleme planlayıcılarına eklenmesi, izleme hatası öngörüsünün planlama payına bağlanması ve sonuçların daha ayrıntılı bir araç modeli veya gerçek araçla doğrulanması."""
+Pratik bir park sistemi için deneyler şu zinciri desteklemektedir: hızlı bir kinematik arama (ters yönlü Hybrid A\\*), ardından aktüatör sınırlarını içeren bir yörünge optimizasyonu ve son olarak bir model tabanlı izleyici (LQR, Stanley veya MPC), yeniden planlama izleyicisiyle birlikte. Gelecek çalışmalar için şu yönler önerilmektedir: eğrilik sürekli Reeds–Shepp varyantlarının [@fraichard2004continuous] kafes ve örnekleme planlayıcılarına eklenmesi, izleme hatası öngörüsünün planlama payına bağlanması ve sonuçların daha ayrıntılı bir araç modeli veya gerçek araçla doğrulanması."""
