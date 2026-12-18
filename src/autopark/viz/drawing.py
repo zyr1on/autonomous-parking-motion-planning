@@ -1,0 +1,77 @@
+"""Matplotlib drawing helpers shared by the live GUI, the GIF renderer and
+the report figures."""
+from __future__ import annotations
+
+import matplotlib.patches as mpatches
+import numpy as np
+from matplotlib.collections import LineCollection
+
+from ..collision.footprint import footprint_corners
+from ..vehicle.params import VehicleParams
+
+FWD_COLOR = "#1f77b4"      # forward segments
+REV_COLOR = "#d62728"      # reverse segments
+EXEC_COLOR = "#111111"
+OBST_COLOR = "#8c8c8c"
+EVENT_COLOR = "#ff7f0e"
+
+
+def gear_segments(x, y, gear):
+    pts = np.column_stack([x, y])
+    segs = np.stack([pts[:-1], pts[1:]], axis=1)
+    cols = [FWD_COLOR if g > 0 else REV_COLOR for g in gear[1:]]
+    return segs, cols
+
+
+def draw_world(ax, sc, show_goal=True):
+    x0, y0, x1, y1 = sc.bounds
+    ax.add_patch(mpatches.Rectangle((x0, y0), x1 - x0, y1 - y0, fill=False, lw=1.5, ec="k"))
+    for lab in sc.labels:
+        p = np.asarray(lab["poly"])
+        ax.plot(*np.vstack([p, p[:1]]).T, color="#d4b106", lw=1.0, ls="--", zorder=1)
+    for o in sc.obstacles:
+        ax.add_patch(mpatches.Polygon(o, closed=True, fc=OBST_COLOR, ec="k", lw=0.8, zorder=2))
+    if show_goal:
+        g = footprint_corners(sc.goal, sc.vehicle)[0]
+        ax.add_patch(mpatches.Polygon(g, closed=True, fill=False, ec="#2ca02c", lw=1.5, ls="--", zorder=3))
+        ax.annotate("", xy=(sc.goal[0] + np.cos(sc.goal[2]), sc.goal[1] + np.sin(sc.goal[2])),
+                    xytext=(sc.goal[0], sc.goal[1]), arrowprops=dict(arrowstyle="->", color="#2ca02c"))
+    ax.set_aspect("equal")
+    ax.set_xlim(x0 - 0.5, x1 + 0.5)
+    ax.set_ylim(y0 - 0.5, y1 + 0.5)
+
+
+def draw_path(ax, path, lw=2.0, alpha=0.9, zorder=4, cusps=True):
+    segs, cols = gear_segments(path.x, path.y, path.gear)
+    lc = LineCollection(segs, colors=cols, linewidths=lw, alpha=alpha, zorder=zorder)
+    ax.add_collection(lc)
+    if cusps:
+        idx = np.flatnonzero(np.diff(path.gear) != 0)
+        ax.scatter(path.x[idx], path.y[idx], marker="o", s=22, fc="white", ec="k", zorder=zorder + 1)
+    return lc
+
+
+def car_patches(v: VehicleParams, pose, delta=0.0, color="#2ca02c", margin=0.0):
+    """Body polygon, wheels and optional margin outline for one pose."""
+    body = mpatches.Polygon(footprint_corners(pose, v)[0], closed=True, fc=color, ec="k", alpha=0.55, zorder=6)
+    patches = [body]
+    if margin > 0:
+        patches.append(mpatches.Polygon(footprint_corners(pose, v, margin)[0], closed=True, fill=False,
+                                        ec=color, ls=":", lw=1.0, zorder=6))
+    x, y, th = pose
+    wl, ww = 0.7, 0.25
+    for ax_x, steer in ((0.0, 0.0), (v.wheelbase, delta)):
+        for side in (-1, 1):
+            cx = x + ax_x * np.cos(th) - side * (v.width / 2 - 0.2) * np.sin(th)
+            cy = y + ax_x * np.sin(th) + side * (v.width / 2 - 0.2) * np.cos(th)
+            a = th + steer
+            loc = np.array([[-wl / 2, -ww / 2], [wl / 2, -ww / 2], [wl / 2, ww / 2], [-wl / 2, ww / 2]])
+            R = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]])
+            patches.append(mpatches.Polygon(loc @ R.T + [cx, cy], closed=True, fc="k", zorder=7))
+    return patches
+
+
+def ghost_footprints(ax, v, poses, every=20, color="#2ca02c"):
+    for p in poses[::every]:
+        c = footprint_corners(p, v)[0]
+        ax.plot(*np.vstack([c, c[:1]]).T, color=color, lw=0.4, alpha=0.5, zorder=3)

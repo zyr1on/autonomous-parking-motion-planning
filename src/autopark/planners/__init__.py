@@ -14,7 +14,7 @@ PLANNERS = {
 }
 
 PLANNER_LABELS = {"hybrid_astar": "Hybrid A*", "state_lattice": "State Lattice",
-                  "rrt_star": "RRT*", "trajopt": "TrajOpt (HA* warm start)"}
+                  "rrt_star": "RRT*", "trajopt": "TrajOpt"}
 
 
 def make_planner(name: str):

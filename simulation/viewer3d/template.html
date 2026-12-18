@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Otonom Park — 3B Görünüm</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: Segoe UI, Arial, sans-serif; background: #dfe6ec; }
+  #hud { position: absolute; top: 10px; left: 10px; background: rgba(255,255,255,0.92); padding: 10px 14px;
+         border-radius: 6px; font-size: 13px; line-height: 1.45; min-width: 360px; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+  #hud b { font-size: 14px; }
+  #ctrl { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(255,255,255,0.92);
+          padding: 8px 12px; border-radius: 6px; display: flex; gap: 8px; align-items: center; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+  #ctrl input[type=range] { width: 420px; }
+  button { padding: 4px 10px; cursor: pointer; }
+  .fwd { color: #1f77b4; font-weight: bold; } .rev { color: #d62728; font-weight: bold; }
+  #legend { position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.92); padding: 8px 12px;
+            border-radius: 6px; font-size: 12px; line-height: 1.6; }
+  .sw { display: inline-block; width: 22px; height: 4px; vertical-align: middle; margin-right: 6px; }
+  #steer { width: 160px; height: 12px; background: #eee; position: relative; display: inline-block; vertical-align: middle; border: 1px solid #999; }
+  #steerbar { position: absolute; top: 0; height: 100%; background: #333; }
+</style>
+</head>
+<body>
+<div id="hud"></div>
+<div id="legend">
+  <div><span class="sw" style="background:#1f77b4"></span>Planlanan yol — ileri</div>
+  <div><span class="sw" style="background:#d62728"></span>Planlanan yol — geri</div>
+  <div><span class="sw" style="background:#222"></span>Gerçekleşen iz</div>
+  <div><span class="sw" style="background:#2ca02c"></span>Hedef park pozu</div>
+  <div><span class="sw" style="background:#ff7f0e"></span>Beklenmedik engel</div>
+  <div style="margin-top:4px;color:#555">Sol sürükle: döndür · Sağ sürükle: kaydır · Tekerlek: yakınlaş</div>
+</div>
+<div id="ctrl">
+  <button id="play">⏸</button>
+  <input id="time" type="range" min="0" max="1000" value="0">
+  <button data-speed="1">1×</button><button data-speed="2">2×</button><button data-speed="4">4×</button>
+  <button id="camTop">Üstten</button><button id="camChase">Takip</button><button id="camFree">Serbest</button>
+</div>
+<script>/*__THREE__*/</script>
+<script>
+const D = /*__DATA__*/null;
+const T = D.traj, N = T.t.length, V = D.vehicle;
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xdfe6ec);
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 500);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x667788, 0.9));
+const sun = new THREE.DirectionalLight(0xffffff, 0.8);
+sun.position.set(20, 40, 10); sun.castShadow = true; scene.add(sun);
+
+// world (x, y) -> three (x, 0, -y)
+const P = (x, y, h = 0) => new THREE.Vector3(x, h, -y);
+const [x0, y0, x1, y1] = D.bounds;
+const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 + 6, y1 - y0 + 6),
+                              new THREE.MeshLambertMaterial({ color: 0x5b6168 }));
+ground.rotation.x = -Math.PI / 2; ground.position.copy(P(cx, cy, 0)); ground.receiveShadow = true; scene.add(ground);
+
+function polyLine(pts, color, h = 0.02, width = 1) {
+  const g = new THREE.BufferGeometry().setFromPoints(pts.map(p => P(p[0], p[1], h)));
+  return new THREE.Line(g, new THREE.LineBasicMaterial({ color, linewidth: width }));
+}
+// boundary curbs
+const bpts = [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]];
+for (let i = 0; i < 4; i++) {
+  const a = bpts[i], b = bpts[i + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const curb = new THREE.Mesh(new THREE.BoxGeometry(len, 0.15, 0.2), new THREE.MeshLambertMaterial({ color: 0xbbbbbb }));
+  curb.position.copy(P((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0.075));
+  curb.rotation.y = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  scene.add(curb);
+}
+D.labels.forEach(l => scene.add(polyLine([...l, l[0]], 0xf2d024, 0.015)));
+
+function boxFromPoly(poly, h, color) {
+  // oriented rectangle from 4 corners
+  const c = poly.reduce((s, p) => [s[0] + p[0] / poly.length, s[1] + p[1] / poly.length], [0, 0]);
+  const e1 = [poly[1][0] - poly[0][0], poly[1][1] - poly[0][1]], e2 = [poly[2][0] - poly[1][0], poly[2][1] - poly[1][1]];
+  const l1 = Math.hypot(...e1), l2 = Math.hypot(...e2);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(l1, h, l2), new THREE.MeshLambertMaterial({ color }));
+  m.position.copy(P(c[0], c[1], h / 2)); m.rotation.y = Math.atan2(e1[1], e1[0]);
+  m.castShadow = true; return m;
+}
+D.obstacles.forEach(o => {
+  if (o.length === 4) {
+    const body = boxFromPoly(o, 0.9, 0x8a929b); scene.add(body);
+  } else {
+    const shape = new THREE.Shape(o.map(p => new THREE.Vector2(p[0], p[1])));
+    const g = new THREE.ExtrudeGeometry(shape, { depth: 1.0, bevelEnabled: false });
+    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0x8a929b }));
+    m.rotation.x = -Math.PI / 2; scene.add(m);
+  }
+});
+// goal footprint
+(function () {
+  const [gx, gy, gth] = D.goal, d = V.length / 2 - V.rear_overhang;
+  const c = [gx + d * Math.cos(gth), gy + d * Math.sin(gth)];
+  const hl = V.length / 2, hw = V.width / 2, ct = Math.cos(gth), st = Math.sin(gth);
+  const corners = [[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw], [-hl, -hw]].map(([a, b]) => [c[0] + a * ct - b * st, c[1] + a * st + b * ct]);
+  scene.add(polyLine(corners, 0x2ca02c, 0.03));
+})();
+// planned paths (last = active), coloured by gear
+D.paths.forEach((p, k) => {
+  const pts = [], cols = [];
+  for (let i = 0; i < p.x.length; i++) {
+    pts.push(P(p.x[i], p.y[i], 0.04 + 0.01 * k));
+    const c = new THREE.Color(p.gear[i] > 0 ? 0x1f77b4 : 0xd62728);
+    if (k < D.paths.length - 1) c.lerp(new THREE.Color(0xffffff), 0.55);
+    cols.push(c.r, c.g, c.b);
+  }
+  const g = new THREE.BufferGeometry().setFromPoints(pts);
+  g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  scene.add(new THREE.Line(g, new THREE.LineBasicMaterial({ vertexColors: true })));
+});
+// event obstacles (cones), shown from their time on
+const eventObjs = [];
+D.events.filter(e => e.type === 'obstacle_added').forEach(e => {
+  const c = e.polygon.reduce((s, p) => [s[0] + p[0] / e.polygon.length, s[1] + p[1] / e.polygon.length], [0, 0]);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.7, 20), new THREE.MeshLambertMaterial({ color: 0xff7f0e }));
+  cone.position.copy(P(c[0], c[1], 0.35)); cone.visible = false; scene.add(cone);
+  eventObjs.push({ t: e.t, obj: cone });
+});
+// ego vehicle: group origin at the rear axle
+const car = new THREE.Group();
+const bodyMat = new THREE.MeshLambertMaterial({ color: 0x2ca02c });
+const body = new THREE.Mesh(new THREE.BoxGeometry(V.length, 0.75, V.width), bodyMat);
+body.position.set(V.length / 2 - V.rear_overhang, 0.55, 0); body.castShadow = true; car.add(body);
+const cabin = new THREE.Mesh(new THREE.BoxGeometry(V.length * 0.5, 0.55, V.width * 0.86), new THREE.MeshLambertMaterial({ color: 0x9fd8a8 }));
+cabin.position.set(V.length / 2 - V.rear_overhang - 0.2, 1.2, 0); car.add(cabin);
+const wheelGeo = new THREE.CylinderGeometry(0.33, 0.33, 0.24, 20); wheelGeo.rotateX(Math.PI / 2);
+const wheelMat = new THREE.MeshLambertMaterial({ color: 0x111111 });
+const frontWheels = [];
+[[0, -1], [0, 1], [V.L, -1], [V.L, 1]].forEach(([ax, side]) => {
+  const pivot = new THREE.Group(); pivot.position.set(ax, 0.33, side * (V.width / 2 - 0.15));
+  pivot.add(new THREE.Mesh(wheelGeo, wheelMat)); car.add(pivot);
+  if (ax > 0) frontWheels.push(pivot);
+});
+scene.add(car);
+// trail
+const trailGeo = new THREE.BufferGeometry();
+const trailPos = new Float32Array(N * 3);
+trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3));
+trailGeo.setDrawRange(0, 0);
+scene.add(new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color: 0x222222 })));
+for (let i = 0; i < N; i++) { const p = P(T.x[i], T.y[i], 0.06); trailPos.set([p.x, p.y, p.z], 3 * i); }
+
+// camera control (simple orbit)
+let camMode = 'free', az = -0.9, el = 0.75, dist = Math.max(x1 - x0, y1 - y0) * 1.05;
+const target = P(cx, cy, 0);
+let drag = null;
+renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+renderer.domElement.addEventListener('mousedown', e => { drag = { x: e.clientX, y: e.clientY, b: e.button }; camMode = camMode === 'chase' ? 'chase' : 'free'; });
+window.addEventListener('mouseup', () => drag = null);
+window.addEventListener('mousemove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+  if (drag.b === 0) { az -= dx * 0.005; el = Math.min(1.5, Math.max(0.05, el + dy * 0.005)); }
+  else { const s = dist * 0.0015; target.x -= (Math.cos(az) * dx - Math.sin(az) * dy) * s; target.z -= (-Math.sin(az) * dx - Math.cos(az) * dy) * s; }
+});
+renderer.domElement.addEventListener('wheel', e => { dist = Math.min(150, Math.max(3, dist * (e.deltaY > 0 ? 1.1 : 0.9))); });
+document.getElementById('camTop').onclick = () => { camMode = 'top'; };
+document.getElementById('camChase').onclick = () => { camMode = 'chase'; };
+document.getElementById('camFree').onclick = () => { camMode = 'free'; };
+
+// playback
+let k = 0, playing = true, speed = 1, simT = 0;
+const slider = document.getElementById('time');
+slider.oninput = () => { k = Math.round(slider.value / 1000 * (N - 1)); simT = T.t[k]; };
+document.getElementById('play').onclick = () => { playing = !playing; document.getElementById('play').textContent = playing ? '⏸' : '▶'; if (k >= N - 1) { k = 0; simT = 0; } };
+document.querySelectorAll('[data-speed]').forEach(b => b.onclick = () => speed = +b.dataset.speed);
+const outcomeTR = { SUCCESS: 'BAŞARILI', COLLISION_DURING_EXECUTION: 'ÇARPIŞMA', GOAL_TOLERANCE_NOT_MET: 'HEDEF TOLERANSI AŞILDI',
+                    TRACKING_DIVERGED: 'İZLEME IRAKSADI', PLAN_INVALIDATED: 'PLAN GEÇERSİZ', EXECUTION_TIMEOUT: 'ZAMAN AŞIMI' };
+const hud = document.getElementById('hud');
+const deg = r => (r * 180 / Math.PI).toFixed(1);
+function updateHud(i) {
+  const g = T.gear[i] > 0, last = i >= N - 1;
+  const frac = (T.delta[i] / V.max_steer + 1) / 2;
+  hud.innerHTML = `<b>${D.name}</b><br>${D.planner} + ${D.controller} · ${D.plant === 'dynamic' ? 'dinamik tesis' : 'ideal kinematik'}<br>` +
+    `t = ${T.t[i].toFixed(1)} s &nbsp; vites: <span class="${g ? 'fwd' : 'rev'}">${g ? 'İLERİ' : 'GERİ'}</span> &nbsp; v = ${T.v[i].toFixed(2)} m/s<br>` +
+    `δ = ${deg(T.delta[i])}° (sınır ±${deg(V.max_steer)}°) <span id="steer"><span id="steerbar" style="left:${Math.min(frac, 0.5) * 100}%;width:${Math.abs(frac - 0.5) * 100}%"></span></span><br>` +
+    `çapraz iz hatası = ${T.cte[i].toFixed(3)} m<br>` +
+    (last ? `<b>Sonuç: ${outcomeTR[D.outcome] || D.outcome}</b> — konum hatası ${D.metrics.pos_err.toFixed(3)} m, yönelim ${D.metrics.yaw_err_deg.toFixed(1)}°, min. açıklık ${D.metrics.min_clearance.toFixed(2)} m`
+          : 'yürütülüyor ...');
+}
+let last = performance.now();
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = (now - last) / 1000; last = now;
+  if (playing && k < N - 1) {
+    simT += dt * speed;
+    while (k < N - 1 && T.t[k + 1] <= simT) k++;
+    slider.value = Math.round(k / (N - 1) * 1000);
+  }
+  const p = P(T.x[k], T.y[k], 0);
+  car.position.copy(p); car.rotation.y = T.yaw[k];
+  frontWheels.forEach(w => w.rotation.y = T.delta[k]);
+  bodyMat.color.set(k >= N - 1 && D.outcome !== 'SUCCESS' ? 0xd62728 : 0x2ca02c);
+  trailGeo.setDrawRange(0, k + 1);
+  eventObjs.forEach(e => e.obj.visible = T.t[k] >= e.t);
+  if (camMode === 'top') { camera.position.set(p.x, dist * 0.9, p.z + 0.01); camera.lookAt(p.x, 0, p.z); }
+  else if (camMode === 'chase') {
+    const th = T.yaw[k], back = T.gear[k] > 0 ? -1 : 1;
+    camera.position.set(p.x + back * 9 * Math.cos(th), 5, p.z - back * 9 * Math.sin(th)); camera.lookAt(p.x, 0.5, p.z);
+  } else {
+    camera.position.set(target.x + dist * Math.cos(el) * Math.cos(az), dist * Math.sin(el), target.z + dist * Math.cos(el) * Math.sin(az));
+    camera.lookAt(target);
+  }
+  updateHud(k);
+  renderer.render(scene, camera);
+}
+window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
