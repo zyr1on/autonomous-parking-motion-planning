@@ -9,5 +9,9 @@ htmlcov/
 references/pdf/*.pdf
 # Large raw per-run traces (summaries/CSVs are kept)
 results/**/runs/
-# Intermediate Typst source of the report
-docs/report/*.typ
+# Technical report: only the PDF is versioned; md/docx/typ and the build check are local build outputs
+docs/report/*
+!docs/report/teorik_rapor.pdf
+# Local tooling caches
+.ruff_cache/
+.mypy_cache/

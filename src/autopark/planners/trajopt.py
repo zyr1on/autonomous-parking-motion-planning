@@ -131,7 +131,7 @@ class TrajOpt:
         X = opti.variable(5, N + 1)
         U = opti.variable(2, N)
         T = opti.variable(nseg)
-        x, y, th, vel, de = X[0, :], X[1, :], X[2, :], X[3, :], X[4, :]
+        vel, de = X[3, :], X[4, :]
 
         def f(z, u):
             return ca.vertcat(z[3] * ca.cos(z[2]), z[3] * ca.sin(z[2]), z[3] / L * ca.tan(z[4]), u[0], u[1])
@@ -168,7 +168,6 @@ class TrajOpt:
         loc = local_rectangle(v, 0.0)
         obs = [np.asarray(p.exterior.coords)[:-1] for p in pb.checker.polygons]
         n_sep = 0
-        phi_init, b_init = [], []
         for k in range(N + 1):
             pk = ref[k]
             for o in obs:

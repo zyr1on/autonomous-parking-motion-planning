@@ -10,7 +10,6 @@ import json
 import multiprocessing as mp
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 from ..controllers import trackers as T

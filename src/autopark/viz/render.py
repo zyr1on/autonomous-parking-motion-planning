@@ -9,10 +9,11 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+from PIL import Image  # noqa: E402
 
 from ..controllers.trackers import TRACKER_LABELS  # noqa: E402
 from ..planners import PLANNER_LABELS  # noqa: E402
-from .drawing import EVENT_COLOR, EXEC_COLOR, car_patches, draw_path, draw_world  # noqa: E402
+from .drawing import EVENT_COLOR, EXEC_COLOR, TR_OUTCOME, car_patches, draw_path, draw_world  # noqa: E402
 
 ROOT = FsPath(__file__).resolve().parents[3]
 MEDIA = ROOT / "assets" / "media"
@@ -27,7 +28,7 @@ def render_case(case, out: str | FsPath, fps: int = 10, stride_s: float = 0.2, d
     if idx[-1] != len(L["t"]) - 1:
         idx = np.append(idx, len(L["t"]) - 1)
     frames = []
-    fig = plt.figure(figsize=(9, 5.6))
+    fig = plt.figure(figsize=(9, 5.6), dpi=dpi)
     ax = fig.add_axes([0.04, 0.22, 0.92, 0.68])
     axd = fig.add_axes([0.08, 0.05, 0.86, 0.12])
     vmax = np.rad2deg(sc.vehicle.max_steer)
@@ -64,7 +65,7 @@ def render_case(case, out: str | FsPath, fps: int = 10, stride_s: float = 0.2, d
         ax.set_title(f"{sc.name} | {PLANNER_LABELS[case.planner]} + {TRACKER_LABELS[case.controller]} | "
                      f"{'dinamik tesis' if case.plant == 'dynamic' else 'ideal kinematik'}\n"
                      f"t={t:4.1f} s  vites={gear}  v={L['v'][i]:+.2f} m/s  δ={np.rad2deg(L['delta'][i]):+5.1f}°"
-                     + (f"   → {ex.metrics['outcome']}" if i == len(L['t']) - 1 else ""), fontsize=9)
+                     + (f"   → {TR_OUTCOME.get(ex.metrics['outcome'], ex.metrics['outcome'])}" if i == len(L['t']) - 1 else ""), fontsize=9)
         axd.plot(L["t"], np.rad2deg(L["delta"]), color="#bbbbbb", lw=0.8)
         axd.plot(L["t"][: i + 1], np.rad2deg(L["delta"][: i + 1]), color="k", lw=1)
         axd.axhline(vmax, color="r", ls="--", lw=0.7); axd.axhline(-vmax, color="r", ls="--", lw=0.7)
@@ -74,7 +75,26 @@ def render_case(case, out: str | FsPath, fps: int = 10, stride_s: float = 0.2, d
     plt.close(fig)
     frames += [frames[-1]] * fps      # hold the final frame
     if out.suffix == ".gif":
-        imageio.mimsave(out, frames, duration=1.0 / fps, loop=0)
+        save_gif(frames, out, fps)
     else:
         imageio.mimsave(out, frames, fps=fps, codec="libx264", quality=7, macro_block_size=8)
+    return out
+
+
+def save_gif(frames, out: str | FsPath, fps: int = 10, colors: int = 96) -> FsPath:
+    """Write RGB frames as a compact GIF: one palette shared by all frames
+    (built from a mosaic of sampled frames so late colours such as the red
+    failure car or the orange event obstacle are included), no dithering, and
+    Pillow's inter-frame optimisation (only the changed region is stored)."""
+    out = FsPath(out)
+    imgs = [Image.fromarray(np.asarray(f)) for f in frames]
+    sample = imgs[:: max(len(imgs) // 8, 1)] + [imgs[-1]]
+    w, h = imgs[0].size
+    mosaic = Image.new("RGB", (w, h * len(sample)))
+    for k, im in enumerate(sample):
+        mosaic.paste(im, (0, h * k))
+    pal = mosaic.quantize(colors=colors, method=Image.Quantize.MEDIANCUT)
+    q = [im.quantize(palette=pal, dither=Image.Dither.NONE) for im in imgs]
+    q[0].save(out, save_all=True, append_images=q[1:], duration=int(1000 / fps), loop=0, optimize=True,
+              disposal=1)
     return out

@@ -15,6 +15,16 @@ EXEC_COLOR = "#111111"
 OBST_COLOR = "#8c8c8c"
 EVENT_COLOR = "#ff7f0e"
 
+# User-facing (Turkish) names of the execution outcomes
+TR_OUTCOME = {
+    "SUCCESS": "BAŞARILI",
+    "COLLISION_DURING_EXECUTION": "ÇARPIŞMA",
+    "GOAL_TOLERANCE_NOT_MET": "HEDEF TOLERANSI AŞILDI",
+    "TRACKING_DIVERGED": "İZLEME IRAKSADI",
+    "PLAN_INVALIDATED": "PLAN GEÇERSİZ (yeniden planlama başarısız)",
+    "EXECUTION_TIMEOUT": "YÜRÜTME ZAMAN AŞIMI",
+}
+
 
 def gear_segments(x, y, gear):
     pts = np.column_stack([x, y])

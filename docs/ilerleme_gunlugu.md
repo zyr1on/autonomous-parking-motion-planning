@@ -15,7 +15,7 @@ Tarihler git geçmişinden alınmıştır (`git log --date=short`). Her girdi, o
 | F5 | Fiziksel tesis ve denetleyiciler | `plant.py`, Pure Pursuit, Stanley, LQR, MPC, yürütücü | ✔ 2026-12-18 |
 | F6 | Simülasyon ve görselleştirme | 2B GUI, GIF, 3B görüntüleyici | ✔ 2026-12-18 |
 | F7 | Deneyler | D1–D10, T0 ayarı, `results/` | ✔ 2026-12-18 |
-| F8 | Teorik rapor | `docs/report/teorik_rapor.docx` / `.pdf` | ✔ 2026-12-18 |
+| F8 | Teorik rapor | `docs/report/teorik_rapor.pdf` (md/docx yerel ara çıktı) | ✔ 2026-12-18 |
 | F9 | Ders şablonuna uyum, lidar algılama, diyagramlar | `results/`, `cv/`, `sensors/lidar.py`, `docs/diagrams/` | ✔ 2026-12-18 |
 | F10 | Kaynak PDF'leriyle atıfların rafine edilmesi | `references/pdf/` + `source_map.md` | ⏳ planlandı |
 | F11 | Ekip içi gözden geçirme ve sunum hazırlığı | sunum, demo videoları | ⏳ planlandı |

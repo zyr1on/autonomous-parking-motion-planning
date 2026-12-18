@@ -11,8 +11,6 @@ stops and replans.
 """
 from __future__ import annotations
 
-import copy
-
 import matplotlib
 
 import matplotlib.pyplot as plt
@@ -25,7 +23,7 @@ from ..controllers.trackers import TRACKER_LABELS
 from ..sim.executor import ExecConfig
 from ..sim.pipeline import run_case
 from ..sim.scenario import list_scenarios, load_scenario
-from .drawing import EVENT_COLOR, EXEC_COLOR, car_patches, draw_path, draw_world, gear_segments
+from .drawing import EVENT_COLOR, EXEC_COLOR, car_patches, draw_path, draw_world
 
 TR_OUTCOME = {
     "SUCCESS": "BAŞARILI",

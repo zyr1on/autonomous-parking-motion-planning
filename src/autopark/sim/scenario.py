@@ -95,7 +95,6 @@ def build_slot_row(v: VehicleParams, angle_deg: float = 90.0, slot_width: float 
     """Row of slots inclined by angle_deg w.r.t. the aisle (90 = perpendicular)."""
     a = np.deg2rad(angle_deg)
     u = np.array([np.cos(a), -np.sin(a)])          # into the slot
-    n = np.array([np.sin(a), np.cos(a)])           # across the slot
     pitch = slot_width / np.sin(a)                 # spacing along the aisle
     y0 = slot_depth * np.sin(a) + abs(slot_width / 2 * np.cos(a)) + 0.3
     obstacles, labels = [], []

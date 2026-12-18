@@ -211,6 +211,8 @@ Tekrarlanabilirlik: her koşu `(scenario, planner, controller, seed)` ile tanım
 ### 7.2 Rapor üretimi (Türkçe)
 `py -m autopark.report build` → `docs/report/teorik_rapor.md` (şablon metin + otomatik tablolar/şekiller) → pandoc → `teorik_rapor.docx` (+ isteğe bağlı PDF).
 
+> **Güncelleme (2026-12-18):** Depoya yalnızca `teorik_rapor.pdf` girer. `teorik_rapor.md`, `.docx`, `.typ` ve `build_check.json` yerel derleme çıktılarıdır, `.gitignore` ile dışarıda tutulur ve aynı komutla yeniden üretilir.
+
 | Seçenek | Denklem kalitesi | Kurulum (Windows) | Karar |
 |---------|-----------------|-------------------|-------|
 | pandoc → docx (OMML) | Gerçek Word denklemi; çok satırlı `aligned`, matrisler destekli | `pypandoc_binary` (pip) | **Birincil** |

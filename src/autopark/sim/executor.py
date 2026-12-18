@@ -103,9 +103,6 @@ def execute(sc: Scenario, path: Path, tracker: Tracker, cfg: ExecConfig | None =
     stall_t = 0.0
     wall0 = time.perf_counter()
 
-    def fail(r):
-        return r
-
     while True:
         pose_true = plant.rear_pose
         meas = pose_true + np.array([rng.normal(0, noise_pos), rng.normal(0, noise_pos),

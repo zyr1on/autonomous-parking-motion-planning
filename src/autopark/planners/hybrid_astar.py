@@ -13,7 +13,6 @@ import numpy as np
 
 from ..geometry import dubins
 from ..geometry import reeds_shepp as rs
-from ..geometry.angles import wrap_to_pi
 from ..geometry.path import integrate_arc
 from .base import (Failure, HolonomicHeuristic, PlanningProblem, PlanResult, Timer, arcs_to_path,
                    precheck, rs_arcs, rs_distance_fast)

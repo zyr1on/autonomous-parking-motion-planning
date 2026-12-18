@@ -58,7 +58,7 @@ Nonholonomic kısıt: `ẋ·sin θ − ẏ·cos θ = 0`. Bu kısıt hızlar üze
 
 **“Geometrik olarak mümkün ≠ izlenebilir”:** Bir yolun çarpışmasız olması ve eğriliğinin `1/ρ_min` sınırı içinde kalması (geometrik uygulanabilirlik), gerçek araçta yürütülebileceği anlamına gelmez. Örneğin Reeds–Shepp ve Hybrid A* yollarında eğrilik anlık olarak `−κmax`'tan `+κmax`'a sıçrar; direksiyonu sonlu hızla dönen ve gecikmeli tepki veren bir araç bu sıçramayı izlerken yoldan sapar. Bu projede her plan **iki ayrı modelde** yürütülür: ideal kinematik model ve aktüatör dinamiği ile lastik kayması içeren fiziksel tesis. Aradaki fark ölçülür.
 
-**Görev ve başarı tanımı:** Araç `x_start` pozundan `x_goal` pozuna, gövdesi engellerle hiç kesişmeden ve giriş sınırları içinde kalarak ulaşmalıdır. Son konum hatası ≤ 0.25 m ve son yönelim hatası ≤ 5° olmalı, yürütme zaman aşımına uğramamalıdır. Ayrıntılar için [teorik raporun](docs/report/teorik_rapor.docx) 12. bölümüne bakın.
+**Görev ve başarı tanımı:** Araç `x_start` pozundan `x_goal` pozuna, gövdesi engellerle hiç kesişmeden ve giriş sınırları içinde kalarak ulaşmalıdır. Son konum hatası ≤ 0.25 m ve son yönelim hatası ≤ 5° olmalı, yürütme zaman aşımına uğramamalıdır. Ayrıntılar için [teorik raporun](docs/report/teorik_rapor.pdf) 12. bölümüne bakın.
 
 **Araştırma soruları:**
 - Geometrik olarak mümkün bir yol hangi koşullarda araç tarafından izlenemez?
@@ -81,7 +81,7 @@ Nonholonomic kısıt: `ẋ·sin θ − ẏ·cos θ = 0`. Bu kısıt hızlar üze
 | İP4 | İzleme denetleyicilerinin gerçeklenmesi | Pure Pursuit, Stanley, LQR, MPC; ileri-geri geçiş yönetimi | ✔ |
 | İP5 | Planlayıcı–denetleyici entegrasyonu | Yürütücü, izleyici, yeniden planlama; 2B GUI ve 3B görüntüleyici | ✔ |
 | İP6 | Deney tasarımı ve ölçümler | D1–D10 deneyleri, T0 ayarı, `results/` | ✔ |
-| İP7 | Analiz ve raporlama | [Teorik rapor (docx)](docs/report/teorik_rapor.docx), [PDF](docs/report/teorik_rapor.pdf) | ✔ |
+| İP7 | Analiz ve raporlama | [Teorik rapor (PDF)](docs/report/teorik_rapor.pdf) | ✔ |
 
 Gereksinimlerin bu çıktılarla nasıl eşleştiği [docs/PLAN.md](docs/PLAN.md) içindeki izlenebilirlik tablosunda, kanıtları ise [docs/izlenebilirlik_kanit.md](docs/izlenebilirlik_kanit.md) dosyasında verilmiştir.
 
@@ -130,7 +130,7 @@ Gereksinimlerin bu çıktılarla nasıl eşleştiği [docs/PLAN.md](docs/PLAN.md
 | Algılama | 2B lidar + basit engel haritalayıcı | Engelin “kendiliğinden bilinmesi” yerine algılanması; menzil etkisi ölçülebilir | Kamera/derin öğrenme (kapsam dışı), kusursuz bilgi (oracle; karşılaştırma tabanı olarak tutuldu) |
 | 2B görselleştirme | Matplotlib widget'ları | Ek bağımlılık yok, canlı parametre değişimi | pygame, Dear PyGui (ek bağımlılık, çizim katmanının yeniden yazılması) |
 | 3B görselleştirme | three.js (tek HTML) | Çevrimdışı, çift tıkla açılır, Python bağımlılığı yok | PyVista (VTK, ~100 MB), plotly 3D (rijit gövde animasyonu hantal), Open3D/Panda3D (ağır) |
-| Rapor | Markdown → pandoc → DOCX (OMML) + Typst PDF | Denklemler gerçek Word denklemi; tüm sayılar veriden | LaTeX (MiKTeX/TeX Live kurulumu gerekir) |
+| Rapor | Markdown → pandoc → Typst PDF (depoda yalnızca PDF; md/docx yerelde üretilir) | Tüm sayılar veriden; LaTeX kurulumu gerekmez | LaTeX (MiKTeX/TeX Live kurulumu gerekir) |
 
 ## 05 Sistem Mimarisi ve Temel Çalışma Akışı
 
@@ -276,7 +276,7 @@ Rastgele olan her şey sabit tohumla üretilir; ortalamaların yanında koşu sa
 
 ### Sonuçlar
 
-Aşağıdaki özet tablo `python -m autopark.report build` ile deney verisinden otomatik olarak üretilir. Ayrıntılı analiz için [teorik raporun](docs/report/teorik_rapor.docx) 13. bölümüne, tüm şekiller için [assets/figures](assets/figures) klasörüne bakın.
+Aşağıdaki özet tablo `python -m autopark.report build` ile deney verisinden otomatik olarak üretilir. Ayrıntılı analiz için [teorik raporun](docs/report/teorik_rapor.pdf) 13. bölümüne, tüm şekiller için [assets/figures](assets/figures) klasörüne bakın.
 
 <!-- RESULTS:START -->
 **Planlayıcılar (D1, 12 senaryo; ortalamalar başarılı planlar üzerinden):**
@@ -308,7 +308,7 @@ Aşağıdaki özet tablo `python -m autopark.report build` ile deney verisinden 
 python -m autopark.experiments run --all      # tüm deneyler (paralel)
 python -m autopark.experiments run --exp D3   # tek deney
 python -m autopark.experiments figures        # şekiller + özet tablolar
-python -m autopark.report build               # teorik rapor (md → docx, pdf) + README sonuç tablosu
+python -m autopark.report build               # teorik rapor (PDF; md/docx yerel ara çıktı) + README sonuç tablosu
 python -m autopark.report refs                # kaynakları Crossref ile yeniden doğrula ve derle
 ```
 
@@ -341,7 +341,7 @@ Başlıca kaynaklar: Reeds & Shepp (1990), Dubins (1957), LaValle (2006), Dolgov
 | `README.md` | [README.md](README.md) | Proje tanıtımı ve takip (bu dosya) |
 | `src/` | [src/autopark/](src/autopark) | Kaynak kodlar |
 | `simulation/` | [simulation/](simulation) | Çalışan simülasyon: başlatıcı, senaryolar, 3B görüntüleyici, medya üretici |
-| `docs/` | [docs/](docs) | Plan, teorik rapor (docx/pdf), diyagramlar, izlenebilirlik, ilerleme günlüğü |
+| `docs/` | [docs/](docs) | Plan, teorik rapor (PDF), diyagramlar, izlenebilirlik, ilerleme günlüğü |
 | `results/` | [results/](results) | Deney çıktıları (CSV/JSON), özet tablolar, test çıktıları |
 | `cv/` | [cv/](cv) | Tüm grup üyelerinin CV'leri |
 | `requirements.*` | [requirements.txt](requirements.txt) | Yazılım bağımlılıkları (sabitlenmiş sürümler) |

@@ -27,11 +27,6 @@ def s(name):
     return pd.read_csv(SUM / f"{name}.csv")
 
 
-def runs(exp):
-    d = pd.read_csv(RES / exp / "runs.csv")
-    return d[d.outcome != "ERROR"]
-
-
 def pct(x):
     return "–" if pd.isna(x) else f"%{100 * x:.0f}"
 
@@ -168,7 +163,6 @@ def sub_trackability(doc):
     fw = hol[hol.planner == "hybrid_astar_fwd_only"]
     fw_ok = ", ".join(x.split("_")[0] for x in fw[fw.plan_success == 1].scenario)
     fw_fail = ", ".join(x.split("_")[0] for x in fw[fw.plan_success == 0].scenario)
-    act = s("D3_actuator_sweeps")
     mp = m[(m.plant == "dynamic") & (m.controller == "mpc")].set_index("planner")
     return f"""## 13.2 Geometrik olarak mümkün ≠ izlenebilir (D1, D2, D3)
 
@@ -224,8 +218,8 @@ def sub_geometry(doc):
         winners = [PL[p] for p, v in th.items() if v == best]
         return th, best, winners
 
-    pth, pbest, pwin = thr_text(par)
-    ath, abest, awin = thr_text(per)
+    _, pbest, pwin = thr_text(par)
+    _, abest, awin = thr_text(per)
     # partial successes (some seeds) below the all-seed threshold
     part_a = per[(per.plan_success > 0) & (per.plan_success < 1)]
     part_txt = "; ".join(f"{PL[r.planner]} {r.value:g} m'de {pct(r.plan_success)}" for r in part_a.itertuples())

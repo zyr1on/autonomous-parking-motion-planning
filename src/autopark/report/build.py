@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import json
 import re
-import shutil
 import subprocess
 import sys
 import zipfile
@@ -102,7 +101,6 @@ def bibliography(order: list[str]) -> str:
 
 # ---------------------------------------------------------------- placeholders from code
 def code_values(doc: Doc) -> dict:
-    from ..controllers import trackers as T
     from ..planners.hybrid_astar import HybridAStarConfig
     from ..planners.lattice_primitives import load_or_generate
     from ..planners.state_lattice import StateLatticeConfig
@@ -169,15 +167,6 @@ def fill(text: str, values: dict, doc: Doc) -> str:
         return str(values[key])
     # figures/tables first, in document order, so references resolve
     return re.sub(r"<<([^<>]+?)>>", repl, text)
-
-
-def two_pass_fill(text, values, doc):
-    # table/figure definitions may appear after references: pre-register ids
-    for m in re.finditer(r"<<(figure:[^|]+)\|", text):
-        name = m.group(1)[len("figure:"):].split(".")[0]
-        doc.fig_ids.setdefault(name, len(doc.fig_ids) + 1)
-    out = fill(text, values, doc)
-    return out
 
 
 # ---------------------------------------------------------------- build
@@ -262,7 +251,6 @@ def check_docx(docx: Path, md: Path) -> dict:
     n_inline = len(re.findall(r"(?<!\$)\$(?!\$)", src)) // 2
     n_figs = len(re.findall(r"!\[", src))
     blocks = (ROOT / "docs" / "proje_tanimi.md").read_text(encoding="utf-8").strip().split("\n\n")
-    plain = re.sub(r"<[^>]+>", "", xml)
     res = {"omml_equations": n_omml, "source_math_display": n_display, "source_math_inline": n_inline,
            "embedded_images": n_media, "source_figures": n_figs,
            "project_blocks_in_md": all(b in src for b in blocks)}

@@ -110,7 +110,6 @@ def main():
     click(app.fig, *center_px(app.fig, app.b_next.ax))      # back to S07 (layout reloaded)
     click(app.fig, *center_px(app.fig, app.b_run.ax))
     app.frame = 30
-    n_before = sum(e["type"] == "obstacle_added" for e in app.result.execution.events)
     click(app.fig, *center_px(app.fig, app.b_obs.ax))
     n_after = sum(e["type"] == "obstacle_added" for e in app.result.execution.events)
     finish(app)

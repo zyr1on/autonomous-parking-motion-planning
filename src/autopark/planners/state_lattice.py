@@ -15,8 +15,8 @@ import numpy as np
 
 from ..geometry import reeds_shepp as rs
 from ..geometry.path import Path
-from .base import (Failure, HolonomicHeuristic, PlanningProblem, PlanResult, Timer, arcs_to_path,
-                   precheck, rs_arcs, rs_distance_fast)
+from .base import (Failure, HolonomicHeuristic, PlanningProblem, PlanResult, Timer, precheck,
+                   rs_distance_fast)
 from .lattice_primitives import HEADINGS, N_H, load_or_generate
 
 

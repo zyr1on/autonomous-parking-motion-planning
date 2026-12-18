@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from math import acos, atan2, cos, hypot, pi, sin, sqrt
 
-import numpy as np
 
 from .angles import mod2pi, wrap_to_pi
 from .reeds_shepp import RSPath
