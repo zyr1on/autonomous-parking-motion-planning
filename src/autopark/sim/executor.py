@@ -7,6 +7,12 @@ until the wheels reach the steering angle needed by the next segment.
 A monitor checks for collisions, tracking divergence, timeouts, and - when the
 world changes (events) - whether the remaining plan became invalid, in which
 case the vehicle stops and the planner is called again from the current pose.
+
+An optional ``on_step`` callback receives the state after every control step
+(used by the live 3D viewer to stream the run). It may return a list of new
+world events (e.g. an obstacle dropped by the user) which are processed like
+scenario events from the next step on, and it may raise to abort the run.
+Without a callback the loop is unchanged.
 """
 from __future__ import annotations
 
@@ -65,7 +71,7 @@ def _make_plant(sc: Scenario, cfg: ExecConfig, pose):
 
 def execute(sc: Scenario, path: Path, tracker: Tracker, cfg: ExecConfig | None = None,
             seed: int | None = None, planner=None, margin: float = 0.1,
-            checker: CollisionChecker | None = None) -> ExecResult:
+            checker: CollisionChecker | None = None, on_step=None) -> ExecResult:
     cfg = cfg or ExecConfig()
     rng = np.random.default_rng(sc.seed if seed is None else seed)
     v = sc.vehicle
@@ -102,6 +108,7 @@ def execute(sc: Scenario, path: Path, tracker: Tracker, cfg: ExecConfig | None =
     replans = 0
     stall_t = 0.0
     wall0 = time.perf_counter()
+    n_ev_sent = n_scan_sent = n_path_sent = 0
 
     while True:
         pose_true = plant.rear_pose
@@ -204,6 +211,16 @@ def execute(sc: Scenario, path: Path, tracker: Tracker, cfg: ExecConfig | None =
         log["clearance"].append(world.clearance(pose_true) if step % cfg.log_clearance_every == 0 else np.nan)
         log["slip"].append(plant.lateral_slip); log["blend"].append(getattr(plant, "blend", 0.0))
         log["phase"].append(phase)
+        if on_step is not None:
+            new = on_step({
+                "t": round(t, 3), "x": float(pose_true[0]), "y": float(pose_true[1]), "yaw": float(pose_true[2]),
+                "v": plant.v, "delta": plant.delta, "delta_cmd": float(delta_cmd), "v_cmd": float(v_cmd),
+                "gear": int(segments[seg_i].gear), "cte": float(pr.cte), "phase": phase, "segment": seg_i,
+                "replans": replans, "events": ev_log[n_ev_sent:], "scan": scans[-1] if len(scans) > n_scan_sent else None,
+                "new_paths": paths[n_path_sent:]})
+            n_ev_sent, n_scan_sent, n_path_sent = len(ev_log), len(scans), len(paths)
+            for e in new or []:
+                events.append(dict(e))
         plant.step(v_cmd, delta_cmd, cfg.ctrl_dt)
         t += cfg.ctrl_dt
         step += 1

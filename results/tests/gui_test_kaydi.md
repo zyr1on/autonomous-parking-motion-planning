@@ -39,6 +39,28 @@ Tıklama ve sürüklemeler, her denetimin piksel konumuna matplotlib fare olayı
 
 **Düzeltme:** Statik sahne her koşuda bir kez çiziliyor ve arka plan önbelleğe alınıyor (blitting). Her karede yalnızca araç, iz, lidar noktaları, zaman imleçleri ve durum yazısı çiziliyor; araç yamaları yerinde güncelleniyor. Durum yazısı en fazla 0.15 s'de bir yeniden çiziliyor, arada piksel önbelleği kullanılıyor. Oynatma duvar saatine bağlandı. Pencere ekran çözünürlüğüne göre boyutlanıyor ve ortalanıyor (`screen_fit`, `tests/test_viz.py` dört çözünürlükte denetler). Betikli test (Agg arka ucu) aynı sanatçıları normal yoldan çizer ve tüm adımları yine geçer.
 
+## Canlı 3B simülasyon (`python -m autopark.sim --live3d`)
+
+Otomatik test: [`tests/test_live3d.py`](../../tests/test_live3d.py). Sunucu rastgele bir portta açılır, SSE akışı okunur. Test şunları doğrular: statik dosyalar ve seçenekler sunuluyor; bir koşunun her denetim adımı sırayla akıyor ve son poz hedefte; duraklatınca akış duruyor, devam edince sürüyor; "Engel ekle" yola engel koyuyor, plan geçersizleşiyor ve her yeniden planlama denemesi akışa düşüyor; adım kancası yürütme sonucunu bit düzeyinde değiştirmiyor (kinematik ve dinamik tesis).
+
+Tarayıcı panelinde el ile test (2026-12-18, ekran görüntüleriyle doğrulandı):
+
+| Kontrol | Sonuç |
+|---|---|
+| Sayfa çevrimdışı açılır (three.js yerelden), seçim kutuları sunucudan dolar, senaryo sahnesi çizilir | ✔ |
+| S07 + Hybrid A* + LQR (dinamik): plan → t=2 s engel → lidar algılaması (5.95 m) → plan geçersiz → yeniden planlama (0.31 s) → yeni plan; olay listesi canlı güncellenir | ✔ |
+| Duraklat: 1.5 s boyunca yeni durum mesajı gelmez, düğme "Devam" olur; Devam ile akış sürer | ✔ |
+| Kamera: Üstten, Takip, Serbest; hız 0.5× / 1× / 2× / 4× | ✔ |
+| S03 + kinematik: yürütme sırasında "Engel ekle" → t=5.1 s engel, plan geçersiz, yeniden planlama başarılı | ✔ |
+| Sonuç satırı (ÇARPIŞMA / BAŞARILI), araç rengi ve olay günlüğü koşu sonunda güncellenir | ✔ |
+
+**Testte bulunan ve düzeltilen sorunlar**
+- Gerçekleşen iz ve lidar noktaları görünmüyordu: dinamik geometrilerin sınır küresi boşken hesaplandığı için three.js onları görüş alanı dışı sayıyordu. Bu nesnelerde ayıklama kapatıldı; iz koyu zeminde görünsün diye açık renge alındı.
+- Yeniden planlama başarısız olduğunda son olaylar akışa gönderilmiyordu, çünkü yürütücü son adımdan sonra çıkıyordu. Otomatik test yakaladı; koşu bitince gönderilmemiş olaylar ve yollar da yayınlanıyor.
+- Dar pencerede durum paneli ile lejant üst üste biniyordu; lejant sol alta taşındı.
+
+**Gözlenen bulgu (hata değil):** S07'de TrajOpt + LQR, dinamik tesis: engel planı geçersiz kılınca yeniden planlama Hybrid A* ile yapılıyor ve bu ham yol dinamik tesiste izlenemiyor (çarpışma). Bu durum "geometrik olarak mümkün ≠ izlenebilir" bulgusunun yeniden planlamadaki karşılığıdır (bkz. README §12).
+
 ## 3B görüntüleyici (tarayıcı panelinde el ile test)
 
 Dosyalar: `simulation/viewer3d/S07_obs0.5_hybrid_astar_lqr_kinematic.html`, `S11_hybrid_astar_lqr_dynamic.html`.
