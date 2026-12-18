@@ -11,7 +11,8 @@ Otonom Sürüş ve Optimal Kontrol kapsamında, nonholonomic kısıtlı bir arac
 | Proje adı | **Autonomous Parking with Nonholonomic Motion Planning** (Nonholonomic Hareket Planlama ile Otonom Park) |
 | Proje alanı | Autonomous Driving & Optimal Control |
 | Ders | Robot Tasarım Projesi |
-| Konu numarası | *eklenecek* |
+| Konu numarası | 12 |
+| Grup numarası | 08 |
 
 **Grup üyeleri**
 
@@ -22,20 +23,6 @@ Otonom Sürüş ve Optimal Kontrol kapsamında, nonholonomic kısıtlı bir arac
 | Mustafa Ozan Aydın | 032390049 |
 | Eren Boylu | 032390068 |
 | Arda Berat Kosor | 032390048 |
-
-### Proje tanımı (birebir)
-
-Aşağıdaki dört blok proje tanımıdır ve değiştirilmeden aktarılmıştır (kaynak: [docs/proje_tanimi.md](docs/proje_tanimi.md)).
-
-Project AREA: Autonomous Driving & Optimal Control
-
-PROJECT / CASE STUDY TITLE: Autonomous Parking with Nonholonomic Motion Planning
-
-CASE STUDY: Bir otonom araç, park etmiş araçlar ve dar manevra alanları arasında kendisine ayrılan park boşluğuna güvenli biçimde yerleşmelidir. Araç yanal hareket edemediğinden ve minimum dönüş yarıçapı bulunduğundan, düz bir geometrik yol her zaman uygulanabilir değildir. Öğrenciler Configuration Space, Nonholonomic Constraints, kinematik/dinamik model, çarpışma kontrolü, motion planning ve trajectory tracking problemlerini birlikte değerlendirmelidir. İleri-geri hareketler, sınırda dönüşler ve çevresel belirsizlikler planlamayı etkiler. Bir yolun geometrik olarak mümkün olması ile araç denetimi tarafından izlenebilir olması arasındaki farkı açıkça göstermeleri beklenir. Alternatif planlama ve kontrol yaklaşımlarının dar alanlarda yarattığı ödünleşimler araştırılmalıdır.
-
-EXPECTED WORKING SIMILATION: Sanal park alanında aracın başlangıç konumundan hareket ederek çevredeki engellere çarpmadan hedef park pozuna ulaşması gösterilmelidir. Park alanı geometrisi, hedef yerleşimi ve dinamik koşullar değiştiğinde üretilen manevralar farklılaşmalıdır. İleri ve geri manevralar, hareket sınırlamaları ve yol izleme davranışı simülasyon üzerinde açıkça görülebilmelidir. Bazı düzenlerde çözüme ulaşmanın güçleşmesi veya planın geçersiz hâle gelmesi bilimsel olarak tartışılabilecek şekilde izlenebilir olmalıdır. Çalışma, planlanan hareketin aracın fiziksel modeliyle gerçekten yürütüldüğünü ortaya koymalıdır.
-
-THEORECTIAL REPORT: Configuration Space, Nonholonomic Constraints, Kinematic Bicycle Model, Motion Primitives, State Lattice, Hybrid A*, Sampling-Based Motion Planning, Trajectory Optimization ve Feedback Control konularını araştırın. Planlayıcı ile izleme denetleyicisi arasındaki etkileşimi, hesaplama maliyeti ve geometrik uygulanabilirlik açısından sorgulayın. Başarı, konum/yönelim hatası, manevra karmaşıklığı ve güvenlik payı için anlamlı karşılaştırma tasarlayın. Farklı ortam geometrilerinin yöntemlerin güçlü ve zayıf yanlarını nasıl açığa çıkardığını analiz edin.
 
 ## 02 Amaç, Problem Tanımı ve Proje Kapsamı
 
@@ -186,12 +173,27 @@ Senaryolar parametriktir (`simulation/scenarios/*.yaml`); boşluk, koridor, aç�
 
 Gereken tek şey Python 3.11'dir (bu makinede `py` başlatıcısıyla erişilir). Derleme gerektiren veya Linux'a özgü bağımlılık yoktur. pandoc, `pypandoc_binary` paketiyle birlikte gelir.
 
+Komutlar depo klasöründe çalıştırılır. İki yol vardır.
+
+**A) Sanal ortam olmadan (en kısa yol):** Paketler doğrudan bilgisayardaki Python 3.11'e kurulur.
+
+```powershell
+py -3.11 -m pip install -r requirements.txt
+py -3.11 -m autopark.sim
+```
+
+`requirements.txt` dosyasının son satırı (`-e .`) projeyi de kurar, bu yüzden `python -m autopark.sim` komutu her klasörden çalışır. Yalnızca dış bağımlılıklar kurulmuşsa da `py -3.11 simulation/run_sim.py` aynı seçeneklerle çalışır (örneğin `py -3.11 simulation/run_sim.py --live3d`).
+
+**B) Sanal ortamla (önerilir; başka projelerdeki paket sürümleriyle çakışmayı önler):**
+
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 pytest
 ```
+
+Sanal ortam etkinken `python` ve `pip` komutları bu ortamı kullanır. Aşağıdaki örneklerde `python` yerine sanal ortam olmadan `py -3.11` yazılabilir.
 
 ### Hızlı Başlangıç
 
@@ -201,7 +203,7 @@ pytest
 python -m autopark.sim --live3d
 ```
 
-Komut yerel bir sunucu başlatır (`http://127.0.0.1:8765/`, port doluysa sonraki boş port) ve tarayıcıyı kendisi açar. Fizik Python'da adım adım çalışır: araç durumu, plan, lidar noktaları ve olaylar her denetim adımında (20 Hz) sayfaya akar, sayfa yalnızca gelen durumu çizer. Sayfada senaryo, planlayıcı, denetleyici ve yürütme modeli seçilir. **Planla + Yürüt**, **Engel ekle** (yürütme sırasında kalan yola engel koyar; plan geçersizleşir, araç durur ve yeniden planlar), **Duraklat / Devam**, **Durdur**, hız (0.5×–4×) ve kamera (üstten / takip / serbest) denetimleri vardır. İnternet gerekmez; three.js depoda gömülüdür. Sunucu yalnızca bu bilgisayardan erişilebilir (127.0.0.1). Kapatmak için terminalde Ctrl+C. Seçenekler: `--port 9000`, `--no-browser`, `--scenario S07`.
+Komut yerel bir sunucu başlatır (`http://127.0.0.1:8765/`, port doluysa sonraki boş port) ve tarayıcıyı kendisi açar. Fizik Python'da adım adım çalışır: araç durumu, plan, lidar noktaları ve olaylar her denetim adımında (20 Hz) sayfaya akar, sayfa yalnızca gelen durumu çizer. Sayfa açıldığında yalnızca senaryo yüklenir; hiçbir şey kendiliğinden başlamaz. Senaryo, planlayıcı, denetleyici ve yürütme modeli seçildikten sonra **Planla + Yürüt** düğmesine basılır. Önce planlama gösterilir: planlayıcının gerçek arama ağacı (Hybrid A\* ve State Lattice'te genişletilen düğümler, RRT\*'ta ağaç; TrajOpt'ta ek olarak optimizasyonun ara çözümleri) izlenebilir bir hızda büyür, ardından bulunan yol başlangıçtan hedefe doğru çizilir. Araç bu sırada bekler ve yürütme ancak ondan sonra başlar. Arama çoğu zaman saniyenin altında biter; gösterilen, onun kaydedilmiş adımlarıdır. Yürütme sırasında yeniden planlama olursa yeni yol da o anda çizilir. Aracın önü sarı bir ok ve farlarla, lidar tavandaki mor sensörle gösterilir. Lidar noktaları ve ışınları her taramada güncellenir. Varsayılan hız gerçek zamandır (1×). Denetimler: **Planla + Yürüt**, **Engel ekle** (yürütme sırasında kalan yola engel koyar; plan geçersizleşir, araç durur ve yeniden planlar), **Duraklat / Devam**, **Durdur**, hız (0.5×–4×) ve kamera (üstten / takip / serbest) denetimleri vardır. İnternet gerekmez; three.js depoda gömülüdür. Sunucu yalnızca bu bilgisayardan erişilebilir (127.0.0.1). Kapatmak için terminalde Ctrl+C. Seçenekler: `--port 9000`, `--no-browser`, `--scenario S07`.
 
 **Etkileşimli 2B simülasyon** (matplotlib penceresi):
 
@@ -209,7 +211,7 @@ Komut yerel bir sunucu başlatır (`http://127.0.0.1:8765/`, port doluysa sonrak
 python -m autopark.sim
 ```
 
-Pencere ekran çözünürlüğüne göre boyutlanır ve ekranın ortasında açılır. Oynatma gerçek zamanın 2 katı hızındadır. Statik sahne bir kez çizildiği ve yalnızca hareket eden öğeler güncellendiği için akıcıdır: kare süresi 282 ms'den 8 ms'ye indi ([ölçüm](results/tests/gui_performans.json)).
+Pencere ekran çözünürlüğüne göre boyutlanır ve ekranın ortasında açılır. Açılışta yalnızca senaryo yüklenir. Ayarlar yapılıp **Planla + Yürüt** düğmesine basılınca önce arama ve yol çizimi gösterilir, sonra araç gerçek zamanlı (1×) hareket eder. Aracın önü sarı bir okla işaretlidir; lidar noktaları ve ışınları mor çizilir. Statik sahne bir kez çizildiği ve yalnızca hareket eden öğeler güncellendiği için akıcıdır: kare süresi 282 ms'den 8 ms'ye indi ([ölçüm](results/tests/gui_performans.json)).
 
 Bu pencerede senaryo, planlayıcı, denetleyici ve yürütme modeli seçilebilir. Boşluk/koridor genişliği, hedef kayması, sürtünme, gürültü, direksiyon gecikmesi ve güvenlik payı kaydırıcılarla değiştirilir. **Planla + Yürüt** düğmesi çalıştırır, **Engel ekle** düğmesi yürütme sırasında yola beklenmedik bir engel koyar. Ekranda ileri (mavi) ve geri (kırmızı) yol parçaları, geçiş noktaları, aracın izi, ön tekerlek açısı, güvenlik payı çerçevesi, ±δmax sınırlı direksiyon grafiği, hız (geri vites gölgeli) ve çapraz iz hatası görünür.
 
@@ -386,7 +388,7 @@ Başlıca kaynaklar: Reeds & Shepp (1990), Dubins (1957), LaValle (2006), Dolgov
 - Park hızlarında lastik kaymasının etkisi küçüktür. İzlenebilirlik farkı ağırlıkla aktüatör dinamiğinden (direksiyon hızı sınırı, gecikme) kaynaklanır; kayma etkisi ancak düşük sürtünme ve daha yüksek hızlarda belirginleşir.
 - Denetleyici ayar senaryoları (S01, S03, S04) değerlendirme kümesinde de yer alır; bu nedenle bu senaryolardaki denetleyici sonuçları iyimser olabilir. Raporda (§13.2) bu senaryolar çıkarılarak hesaplanan başarı oranları ayrıca verilir. Ayrı bir ayar kümesiyle yeniden ayar yapılmamıştır.
 - Yürütme sırasında plan geçersizleşince yeniden planlama, hız nedeniyle TrajOpt yerine her zaman Hybrid A* ile yapılır. TrajOpt ile başlayan bir koşuda yeni yol eğriliği süreksiz bir yoldur ve dinamik tesiste izlenemeyebilir.
-- Tesiste geri viteste frenin yanlış sınırla (`max_accel`) kısıtlandığı bir hata 2026-12-18'de düzeltildi ve tüm deneyler yeniden koşuldu. Denetleyici ayarı (T0) düzeltmeden önceki tesisle yapılmıştır.
+- 2026-12-18'de iki hata düzeltildi ve tüm deneyler yeniden koşuldu: tesiste geri vitesteki fren yanlış sınırla (`max_accel`) kısıtlanıyordu; MPC direksiyon hızı kısıtını önceki komut yerine gecikmeli ölçülen açıya uyguluyordu. Denetleyici ayarı (T0) düzeltmelerden önceki tesis ve MPC ile yapılmıştır.
 - Planlayıcılar sabit zaman bütçeleriyle (30 s) ve tek bir parametre setiyle değerlendirilmiştir. Hybrid A* ağırlıklı A* (w = 2) kullanır. Süreler tek bir makinede ölçülmüştür.
 - Algılama, konum belirleme ve hareketli engeller kapsam dışıdır; engeller dışbükey çokgendir.
 - Algılama yalnızca 2B lidar ile engel tespitini kapsar; konum belirleme (lokalizasyon), nesne takibi ve hareketli engel öngörüsü yoktur. Lidar nesnenin yalnızca görünen yüzeyini görür; çıkarılan engel şekli yaklaşıktır.

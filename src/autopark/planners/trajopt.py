@@ -58,8 +58,13 @@ class TrajOpt:
         if pre:
             return pre
         timer = Timer(pb.time_limit)
+        log = getattr(self, "search_log", None)
         if warm is None:
+            self.warm.search_log = log            # the warm-start search is part of the display
             warm = self.warm.plan(pb)
+            self.warm.search_log = None
+        if log is not None and warm.success:
+            log.warm = (np.round(warm.path.x[::2], 3), np.round(warm.path.y[::2], 3))
         warm_time = warm.plan_time
         if not warm.success:
             return PlanResult(self.name, False, reason=Failure.OPT_NO_WARMSTART.value, plan_time=timer.elapsed,
@@ -208,6 +213,11 @@ class TrajOpt:
             vinit[int(b)] = 0.0
         opti.set_initial(X[3, :], vinit)
         opti.minimize(J)
+        log = getattr(self, "search_log", None)
+        if log is not None:
+            log.iterates.clear()
+            opti.callback(lambda i: log.iterates.append((np.round(np.array(opti.debug.value(X[0, :])).ravel(), 3),
+                                                         np.round(np.array(opti.debug.value(X[1, :])).ravel(), 3))))
         opti.solver("ipopt", {"print_time": False, "ipopt.print_level": 0, "ipopt.sb": "yes"},
                     {"max_iter": c.max_iter, "tol": 1e-6, "acceptable_tol": 1e-4})
         try:

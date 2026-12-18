@@ -28,10 +28,11 @@
   <div><span class="sw" style="background:#222"></span>Gerçekleşen iz</div>
   <div><span class="sw" style="background:#2ca02c"></span>Hedef park pozu</div>
   <div><span class="sw" style="background:#ff7f0e"></span>Beklenmedik engel</div>
+  <div><span class="sw" style="background:#ffd400"></span>Sarı ok ve farlar: aracın önü</div>
   <div style="margin-top:4px;color:#555">Sol sürükle: döndür · Sağ sürükle: kaydır · Tekerlek: yakınlaş</div>
 </div>
 <div id="ctrl">
-  <button id="play">⏸</button>
+  <button id="play">▶</button>
   <input id="time" type="range" min="0" max="1000" value="0">
   <button data-speed="1">1×</button><button data-speed="2">2×</button><button data-speed="4">4×</button>
   <button id="camTop">Üstten</button><button id="camChase">Takip</button><button id="camFree">Serbest</button>
@@ -138,6 +139,19 @@ const frontWheels = [];
   pivot.add(new THREE.Mesh(wheelGeo, wheelMat)); car.add(pivot);
   if (ax > 0) frontWheels.push(pivot);
 });
+
+  // --- front of the vehicle: headlights, windscreen and a yellow arrow on the roof (rear: red tail lights)
+  const xf = V.length - V.rear_overhang, xr = -V.rear_overhang, ccx = V.length / 2 - V.rear_overhang - 0.2;
+  const headMat = new THREE.MeshBasicMaterial({ color: 0xfff6b0 }), tailMat = new THREE.MeshBasicMaterial({ color: 0xd62728 });
+  [-1, 1].forEach(sd => {
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.18, 0.38), headMat); hl.position.set(xf + 0.01, 0.62, sd * (V.width / 2 - 0.3)); car.add(hl);
+    const tl = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, 0.32), tailMat); tl.position.set(xr - 0.01, 0.65, sd * (V.width / 2 - 0.3)); car.add(tl);
+  });
+  const ws = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.5, V.width * 0.8), new THREE.MeshLambertMaterial({ color: 0x23395b }));
+  ws.position.set(ccx + V.length * 0.25 + 0.03, 1.2, 0); car.add(ws);
+  const arrow = new THREE.Shape([new THREE.Vector2(0.75, 0), new THREE.Vector2(-0.45, 0.45), new THREE.Vector2(-0.2, 0), new THREE.Vector2(-0.45, -0.45)]);
+  const am = new THREE.Mesh(new THREE.ShapeGeometry(arrow), new THREE.MeshBasicMaterial({ color: 0xffd400, side: THREE.DoubleSide }));
+  am.rotation.x = -Math.PI / 2; am.position.set(ccx, 1.49, 0); car.add(am);
 scene.add(car);
 // trail
 const trailGeo = new THREE.BufferGeometry();
@@ -166,7 +180,7 @@ document.getElementById('camChase').onclick = () => { camMode = 'chase'; };
 document.getElementById('camFree').onclick = () => { camMode = 'free'; };
 
 // playback
-let k = 0, playing = true, speed = 1, simT = 0;
+let k = 0, playing = false, speed = 1, simT = 0;      // starts paused: press ▶
 const slider = document.getElementById('time');
 slider.oninput = () => { k = Math.round(slider.value / 1000 * (N - 1)); simT = T.t[k]; };
 document.getElementById('play').onclick = () => { playing = !playing; document.getElementById('play').textContent = playing ? '⏸' : '▶'; if (k >= N - 1) { k = 0; simT = 0; } };
@@ -183,7 +197,7 @@ function updateHud(i) {
     `δ = ${deg(T.delta[i])}° (sınır ±${deg(V.max_steer)}°) <span id="steer"><span id="steerbar" style="left:${Math.min(frac, 0.5) * 100}%;width:${Math.abs(frac - 0.5) * 100}%"></span></span><br>` +
     `çapraz iz hatası = ${T.cte[i].toFixed(3)} m<br>` +
     (last ? `<b>Sonuç: ${outcomeTR[D.outcome] || D.outcome}</b> — konum hatası ${D.metrics.pos_err.toFixed(3)} m, yönelim ${D.metrics.yaw_err_deg.toFixed(1)}°, min. açıklık ${D.metrics.min_clearance.toFixed(2)} m`
-          : 'yürütülüyor ...');
+          : (!playing && i === 0 ? 'Başlatmak için ▶ düğmesine basın.' : 'yürütülüyor ...'));
 }
 let last = performance.now();
 function animate(now) {

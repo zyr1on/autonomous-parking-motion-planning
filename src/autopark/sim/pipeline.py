@@ -8,6 +8,7 @@ import numpy as np
 from ..collision.checker import CollisionChecker
 from ..controllers.trackers import make_tracker
 from ..planners import PlanningProblem, PlanResult, make_planner
+from ..planners.base import SearchLog
 from .executor import ExecConfig, ExecResult, execute
 from .scenario import Scenario
 
@@ -51,15 +52,20 @@ class CaseResult:
 
 def plan_case(sc: Scenario, planner: str, seed: int = 0, margin: float | None = None,
               start=None, time_limit: float = 30.0, checker: CollisionChecker | None = None,
-              warm: PlanResult | None = None) -> PlanResult:
+              warm: PlanResult | None = None, record_search: bool = False) -> PlanResult:
+    """Plan one case. ``record_search`` stores the search tree (and TrajOpt iterates) in
+    ``result.meta['search']`` for the 2D/3D displays; it does not change the plan."""
     m = sc.planner.get("margin", DEFAULT_MARGIN) if margin is None else margin
     cc = checker or CollisionChecker(sc.obstacles, sc.bounds, sc.vehicle)
     pb = PlanningProblem(cc, sc.vehicle, sc.start if start is None else np.asarray(start, float), sc.goal,
                          margin=m, time_limit=time_limit, seed=seed)
     pl = make_planner(planner)
-    if planner == "trajopt" and warm is not None:
-        return pl.plan(pb, warm=warm)
-    return pl.plan(pb)
+    log = SearchLog() if record_search else None
+    pl.search_log = log
+    res = pl.plan(pb, warm=warm) if (planner == "trajopt" and warm is not None) else pl.plan(pb)
+    if log is not None:
+        res.meta["search"] = log.export()
+    return res
 
 
 def run_case(sc: Scenario, planner: str = "hybrid_astar", controller: str = "lqr", plant: str = "dynamic",

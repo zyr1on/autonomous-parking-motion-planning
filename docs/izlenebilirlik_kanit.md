@@ -11,11 +11,11 @@ Bu belge, [PLAN.md](PLAN.md) §2'deki her gereksinimi karşılayan kodu, testi, 
 | C4 | İleri-geri, sınırda dönüşler, belirsizlikler | 2B lidar algılaması ve menzil taraması (`sensors/lidar.py`, D7, şekil F14); geçiş yönetimi `sim/executor.py`; geçiş sayısı ve direksiyon doyum metrikleri (`steer_sat_ratio`); D5 belirsizlik taramaları (şekil F10); S10 |
 | C5 | Geometrik olarak mümkün ≠ izlenebilir | D1 aynı plan × iki yürütme modeli (şekil F04, `summary/D3_trackability_classes.csv`); D3 aktüatör taramaları (F06); S11 izleri (F07); rapor §13.2 |
 | C6 | Alternatif yöntemlerin ödünleşimleri | 4 planlayıcı × 4 denetleyici matrisi (D1); geometri taramaları (D4, F09); güvenlik payı (D9, F13); rapor §13.9 |
-| E1 | Başlangıçtan hedefe çarpışmasız hareket gösterimi | `python -m autopark.sim` (2B GUI); `assets/media/*.gif`; `simulation/viewer3d/*.html` |
+| E1 | Başlangıçtan hedefe çarpışmasız hareket gösterimi | `python -m autopark.sim` (2B GUI); `python -m autopark.sim --live3d` (canlı 3B, `viz/live3d.py`, `tests/test_live3d.py`); `assets/media/*.gif`; `simulation/viewer3d/*.html` |
 | E2 | Geometri/hedef/dinamik koşullar değişince manevra farklılaşması | GUI kaydırıcıları; S03 ve S03b (hedef yönelimi), S12 (hedef kayması), S09/S09b (araç); D4 taramaları (geçiş sayısı değişimi, F09); D5 |
 | E3 | İleri/geri, hareket sınırları, yol izleme açıkça görülür | GUI: mavi/kırmızı yol, geçiş işaretleri, ±δmax sınırlı direksiyon grafiği, hız (geri vites gölgeli), çapraz iz hatası, güvenlik payı çerçevesi, ön tekerlek açısı; 3B görüntüleyici HUD; `tests/test_viz.py`; adım adım GUI testi ve ekran görüntüleri [results/tests/gui_test_kaydi.md](../results/tests/gui_test_kaydi.md) |
 | E4 | Çözümün güçleşmesi / planın geçersizleşmesi izlenebilir | Başarısızlık sınıfları (`planners/base.py::Failure`), her koşuda `plan_reason`/`outcome`; S06/S06b (`summary/D1_plan_failures.csv`); S07 olay günlüğü: lidar algılaması → plan geçersiz → yeniden planlama (D7, F12, F14; `tests/test_lidar.py`); D6 arama yönü |
-| E5 | Plan fiziksel modelle gerçekten yürütülür | `vehicle/plant.py::DynamicPlant` (planlayıcılardan ayrı); `tests/test_planners.py::test_planners_do_not_use_plant`; `tests/test_control.py` (tesis testleri); rapor §4.2 |
+| E5 | Plan fiziksel modelle gerçekten yürütülür | `vehicle/plant.py::DynamicPlant` (planlayıcılardan ayrı); canlı 3B görünümde tesis adım adım koşar ve durumu tarayıcıya akar; `tests/test_planners.py::test_planners_do_not_use_plant`; `tests/test_control.py` (tesis testleri); rapor §4.2 |
 | T1 | Dokuz konu araştırılmış | Rapor §2–§9; [references.md](../references/references.md) (50 doğrulanmış kaynak), [source_map.md](../references/source_map.md) |
 | T2 | Planlayıcı–denetleyici etkileşimi, maliyet ve uygulanabilirlik | Rapor §10, §11, §13.2, §13.5, §13.7; D6, D9 |
 | T3 | Başarı, hata, karmaşıklık, güvenlik payı karşılaştırması | Metrik tanımları rapor §12; `sim/executor.py::compute_metrics`; tüm özet tablolar |
@@ -24,4 +24,4 @@ Bu belge, [PLAN.md](PLAN.md) §2'deki her gereksinimi karşılayan kodu, testi, 
 | X2 | Tablo ve şekiller veriden otomatik | `experiments/figures.py`, `report/results.py` (yalnızca `results/` okur) |
 | X3 | docx'te denklemler gerçek (OMML) | `report/build.py::check_docx` → `docs/report/build_check.json` (yerel derleme çıktısı; 2026-12-18 kararıyla depoya yalnızca PDF girer, docx ve kontrol dosyası `python -m autopark.report build` ile yeniden üretilir) |
 | X4 | Kaynaklar doğrulanmış | `report/refcheck.py` (Crossref), `references/crossref_cache.json`, references.md “Durum” alanı |
-| X5 | Dört blok README ve raporda birebir | `tests/test_docs.py` |
+| X5 | Dört blok birebir korunur | `docs/proje_tanimi.md` ve rapor (`tests/test_docs.py`). 2026-12-18 ekip kararıyla README'de alıntılanmaz. |

@@ -114,6 +114,9 @@ class HybridAStar:
 
         start = tuple(float(a) for a in s0)
         nodes = [_Node(start, 0.0, 0, 0.0, -1, (0.0, 0.0))]
+        log = getattr(self, "search_log", None)
+        if log is not None:
+            log.set_direction(direction)
         open_ = [(h(start), 0)]
         closed: dict = {}
         best_g: dict = {key(start): 0.0}
@@ -138,6 +141,8 @@ class HybridAStar:
             if expanded % c.analytic_every == 0 or expanded == 1:
                 for cand in curve.all_paths(node.pose, goal, radius)[: c.analytic_tries]:
                     smp = cand.sample(node.pose, 0.1)
+                    if log is not None:              # analytic expansion attempt (Reeds-Shepp shot)
+                        log.polyline(smp.x[::4], smp.y[::4], smp.gear[::4])
                     if not pb.checker.in_collision(smp.poses, pb.margin).any():
                         arcs = self._backtrack(nodes, ni) + rs_arcs(cand)
                         if direction == "reverse":
@@ -178,6 +183,8 @@ class HybridAStar:
                     continue
                 best_g[nk] = g
                 nodes.append(_Node(new, g, gear, kap, ni, (kap, gear * step)))
+                if log is not None:
+                    log.edge(node.pose, new, gear)
                 heapq.heappush(open_, (g + c.heuristic_weight * hv, len(nodes) - 1))
         return PlanResult(self.name, False, reason=Failure.SEARCH_EXHAUSTED.value, plan_time=timer.elapsed,
                           nodes_expanded=expanded, detail="open list empty: no collision-free maneuver exists "

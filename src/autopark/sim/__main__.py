@@ -40,8 +40,8 @@ def main(argv=None):
         return 0
     if not a.headless and not a.gif and not a.html3d:
         from ..viz.app import ParkingApp
+        # opens with the scenario loaded; the run starts when "Planla + Yürüt" is pressed
         app = ParkingApp(a.scenario, a.planner, a.controller, a.plant)
-        app.on_run()
         app.show()
         return 0
     from .pipeline import run_case

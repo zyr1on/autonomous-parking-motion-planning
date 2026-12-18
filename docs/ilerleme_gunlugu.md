@@ -23,7 +23,7 @@ Tarihler git geçmişinden alınmıştır (`git log --date=short`). Her girdi, o
 **Sonraki adımlar**
 1. Kaynak PDF'leri `references/pdf/<anahtar>.pdf` adlarıyla eklenecek. `python -m autopark.report refs` komutu ve `source_map.md` dosyası ile her atıf PDF içeriğine göre yeniden kontrol edilecek.
 2. Ders konu numarası README'ye eklenecek: bu numara depo veya proje belgelerinde bulunamadığı için boş bırakılmıştır.
-3. Raporun 14. bölümündeki sınırlılıklar için olası genişletmeler: eğrilik sürekli Reeds–Shepp kenarlı RRT\*, daha zengin bir kafes ilkel kümesi, ayar ve değerlendirme senaryolarının ayrılması.
+3. Raporun 14. bölümündeki sınırlılıklar için olası genişletmeler: eğrilik sürekli Reeds–Shepp kenarlı RRT\*, daha zengin bir kafes ilkel kümesi, ayrı bir ayar kümesiyle denetleyicilerin yeniden ayarlanması (T0 düzeltmelerden önceki tesis ve MPC ile yapıldı), TrajOpt koşularında yeniden planlamanın da izlenebilir yol üretmesi.
 
 ## Günlük
 
@@ -45,3 +45,4 @@ Tarihler git geçmişinden alınmıştır (`git log --date=short`). Her girdi, o
 - **F7.** Deneyler koşuldu. Denetleyiciler eşit bütçeli bir ızgarayla ayarlandı (T0) ve deneyler ayarlı değerlerle yeniden koşuldu. Bellek taşması yaşandı: deney koşucusu ve ayar işi aynı anda çalıştırılınca bellek yetmedi; işler sıralı çalıştırılarak çözüldü.
 - **F2/F8.** 50 kaynak Crossref ve web üzerinden doğrulandı. Teorik rapor üretildi: 126 OMML denklem, 14 şekil. Rapordaki tüm sayılar veriden otomatik geliyor.
 - **F9.** Ders şablonuna uyum sağlandı: sonuçlar kök dizindeki `results/` klasörüne taşındı, `CV/` klasörü `cv/` oldu, README 10 maddelik şablona göre düzenlendi. 2B lidar algılaması eklendi: beklenmedik engel artık algılanınca öğreniliyor, D7'ye lidar menzil taraması eklendi. Mimari ve çalışma akışı diyagramları eklendi. GUI ve 3B görüntüleyici bilgisayar üzerinden uçtan uca test edildi (bkz. `results/tests/`).
+- **Denetim ve iyileştirme.** Canlı 3B simülasyon eklendi: `python -m autopark.sim --live3d` yerel bir sunucu (standart kütüphane, SSE) başlatır, fizik Python'da adım adım çalışır ve her denetim adımı tarayıcıdaki three.js sahnesine akar. 2B GUI hızlandırıldı: kare süresi 282 ms'den 8 ms'ye indi (blitting, yerinde güncellenen araç yamaları); pencere ekrana göre boyutlanıp ortalanıyor. Tesiste geri viteste frenin `max_accel` ile sınırlandığı bir hata ve MPC'de direksiyon hızı kısıtının gecikmeli ölçülen açıya uygulandığı bir hata bulundu ve düzeltildi; tüm deneyler yeniden koşuldu. Denetleyici karşılaştırması ayar senaryoları dışında da raporlandı. Repo düzeni: depoya yalnızca rapor PDF'i giriyor, GIF'ler küçültüldü (18.4 → 9.9 MB), bağlantı denetimi testi eklendi, kullanılmayan kod temizlendi.

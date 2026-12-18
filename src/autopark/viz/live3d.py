@@ -14,6 +14,8 @@ Messages (``type`` field):
     hello     options (scenarios, planners, controllers) and current status
     scene     world of the selected scenario (bounds, obstacles, slots, start, goal, vehicle)
     status    phase text (planning, executing, paused, ...)
+    search    recorded search of the planner (tree edges, TrajOpt iterates) and the
+              durations of the planning display; the vehicle waits until it has been shown
     plan      plan result (path or failure reason); also sent for every replan
     state     one control step: pose, speed, steering, gear, cross-track error, phase
     event     world/monitor events: obstacle_added, obstacle_detected, PLAN_INVALIDATED, replan, cusp, ...
@@ -41,6 +43,7 @@ from ..planners import PLANNER_LABELS, make_planner
 from ..sim.executor import ExecConfig, execute
 from ..sim.pipeline import DEFAULT_MARGIN, plan_case
 from ..sim.scenario import list_scenarios, load_scenario
+from .drawing import intro_durations
 
 ROOT = FsPath(__file__).resolve().parents[3]
 VIEWER_DIR = ROOT / "simulation" / "viewer3d"
@@ -115,7 +118,9 @@ class LiveSim:
         msg = _clean(msg)
         t = msg["type"]
         if t == "scene":
-            self.snapshot = {"scene": msg, "plans": [], "status": None, "done": None}
+            self.snapshot = {"scene": msg, "plans": [], "status": None, "done": None, "search": None}
+        elif t == "search":
+            self.snapshot["search"] = msg
         elif t == "plan":
             self.snapshot.setdefault("plans", []).append(msg)
         elif t in ("status", "done"):
@@ -141,6 +146,8 @@ class LiveSim:
         snap = dict(self.snapshot)
         if snap.get("scene"):
             q.put(snap["scene"])
+            if snap.get("search"):
+                q.put(snap["search"])
             for p in snap.get("plans", []):
                 q.put(p)
             for k in ("status", "done"):
@@ -212,7 +219,7 @@ class LiveSim:
             self.publish(scene_message(sc))
             margin = sc.planner.get("margin", DEFAULT_MARGIN)
             self.status(f"Planlanıyor: {PLANNER_LABELS[planner]} ...")
-            plan = plan_case(sc, planner, seed=sc.seed, margin=margin)
+            plan = plan_case(sc, planner, seed=sc.seed, margin=margin, record_search=True)
             if self.abort.is_set():
                 return
             if not plan.success:
@@ -222,9 +229,26 @@ class LiveSim:
                 self.publish({"type": "done", "outcome": f"PLAN_FAIL:{plan.reason}", "metrics": {}})
                 self.status("Plan bulunamadı")
                 return
+            search = plan.meta.pop("search", None) or {}
+            edges = search.get("edges", np.zeros((0, 5)))
+            t_s, t_i, t_p = intro_durations(len(edges), len(search.get("iterates", [])))
+            self.publish({"type": "search", "planner": planner, "edges": edges,
+                          "iterates": [[x, y] for x, y in search.get("iterates", [])],
+                          "warm": list(search["warm"]) if search.get("warm") is not None else None,
+                          "nodes_expanded": plan.nodes_expanded, "plan_time": plan.plan_time,
+                          "direction": plan.meta.get("direction"),
+                          "t_search": t_s, "t_iter": t_i, "t_path": t_p})
             msg = path_message(plan.path)
             msg["plan_time"] = plan.plan_time
             self.publish(msg)
+            if self.realtime:                 # the vehicle waits while the planning is displayed
+                self.status(f"Planlama gösteriliyor: {PLANNER_LABELS[planner]} ({plan.nodes_expanded} düğüm, "
+                            f"{plan.plan_time:.2f} s)")
+                t_end = time.perf_counter() + (t_s + t_i + t_p) / max(self.speed, 0.25)
+                while time.perf_counter() < t_end and not self.abort.is_set():
+                    time.sleep(0.05)
+                if self.abort.is_set():
+                    return
             self.status("Yürütülüyor", t=0.0)
             wall = {"t0": time.perf_counter(), "sim0": 0.0}
             sent = {"events": 0, "paths": 1}          # paths[0] is the plan sent above
@@ -254,6 +278,9 @@ class LiveSim:
                 sent["events"] += len(st["events"])
                 for p in ex_paths_unsent(st["new_paths"]):
                     self.publish(path_message(p, replan=True))
+                    if self.realtime:         # let the new plan be drawn before driving on
+                        time.sleep(1.0 / max(self.speed, 0.25))
+                        wall["t0"], wall["sim0"] = time.perf_counter(), st["t"]
                 if st["scan"] is not None:
                     self.publish({"type": "scan", "t": st["scan"]["t"], "origin": st["scan"]["origin"],
                                   "points": st["scan"]["points"]})

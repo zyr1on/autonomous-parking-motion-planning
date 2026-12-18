@@ -22,8 +22,10 @@ from __future__ import annotations
 import time
 
 import matplotlib
+import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.collections import LineCollection
 from matplotlib.transforms import Bbox
 from matplotlib.widgets import Button, RadioButtons, Slider
 
@@ -31,13 +33,14 @@ from ..collision.footprint import footprint_corners
 from ..controllers.trackers import TRACKER_LABELS
 from ..planners import PLANNER_LABELS
 from ..sim.executor import ExecConfig
-from ..sim.pipeline import run_case
+from ..sim.pipeline import plan_case, run_case
 from ..sim.scenario import list_scenarios, load_scenario
-from .drawing import EVENT_COLOR, EXEC_COLOR, TR_OUTCOME, car_patches, car_polygons, draw_path, draw_world
+from .drawing import (EVENT_COLOR, EXEC_COLOR, TR_OUTCOME, car_patches, car_polygons, draw_world, gear_segments,
+                      intro_durations)
 
 FIG_ASPECT = 9.5 / 16.0        # height / width of the window content
 TIMER_MS = 30                  # GUI timer period (Windows timers tick in ~15.6 ms steps)
-PLAYBACK_SPEED = 2.0           # simulated seconds per wall-clock second
+PLAYBACK_SPEED = 1.0           # simulated seconds per wall-clock second (real time)
 TEXT_PERIOD = 0.15             # status text is re-rendered at most this often [s]
 
 
@@ -81,6 +84,8 @@ class ParkingApp:
         self._info_box = None
         self._t_text = -1e9
         self._t_wall = None
+        self.intro_u = 0.0             # elapsed time of the planning display [s]
+        self.intro_T = 0.0
         self.blit = False
         self.frame_times: list[float] = []      # wall time of each frame update (diagnostics)
         self._build_figure()
@@ -215,15 +220,19 @@ class ParkingApp:
         self.fig.canvas.draw_idle()
         if self.blit:
             plt.pause(0.01)
+        margin = float(self.sliders["margin"].val)
         prev_plan = self.result.plan if (keep_frame and self.result is not None) else None
+        if prev_plan is None:
+            # record the search so that it can be shown before the vehicle moves
+            prev_plan = plan_case(sc, self.planner, seed=sc.seed, margin=margin, record_search=True)
         self.result = run_case(sc, self.planner, self.controller, self.plant, seed=sc.seed,
-                               margin=float(self.sliders["margin"].val), plan=prev_plan,
-                               exec_cfg=ExecConfig(plant=self.plant))
+                               margin=margin, plan=prev_plan, exec_cfg=ExecConfig(plant=self.plant))
         if not keep_frame:
             self.frame = 0
         self.playing = True
         self._t_wall = None
         self._draw_static(sc)
+        self.intro_u = self.intro_T if keep_frame else 0.0
 
     def on_obstacle(self, _):
         if self.result is None or self.result.execution is None:
@@ -240,6 +249,7 @@ class ParkingApp:
 
     def on_restart(self, _):
         self.frame = 0
+        self.intro_u = 0.0
         self.playing = True
         self._t_wall = None
         self._update_frame()
@@ -277,24 +287,34 @@ class ParkingApp:
             self.fig.canvas.draw_idle()
             return
         ex = r.execution
-        for k, p in enumerate(ex.paths):
-            draw_path(ax, p, lw=2.0 if k == len(ex.paths) - 1 else 1.0, alpha=0.9 if k == len(ex.paths) - 1 else 0.35)
-        for e in ex.events:
-            if e["type"] == "obstacle_added":
-                ax.fill(*np.asarray(e["polygon"]).T, color=EVENT_COLOR, zorder=5)
         L = ex.log
         vmax = np.rad2deg(sc.vehicle.max_steer)
-        self.ax_d.plot(L["t"], np.rad2deg(L["delta_cmd"]), color="#999999", lw=1, label="komut")
-        self.ax_d.plot(L["t"], np.rad2deg(L["delta"]), color="k", lw=1.2, label="gerçek δ")
+        # time series grow with the playback (plotted in full once to fix the axis limits)
+        self.ts_lines = []
+
+        def series(ax_, y, **kw):
+            ln = ax_.plot(L["t"], y, **kw)[0]
+            self.ts_lines.append((ln, np.asarray(y)))
+            return ln
+        series(self.ax_d, np.rad2deg(L["delta_cmd"]), color="#999999", lw=1, label="komut")
+        series(self.ax_d, np.rad2deg(L["delta"]), color="k", lw=1.2, label="gerçek δ")
         self.ax_d.axhline(vmax, color="r", ls="--", lw=0.8); self.ax_d.axhline(-vmax, color="r", ls="--", lw=0.8)
         self.ax_d.set_ylabel("δ (°)"); self.ax_d.legend(fontsize=7, loc="upper right"); self.ax_d.grid(alpha=.3)
         self.ax_d.set_title("Direksiyon açısı ve ±δmax sınırı", fontsize=9)
-        self.ax_v.plot(L["t"], L["v"], color="k", lw=1.2)
-        self.ax_v.fill_between(L["t"], 0, L["gear"] * np.max(np.abs(L["v"]) + 0.1), where=L["gear"] < 0,
-                               color="#d62728", alpha=0.12, step="mid")
+        series(self.ax_v, L["v"], color="k", lw=1.2)
+        # reverse-gear shading: one rectangle per reverse interval, widened as time passes
+        g = np.asarray(L["gear"])
+        vlim = float(np.max(np.abs(L["v"])) + 0.1)
+        edges_ = np.flatnonzero(np.diff(np.r_[0, (g < 0).astype(int), 0]))
+        self.rev_spans = []
+        for a_, b_ in zip(edges_[::2], edges_[1::2]):
+            t0_, t1_ = float(L["t"][a_]), float(L["t"][min(b_, len(g) - 1)])
+            rect = mpatches.Rectangle((t0_, -vlim), 0.0, vlim, color="#d62728", alpha=0.12, lw=0)
+            self.ax_v.add_patch(rect)
+            self.rev_spans.append((rect, t0_, t1_))
         self.ax_v.set_ylabel("v (m/s)"); self.ax_v.grid(alpha=.3)
         self.ax_v.set_title("Hız (kırmızı alan = geri vites)", fontsize=9)
-        self.ax_e.plot(L["t"], L["cte"], color="#9467bd", lw=1)
+        series(self.ax_e, L["cte"], color="#9467bd", lw=1)
         self.ax_e.set_ylabel("e_y (m)"); self.ax_e.set_xlabel("t (s)"); self.ax_e.grid(alpha=.3)
         # ---- moving artists (created once per run, updated in place)
         self.cursor = [a.axvline(0, color="g", lw=1) for a in (self.ax_d, self.ax_v, self.ax_e)]
@@ -307,15 +327,55 @@ class ParkingApp:
                 ln = ax.plot(*np.vstack([p, p[:1]]).T, color=EVENT_COLOR, ls="--", lw=1.2, zorder=9)[0]
                 ln.set_visible(False)
                 self.detected.append((e["t"], ln))
+        self.lidar_rays = LineCollection([], colors="#6a4ce2", linewidths=0.4, alpha=0.35, zorder=7)
+        ax.add_collection(self.lidar_rays)
+        # ---- planner search (recorded), shown before the vehicle moves
+        search = r.plan.meta.get("search") or {}
+        edges = np.asarray(search.get("edges", np.zeros((0, 5))), float).reshape(-1, 5)
+        self.search_segs = edges[:, :4].reshape(-1, 2, 2)
+        self.search_lc = LineCollection([], colors=["#4a90c8" if g_ > 0 else "#e8694a" for g_ in edges[:, 4]],
+                                        linewidths=1.0, zorder=3)
+        ax.add_collection(self.search_lc)
+        self.iterates = search.get("iterates", [])
+        self.iter_line = ax.plot([], [], color="#8c564b", lw=1.6, zorder=6)[0]
+        warm = search.get("warm")
+        self.warm_line = ax.plot(*(warm if warm is not None else ([], [])), color="#7f7f7f", lw=1.0, ls="--",
+                                 zorder=5)[0]
+        self.warm_line.set_visible(False)
+        self.T_search, self.T_iter, self.T_path = intro_durations(len(self.search_segs), len(self.iterates))
+        self.intro_T = self.T_search + self.T_iter + self.T_path
+        self.n_expanded = r.plan.nodes_expanded
+        # ---- planned paths: the first is drawn after the search, replans appear when they are made
+        replan_t = [e["t"] for e in ex.events if e["type"] == "replan" and e.get("success")]
+        self.path_art = []
+        for k, p in enumerate(ex.paths):
+            segs, cols = gear_segments(p.x, p.y, p.gear)
+            lc = LineCollection([], colors=cols, linewidths=2.0, zorder=4)
+            ax.add_collection(lc)
+            idx = np.flatnonzero(np.diff(p.gear) != 0)
+            cusp = ax.scatter(p.x[idx], p.y[idx], marker="o", s=22, fc="white", ec="k", zorder=5)
+            cusp.set_visible(False)
+            t_show = 0.0 if k == 0 else (replan_t[k - 1] if k - 1 < len(replan_t) else 0.0)
+            self.path_art.append((t_show, lc, cusp, segs))
+        self.obs_art = []
+        for e in ex.events:
+            if e["type"] == "obstacle_added":
+                patch = ax.fill(*np.asarray(e["polygon"]).T, color=EVENT_COLOR, zorder=5)[0]
+                patch.set_visible(False)
+                self.obs_art.append((e["t"], patch))
         self.car_artists = car_patches(sc.vehicle, sc.start, 0.0, margin=r.margin)
         for a in self.car_artists:
             ax.add_patch(a)
         self._scan_t = np.array([s_["t"] for s_ in getattr(ex, "scans", [])])
-        self.anim = [*self.car_artists, self.trace, self.lidar_pts, *(ln for _, ln in self.detected),
-                     *self.cursor, self.info]
+        self.anim = [*(ln for ln, _ in self.ts_lines), *(r_ for r_, _, _ in self.rev_spans),
+                     self.search_lc, self.warm_line, self.iter_line,
+                     *(a for _, lc, cu, _ in self.path_art for a in (lc, cu)), *(p for _, p in self.obs_art),
+                     *self.car_artists, self.trace, self.lidar_rays, self.lidar_pts,
+                     *(ln for _, ln in self.detected), *self.cursor, self.info]
         for a in self.anim:
             a.set_animated(self.blit)
         self._bg = None
+        self.intro_u = 0.0
         self._update_frame(full=True)
 
     def _on_draw(self, _event):
@@ -345,10 +405,23 @@ class ParkingApp:
         k = int(np.searchsorted(self._scan_t, t_now, side="right")) - 1 if len(self._scan_t) else -1
         pts = np.asarray(scans[k]["points"]) if k >= 0 and scans[k]["points"] else np.zeros((0, 2))
         self.lidar_pts.set_offsets(pts)
+        if len(pts):
+            o = np.asarray(scans[k]["origin"])
+            self.lidar_rays.set_segments([[o, p_] for p_ in pts[::3]])
+        else:
+            self.lidar_rays.set_segments([])
+        self._set_paths(t_now, 1.0)
+        self.search_lc.set_segments(self.search_segs)
+        self.search_lc.set_alpha(0.15)
+        self.iter_line.set_visible(False)
+        self.warm_line.set_visible(False)
+        for to, patch in self.obs_art:
+            patch.set_visible(t_now >= to)
         for td, ln in self.detected:
             ln.set_visible(t_now >= td)
         for c in self.cursor:
             c.set_xdata([t_now, t_now])
+        self._set_series(i, t_now)
         gear = "İLERİ" if L["gear"][i] > 0 else "GERİ"
         clr = L["clearance"][max(i - (i % 2), 0)]
         m = r.execution.metrics
@@ -364,6 +437,62 @@ class ParkingApp:
             + (f"   son konum hatası {m['pos_err']:.3f} m, yönelim hatası {m['yaw_err_deg']:.1f}°"
                if i == n - 1 else ""))
 
+    def _set_series(self, i: int, t_now: float) -> None:
+        """Time series up to the current sample (i < 0: empty)."""
+        t = self.result.execution.log["t"]
+        for ln, y in self.ts_lines:
+            ln.set_data(t[: i + 1], y[: i + 1])
+        for rect, t0_, t1_ in self.rev_spans:
+            rect.set_width(float(np.clip(t_now - t0_, 0.0, t1_ - t0_)) if i >= 0 else 0.0)
+
+    def _set_paths(self, t_now: float, frac0: float) -> None:
+        """Planned paths: path 0 is revealed by ``frac0`` (intro), a replanned path
+        appears at its replanning time and is drawn over one second; older plans fade."""
+        for k, (t_show, lc, cusp, segs) in enumerate(self.path_art):
+            frac = frac0 if k == 0 else float(np.clip((t_now - t_show) / 1.0, 0.0, 1.0)) * (t_now >= t_show)
+            lc.set_segments(segs[: int(round(frac * len(segs)))])
+            cusp.set_visible(frac >= 1.0)
+            newer = k + 1 < len(self.path_art) and t_now >= self.path_art[k + 1][0] and frac0 >= 1.0
+            lc.set_alpha(0.3 if newer else 0.95)
+            lc.set_linewidth(1.0 if newer else 2.0)
+
+    def _set_intro(self, u: float) -> None:
+        """Planning shown before execution: the recorded search grows, then (TrajOpt)
+        the optimiser iterates, then the final path is drawn from start to goal."""
+        n_e = len(self.search_segs)
+        a = float(np.clip(u / self.T_search, 0, 1)) if self.T_search else 1.0
+        self.search_lc.set_segments(self.search_segs[: int(round(a * n_e))])
+        self.search_lc.set_alpha(0.8)
+        u2 = u - self.T_search
+        in_iter = self.T_iter > 0 and 0 <= u2 < self.T_iter
+        self.warm_line.set_visible(in_iter)
+        self.iter_line.set_visible(in_iter)
+        if in_iter:
+            j = min(int(u2 / self.T_iter * len(self.iterates)), len(self.iterates) - 1)
+            self.iter_line.set_data(*self.iterates[j])
+        u3 = u - self.T_search - self.T_iter
+        frac = float(np.clip(u3 / self.T_path, 0, 1)) if u3 > 0 else 0.0
+        self._set_paths(0.0, frac)
+        self._set_series(-1, 0.0)
+        for _, patch in self.obs_art:
+            patch.set_visible(False)
+        self.lidar_rays.set_segments([])
+        self.lidar_pts.set_offsets(np.zeros((0, 2)))
+        r = self.result
+        lab = PLANNER_LABELS[r.planner]
+        if u < self.T_search:
+            dr = {"reverse": "hedeften geriye", "forward": "başlangıçtan ileri"}.get(r.plan.meta.get("direction"), "")
+            phase = (f"{lab} arıyor{' (' + dr + ')' if dr else ''}: {int(a * self.n_expanded)} / {self.n_expanded} "
+                     f"düğüm; açık mavi/kırmızı: denenen ileri/geri hareketler")
+        elif in_iter:
+            phase = (f"TrajOpt optimize ediyor: ara çözüm {j + 1} / {len(self.iterates)} "
+                     f"(kesikli gri: Hybrid A* başlangıç yolu)")
+        else:
+            phase = f"Bulunan yol çiziliyor: {r.plan.path.length:.1f} m, {r.plan.path.n_cusps} yön değişimi"
+        self.info.set_text(f"{r.scenario.name} | {lab} + {TRACKER_LABELS[r.controller]} | "
+                           f"{'dinamik tesis' if r.plant == 'dynamic' else 'ideal kinematik'}\n"
+                           f"PLANLAMA: {phase}\naraç başlangıçta bekliyor; yürütme plan çizilince başlar")
+
     def _update_frame(self, full: bool = False):
         r = self.result
         if r is None or r.execution is None:
@@ -372,6 +501,8 @@ class ParkingApp:
         n = len(r.execution.log["t"])
         self.frame = min(self.frame, n - 1)
         self._set_artists(self.frame)
+        if self.frame == 0 and self.intro_u < self.intro_T:
+            self._set_intro(self.intro_u)
         canvas = self.fig.canvas
         if not self.blit or full or self._bg is None:
             canvas.draw_idle()            # full redraw; _on_draw caches the new background
@@ -415,6 +546,11 @@ class ParkingApp:
         now = time.perf_counter()
         if self._t_wall is None:
             self._t_wall = now
+            return
+        if self.frame == 0 and self.intro_u < self.intro_T:       # planning display first
+            self.intro_u += now - self._t_wall
+            self._t_wall = now
+            self._update_frame()
             return
         if self.frame >= n - 1:
             return

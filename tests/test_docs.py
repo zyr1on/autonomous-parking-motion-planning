@@ -1,4 +1,5 @@
-"""X5: the four project blocks appear verbatim in README and in the report source."""
+"""X5: the four project blocks are kept verbatim in docs/proje_tanimi.md and in the report source.
+(The README no longer quotes them; decided by the team on 2026-12-18.)"""
 from pathlib import Path
 
 import pytest
@@ -13,9 +14,9 @@ def test_blocks_are_the_four_required_ones():
                      "THEORECTIAL REPORT"]
 
 
-@pytest.mark.parametrize("block", BLOCKS)
-def test_readme_contains_block(block):
-    assert block in (ROOT / "README.md").read_text(encoding="utf-8")
+def test_report_build_inserts_blocks_from_source_file():
+    build = (ROOT / "src" / "autopark" / "report" / "build.py").read_text(encoding="utf-8")
+    assert "proje_tanimi.md" in build
 
 
 def test_report_contains_blocks():

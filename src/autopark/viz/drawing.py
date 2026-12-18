@@ -26,6 +26,16 @@ TR_OUTCOME = {
 }
 
 
+def intro_durations(n_edges: int, n_iterates: int) -> tuple[float, float, float]:
+    """Wall-clock durations [s] of the planning display shown before execution in
+    the 2D GUI and the live 3D view: search tree growth, optimiser iterates (TrajOpt)
+    and drawing of the final path. The search itself takes milliseconds to seconds;
+    its recorded steps are replayed at a speed a viewer can follow."""
+    t_search = min(4.0, 1.5 + n_edges / 2000.0) if n_edges else 0.0
+    t_iter = min(3.0, 0.2 * n_iterates)
+    return t_search, t_iter, 1.5
+
+
 def gear_segments(x, y, gear):
     pts = np.column_stack([x, y])
     segs = np.stack([pts[:-1], pts[1:]], axis=1)
@@ -62,8 +72,9 @@ def draw_path(ax, path, lw=2.0, alpha=0.9, zorder=4, cusps=True):
 
 
 def car_polygons(v: VehicleParams, pose, delta=0.0, margin=0.0) -> list[np.ndarray]:
-    """Vertex arrays of the body, the optional margin outline and the four wheels
-    (rear left/right, front left/right), in the order used by ``car_patches``."""
+    """Vertex arrays of the body, the optional margin outline, the four wheels
+    (rear left/right, front left/right) and the heading arrow at the front of the
+    body, in the order used by ``car_patches``."""
     polys = [footprint_corners(pose, v)[0]]
     if margin > 0:
         polys.append(footprint_corners(pose, v, margin)[0])
@@ -77,6 +88,11 @@ def car_polygons(v: VehicleParams, pose, delta=0.0, margin=0.0) -> list[np.ndarr
             cx = x + ax_x * np.cos(th) - side * (v.width / 2 - 0.2) * np.sin(th)
             cy = y + ax_x * np.sin(th) + side * (v.width / 2 - 0.2) * np.cos(th)
             polys.append(loc @ R.T + [cx, cy])
+    # heading arrow: marks the FRONT of the vehicle (tip just behind the front bumper)
+    xf = v.length - v.rear_overhang
+    tri = np.array([[xf - 0.15, 0.0], [xf - 1.05, 0.5], [xf - 0.85, 0.0], [xf - 1.05, -0.5]])
+    Rb = np.array([[np.cos(th), -np.sin(th)], [np.sin(th), np.cos(th)]])
+    polys.append(tri @ Rb.T + [x, y])
     return polys
 
 
@@ -88,7 +104,8 @@ def car_patches(v: VehicleParams, pose, delta=0.0, color="#2ca02c", margin=0.0):
     if margin > 0:
         patches.append(mpatches.Polygon(polys[1], closed=True, fill=False, ec=color, ls=":", lw=1.0, zorder=6))
         k = 2
-    patches += [mpatches.Polygon(p, closed=True, fc="k", zorder=7) for p in polys[k:]]
+    patches += [mpatches.Polygon(p, closed=True, fc="k", zorder=7) for p in polys[k:-1]]
+    patches.append(mpatches.Polygon(polys[-1], closed=True, fc="#ffd400", ec="k", lw=0.8, zorder=8))
     return patches
 
 

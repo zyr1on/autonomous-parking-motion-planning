@@ -148,6 +148,9 @@ class StateLattice:
                 heapq.heappush(open_, (cost + c.heuristic_weight * h(st), cost, st))
         closed = set()
         expanded = 0
+        log = getattr(self, "search_log", None)
+        if log is not None:
+            log.set_direction(direction)
         while open_:
             if timer.expired():
                 return PlanResult(self.name, False, reason=Failure.TIMEOUT.value, plan_time=timer.elapsed,
@@ -188,6 +191,8 @@ class StateLattice:
                     continue
                 g_best[nst] = ng
                 parent[nst] = (st, ("prim", p), p.gear)
+                if log is not None:
+                    log.edge((i * res, j * res), (nst[0] * res, nst[1] * res), p.gear)
                 heapq.heappush(open_, (ng + c.heuristic_weight * hv, ng, nst))
         return PlanResult(self.name, False, reason=Failure.SEARCH_EXHAUSTED.value, plan_time=timer.elapsed,
                           nodes_expanded=expanded, detail="open list empty: lattice cannot connect start and goal",

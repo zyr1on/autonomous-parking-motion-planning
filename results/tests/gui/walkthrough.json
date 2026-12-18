@@ -11,14 +11,14 @@
     "name": "planla_yurut_S01",
     "check": "plan + yürütme biter, durum satırı sonuç gösterir",
     "ok": true,
-    "info": "S01_parallel_easy | Hybrid A* + LQR | dinamik tesis   plan: 0.24 s, 8.5 m, 1 yön değişimi | t=  6.3 s  vites=GERİ   v=-1.03 m/s  δ=+10.2° (sınır ±34.4°)  e_y=-0.207 m  açıklık=0.01 m  yeniden planlama=0 | algılama: tam bilgi   durum: ÇARPIŞMA   son konum hatası 2.542 m, yönelim hatası 23.5°"
+    "info": "S01_parallel_easy | Hybrid A* + LQR | dinamik tesis   plan: 0.25 s, 8.5 m, 1 yön değişimi | t=  6.3 s  vites=GERİ   v=-1.03 m/s  δ=+10.2° (sınır ±34.4°)  e_y=-0.207 m  açıklık=0.01 m  yeniden planlama=0 | algılama: tam bilgi   durum: ÇARPIŞMA   son konum hatası 2.542 m, yönelim hatası 23.5°"
   },
   {
     "step": 3,
     "name": "trajopt_stanley",
     "check": "planlayıcı/denetleyici seçimi uygulanır",
     "ok": true,
-    "info": "S01_parallel_easy | TrajOpt + Stanley | dinamik tesis   plan: 7.96 s, 8.5 m, 1 yön değişimi | t= 15.8 s  vites=İLERİ  v=+0.02 m/s  δ=-10.9° (sınır ±34.4°)  e_y=-0.054 m  açıklık=0.23 m  yeniden planlama=0 | algılama: tam bilgi   durum: BAŞARILI   son konum hatası 0.056 m, yönelim hatası 1.3°"
+    "info": "S01_parallel_easy | TrajOpt + Stanley | dinamik tesis   plan: 8.04 s, 8.5 m, 1 yön değişimi | t= 15.8 s  vites=İLERİ  v=+0.02 m/s  δ=-11.0° (sınır ±34.4°)  e_y=-0.054 m  açıklık=0.23 m  yeniden planlama=0 | algılama: tam bilgi   durum: BAŞARILI   son konum hatası 0.056 m, yönelim hatası 1.3°"
   },
   {
     "step": 4,
@@ -60,6 +60,6 @@
     "name": "duraklat_bastan",
     "check": "Duraklat ve Baştan düğmeleri çalışır",
     "ok": true,
-    "info": "S07_unexpected_obstacle | Hybrid A* + LQR | ideal kinematik   plan: 0.03 s, 14.7 m, 1 yön değişimi | t=  0.0 s  vites=İLERİ  v=+0.00 m/s  δ= +0.0° (sınır ±34.4°)  e_y=+0.000 m  açıklık=2.57 m  yeniden planlama=2 | algılama: lidar   durum: yürütülüyor"
+    "info": "S07_unexpected_obstacle | Hybrid A* + LQR | ideal kinematik | PLANLAMA: Hybrid A* arıyor (hedeften geriye): 0 / 6 düğüm; açık mavi/kırmızı: denenen ileri/geri hareketler | araç başlangıçta bekliyor; yürütme plan çizilince başlar"
   }
 ]

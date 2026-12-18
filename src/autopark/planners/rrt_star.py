@@ -90,6 +90,9 @@ class RRTStar:
         best = (np.inf, -1, None)       # (cost, node, final edge)
         first_iter = None
         it = 0
+        log = getattr(self, "search_log", None)
+        if log is not None:
+            log.set_direction(direction)
         for it in range(1, c.max_iters + 1):
             if timer.expired():
                 break
@@ -128,6 +131,8 @@ class RRTStar:
                 if cc < bc - 1e-9 and self._free(pb, A[k], p):
                     bp, bc, be = k, cc, p
             P.append(qn); cost.append(bc); parent.append(bp); edge.append(be)
+            if log is not None:
+                log.edge(P[bp], qn, -1 if be.segments and be.segments[0][1] < 0 else 1)
             new = len(P) - 1
             # rewire
             for k in near:

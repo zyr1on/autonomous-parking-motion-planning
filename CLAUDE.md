@@ -10,7 +10,7 @@ The full plan, requirement traceability and phase acceptance criteria live in `d
 - `src/autopark/` — Python package (geometry, vehicle, collision, planners, controllers, sim, experiments, viz, report)
 - `simulation/` — run scripts, `scenarios/*.yaml`, `viewer3d/` (Three.js)
 - `results/` — experiment CSV/JSON, summary tables, test reports (required by the course template)
-- `docs/` — `PLAN.md`, traceability, generated report (`docs/report/`)
+- `docs/` — `PLAN.md`, traceability, generated report (`docs/report/`; only the PDF is versioned)
 - `references/` — `references.md`, `references.bib`, `source_map.md`, `pdf/` (git-ignored)
 - `assets/` — generated figures and media
 - `tests/` — pytest suite (approved by the user); `tests/dev/` holds optional cross-checks
@@ -30,6 +30,7 @@ pip install -r requirements.txt
 pytest                                                   # all tests
 python -m autopark.sim                                  # live 2D simulation (GUI)
 python -m autopark.sim --scenario S02 --headless --gif x.gif --html3d x.html
+python -m autopark.sim --live3d                         # live 3D (local server + browser, 127.0.0.1:8765)
 python -m autopark.experiments run --all                 # experiments -> results/ (~20 min, 8 workers)
 python -m autopark.experiments figures                   # assets/figures + results/summary
 python -m autopark.experiments.tuning                    # controller tuning T0 (equal budget)
@@ -37,6 +38,8 @@ python -m autopark.report build                          # report md -> docx (OM
 python -m autopark.report refs                           # re-verify references (Crossref) and rebuild bib/md
 python simulation/make_media.py                          # demo GIFs and 3D viewers
 python tests/gui_walkthrough.py                          # scripted GUI walkthrough -> results/tests/gui/
+python tests/gui_benchmark.py                            # 2D GUI frame time (TkAgg) -> results/tests/gui_performans.json
+python tests/test_links.py                               # check relative links in the Markdown docs
 python -m autopark.report.diagrams                       # docs/diagrams/*.png
 ```
 Running the experiment runner and a heavy job at the same time can exhaust memory (16 GB machine); run them one after another.

@@ -168,7 +168,9 @@ $K_k$, her adımda güncel hız için ayrık Riccati denklemi $P=A^\top PA-A^\to
 
 $$\min_{\delta_{0..N-1}}\sum_{k=1}^{N}e_k^\top Qe_k+\sum_{k=0}^{N-1}r(\delta_k-\delta_{ff,k})^2+r_d(\delta_k-\delta_{k-1})^2\quad\text{s.t.}\;|\delta_k|\le\delta_{max},\;|\delta_k-\delta_{k-1}|\le\dot\delta_{max}\Delta t .$$
 
-QP, CasADi üzerinden OSQP [@stellato2020osqp] ile çözülür. MPC, direksiyon hızı sınırını açıkça bildiği için bu sınırı ihlal eden bir komut istemez. Bunun sonucu, eğriliği sıçrayan bir yolda MPC'nin sapmayı bilerek kabul etmesidir.
+Burada $\delta_{-1}$, bir önceki adımda gönderilen **komuttur**. Ölçülen direksiyon açısı, aktüatör gecikmesi nedeniyle komutun gerisinde kalır; onu kullanmak direksiyon hızını fiilen düşürür. Bu hata projenin ilk sürümünde vardı ve düzeltilmiştir (§14). QP, CasADi üzerinden OSQP [@stellato2020osqp] ile çözülür. MPC, direksiyon hızı sınırını açıkça bildiği için bu sınırı ihlal eden bir komut istemez. Bunun sonucu, eğriliği sıçrayan bir yolda MPC'nin sapmayı bilerek kabul etmesidir.
+
+**PID ve boylamasına denetim.** Yanal izlemede ayrı bir PID denetleyicisi kullanılmamıştır. Yanal hata dinamiği hıza ve vitese bağlıdır: sabit kazançlı bir PID her hız ve her vites için yeniden ayar ister. LQR aynı hata modelinden kazancı her adımda güncel hıza göre hesaplar. Yasası $\delta=\delta_{ff}-k_1e_y-k_2e_\psi$ biçimindedir ve $e_\psi$, $e_y$'nin değişim hızıyla orantılı olduğundan hıza göre ayarlanan bir PD denetleyicisi olarak okunabilir. Ayrıca integral terimi, kısa ve sık yön değiştiren park parçalarında birikme (windup) ve taşma riski taşır. Boylamasına yönde tesisin düşük seviyeli hız döngüsü oransal (P) bir denetleyicidir ($a^{*}=k_v(v_c-v_x)$, §4.2). Hız profili, geçiş noktalarına yaklaşırken referansı sıfıra indirdiği için kalıcı hız hatası durma noktasını etkilemez.
 
 **Ayar.** Her denetleyiciye aynı bütçe verilmiştir: iki parametre üzerinde 3×3'lük bir ızgara. Izgara, yalnızca ayar senaryolarında (S01, S03, S04) Hybrid A\* ve TrajOpt planları ile dinamik tesiste değerlendirilmiştir. Ölçüt başarı oranıdır; eşitlik durumunda ortalama $|e_y|$ kullanılmıştır. Seçilen değerler Tablo <<tab:tuning>>'de verilmiştir.
 

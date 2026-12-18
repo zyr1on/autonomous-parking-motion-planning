@@ -152,6 +152,40 @@ def rs_arcs(p: rs.RSPath) -> list[tuple[float, float]]:
     return [({"L": 1.0, "R": -1.0, "S": 0.0}[c] / p.radius, l) for c, l in p.segments]
 
 
+class SearchLog:
+    """Optional record of a planner's search for visualisation (never used by the
+    experiments). A planner with ``self.search_log`` set appends tree edges in the
+    order they are created; TrajOpt also stores the solver iterates. Recording only
+    reads values the search computes anyway, so plans are identical with or without it."""
+
+    def __init__(self, max_edges: int = 8000, max_iterates: int = 25):
+        self.edges: list[tuple] = []
+        self.iterates: list[tuple] = []
+        self.warm = None
+        self.sign = 1
+        self.max_edges, self.max_iterates = max_edges, max_iterates
+
+    def set_direction(self, direction: str) -> None:
+        self.sign = -1 if direction == "reverse" else 1   # reverse search: tree grows from the goal
+
+    def edge(self, a, b, gear: int) -> None:
+        self.edges.append((a[0], a[1], b[0], b[1], self.sign * gear))
+
+    def polyline(self, x, y, gear) -> None:
+        """A tried curve (e.g. Hybrid A*'s analytic Reeds-Shepp expansion) as consecutive edges."""
+        for k in range(len(x) - 1):
+            self.edges.append((x[k], y[k], x[k + 1], y[k + 1], self.sign * gear[k + 1]))
+
+    def export(self) -> dict:
+        e = np.asarray(self.edges, float).reshape(-1, 5)
+        if len(e) > self.max_edges:          # keep the creation order, thin uniformly
+            e = e[np.linspace(0, len(e) - 1, self.max_edges).astype(int)]
+        it = self.iterates
+        if len(it) > self.max_iterates:
+            it = [it[i] for i in np.linspace(0, len(it) - 1, self.max_iterates).astype(int)]
+        return {"edges": np.round(e, 3), "iterates": it, "warm": self.warm}
+
+
 class Timer:
     def __init__(self, limit: float):
         self.t0 = time.perf_counter()
