@@ -26,9 +26,12 @@ _EPS = 1e-10
 _HALF_PI = pi / 2
 
 
+_TWO_PI = 2.0 * pi
+
+
 def _m(a: float) -> float:
-    """Wrap to (-pi, pi]."""
-    return float(wrap_to_pi(a))
+    """Wrap to [-pi, pi) (scalar, fast)."""
+    return (a + pi) % _TWO_PI - pi
 
 
 def _polar(x: float, y: float) -> tuple[float, float]:
@@ -202,12 +205,18 @@ class RSPath:
         return int(sum(1 for a, b in zip(signs, signs[1:]) if a != b))
 
     def end_pose(self, start) -> np.ndarray:
-        x, y, th = start
+        x, y, th = (float(a) for a in start)
         for letter, l in self.segments:
-            k = {"L": 1.0, "R": -1.0, "S": 0.0}[letter] / self.radius
-            xs, ys, ths = integrate_arc(x, y, th, k, l, step=max(abs(l), 1e-6))
-            x, y, th = xs[-1], ys[-1], ths[-1]
-        return np.array([x, y, wrap_to_pi(th)])
+            if letter == "S":
+                x += l * cos(th)
+                y += l * sin(th)
+            else:
+                k = (1.0 if letter == "L" else -1.0) / self.radius
+                th2 = th + k * l
+                x += (sin(th2) - sin(th)) / k
+                y -= (cos(th2) - cos(th)) / k
+                th = th2
+        return np.array([x, y, _m(th)])
 
     def sample(self, start, step: float = 0.05) -> Path:
         x, y, th = start
