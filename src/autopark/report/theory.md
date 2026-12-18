@@ -78,9 +78,11 @@ Bu dinamik model $v_x\to 0$ iken tekildir ve ileri-geri geçiş noktalarında ar
 
 $$\dot\delta=\operatorname{sat}_{\pm\dot\delta_{max}}\!\left(\frac{\delta_c(t-\tau_d)-\delta}{\tau_\delta}\right),\qquad |\delta|\le\delta_{max}.$$
 
-Boylamasına hareket, hız komutunu izleyen düşük seviyeli bir hız döngüsü ($a^{*}=\operatorname{sat}(k_v(v_c-v_x))$) ve birinci dereceden ivme gecikmesi ($\tau_a$) ile modellenir. İsteğe bağlı olarak ölçüm gürültüsü, tesisin gerçek dingil mesafesinde planlayıcıdan farklı bir değer (model hatası) ve “durarak direksiyon çevirememe” seçeneği eklenebilir. Varsayılan değerler Tablo <<tab:plant>>'de verilmiştir. Çözüm RK4 ile <<plant_dt>> s adımıyla yapılır; denetleyici <<ctrl_hz>> Hz'de çalışır.
+Boylamasına hareket, hız komutunu izleyen düşük seviyeli bir hız döngüsü ($a^{*}=\operatorname{sat}(k_v(v_c-v_x))$) ve birinci dereceden ivme gecikmesi ($\tau_a$) ile modellenir. Doyum sınırı yöne bağlıdır: mevcut hareketi yavaşlatan ivme ($a^{*}v_x<0$) en çok $a_{fren}$, hızlandıran ivme en çok $a_{max}$ olabilir. Böylece ileri ve geri viteste fren davranışı aynıdır. İsteğe bağlı olarak ölçüm gürültüsü, tesisin gerçek dingil mesafesinde planlayıcıdan farklı bir değer (model hatası) ve “durarak direksiyon çevirememe” seçeneği eklenebilir. Varsayılan değerler Tablo <<tab:plant>>'de verilmiştir. Çözüm RK4 ile <<plant_dt>> s adımıyla yapılır; denetleyici <<ctrl_hz>> Hz'de çalışır.
 
 <<table:plant>>
+
+**Modelin varsayımları ve sınırları.** Tesis düz zeminde çalışır; yük aktarımı (normal kuvvetler statik dağılımdan değişmez), birleşik kayma (boylamasına kuvvetin yanal kapasiteyi azaltması), yuvarlanma direnci, aerodinamik direnç ve süspansiyon modellenmemiştir. Ön ve arka aks aynı $\mu$ değerini paylaşır. Kinematik bölgede kaymasız kısıt, $v_y$ ve $r$ durumlarının kinematik değerlere 0.02 s zaman sabitiyle çekilmesiyle uygulanır. Kütle, atalet, kayma rijitliği ve aktüatör değerleri binek araçları temsil etmesi için seçilmiş model varsayımlarıdır; belirli bir aracın ölçülmüş verisi değildir ve böyle bir veriyle karşılaştırılmamıştır (doğrulanmadı). Park hızlarında ($\le$1.5 m/s) bu basitleştirmelerin etkisi küçüktür; izlenebilirlik farkını ağırlıkla aktüatör dinamiği belirler (§13.2).
 
 Gecikmeler sıfıra, sürtünme büyük değerlere götürüldüğünde tesisin kinematik modele yakınsadığı (300 adımda < 5 cm) ve düşük sürtünmede yaw hızının azaldığı (yetersiz dönüş) birim testlerle doğrulanmıştır.
 

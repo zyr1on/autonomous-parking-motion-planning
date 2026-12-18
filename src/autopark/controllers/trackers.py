@@ -171,13 +171,23 @@ class MPCConfig:
 
 class MPC(Tracker):
     """Linear time-varying MPC on the lateral error model with steering angle
-    and steering-rate constraints (QP solved with OSQP through CasADi)."""
+    and steering-rate constraints (QP solved with OSQP through CasADi).
+
+    The rate constraint acts on the *command* sequence: the previous input is the
+    last command, not the measured steering angle. (With the measured angle, which
+    lags the command through the actuator delay and lag, the command could never
+    lead the wheels by more than one rate step and the usable steering rate fell to
+    ~0.38 rad/s, below the 0.45 rad/s TrajOpt plans use.)"""
     name = "mpc"
 
     def __init__(self, params, cfg: MPCConfig | None = None):
         super().__init__(params)
         self.c = cfg or MPCConfig()
+        self._last_cmd: float | None = None
         self._build()
+
+    def reset(self, ref):
+        self._last_cmd = None          # new segment (after a cusp): start from the measured angle
 
     def _build(self):
         c, p = self.c, self.p
@@ -215,11 +225,14 @@ class MPC(Tracker):
             A, B, dff = _error_model(vv, L, ref.kappa_at(s_k), c.dt)
             As.append(A); Bs.append(B); Ds.append(dff)
         e0 = np.array([pr.cte, pr.yaw_err])
-        out = self._fn(*As, *Bs, np.array(Ds)[None, :], e0, delta)
+        prev = delta if self._last_cmd is None else self._last_cmd
+        out = self._fn(*As, *Bs, np.array(Ds)[None, :], e0, prev)
         d = float(out)
         if not np.isfinite(d):
             d = Ds[0]
-        return self._clip(d)
+        d = self._clip(d)
+        self._last_cmd = d
+        return d
 
 
 TRACKERS = {"pure_pursuit": PurePursuit, "stanley": Stanley, "lqr": LQR, "mpc": MPC}

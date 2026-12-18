@@ -103,3 +103,18 @@ def test_plant_braking_is_symmetric_in_both_gears():
         assert abs(p.v) < 0.02
         dist[sign] = abs(p.rear_pose[0] - x0)
     assert abs(dist[1] - dist[-1]) < 0.02
+
+
+def test_mpc_uses_full_steering_rate_on_trackable_plan():
+    """Regression: MPC's rate constraint must act on its previous command, not on the
+    lagging measured angle; otherwise it cannot follow a TrajOpt plan (S03, dynamic)."""
+    from autopark.controllers.trackers import make_tracker
+    from autopark.sim.executor import ExecConfig, execute
+    from autopark.sim.pipeline import plan_case
+    from autopark.sim.scenario import load_scenario
+    sc = load_scenario("S03_")
+    plan = plan_case(sc, "trajopt", seed=sc.seed)
+    assert plan.success
+    ex = execute(sc, plan.path, make_tracker("mpc", sc.vehicle), ExecConfig(plant="dynamic"), seed=sc.seed)
+    assert ex.success, ex.metrics["outcome"]
+    assert ex.metrics["steer_rate_sat_ratio"] > 0.02

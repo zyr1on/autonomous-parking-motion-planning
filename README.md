@@ -2,7 +2,7 @@
 
 Otonom Sürüş ve Optimal Kontrol kapsamında, nonholonomic kısıtlı bir aracın dar park alanlarında çarpışmasız planlanması ve fiziksel araç modeliyle izlenmesi projesi.
 
-> **Ders şablonu eşlemesi:** Bu README, ders tarafından istenen 10 maddeyi (01–10) sırasıyla izler. Klasörlerin şablondaki karşılıkları [11. bölümde](#11-klasör-yapısı-ve-şablon-eşlemesi) verilmiştir.
+> 01–10 numaralı bölümler projeyi tanıtır. Klasör yapısı [11. bölümde](#11-klasör-yapısı), sınırlılıklar 12. bölümde verilmiştir.
 
 ## 01 Proje Adı, Konu Numarası ve Grup Üyeleri
 
@@ -11,7 +11,7 @@ Otonom Sürüş ve Optimal Kontrol kapsamında, nonholonomic kısıtlı bir arac
 | Proje adı | **Autonomous Parking with Nonholonomic Motion Planning** (Nonholonomic Hareket Planlama ile Otonom Park) |
 | Proje alanı | Autonomous Driving & Optimal Control |
 | Ders | Robot Tasarım Projesi |
-| Konu numarası | *Ders listesindeki numara eklenecek. Bu numara depoda ve proje belgelerinde bulunamadığı için tahmin edilerek yazılmamıştır.* |
+| Konu numarası | *eklenecek* |
 
 **Grup üyeleri**
 
@@ -25,7 +25,7 @@ Otonom Sürüş ve Optimal Kontrol kapsamında, nonholonomic kısıtlı bir arac
 
 ### Proje tanımı (birebir)
 
-Aşağıdaki dört blok ders tarafından verilen proje tanımıdır ve değiştirilmeden aktarılmıştır (kaynak: [docs/proje_tanimi.md](docs/proje_tanimi.md)).
+Aşağıdaki dört blok proje tanımıdır ve değiştirilmeden aktarılmıştır (kaynak: [docs/proje_tanimi.md](docs/proje_tanimi.md)).
 
 Project AREA: Autonomous Driving & Optimal Control
 
@@ -79,7 +79,7 @@ Nonholonomic kısıt: `ẋ·sin θ − ẏ·cos θ = 0`. Bu kısıt hızlar üze
 | İP2 | Araç modeli ve simülasyon ortamı | `vehicle/` (kinematik model + dinamik tesis), `collision/`, 16 senaryo | ✔ |
 | İP3 | Planlayıcıların gerçeklenmesi | Hybrid A*, State Lattice, RRT*, TrajOpt (+ Reeds–Shepp/Dubins) | ✔ |
 | İP4 | İzleme denetleyicilerinin gerçeklenmesi | Pure Pursuit, Stanley, LQR, MPC; ileri-geri geçiş yönetimi | ✔ |
-| İP5 | Planlayıcı–denetleyici entegrasyonu | Yürütücü, izleyici, yeniden planlama; 2B GUI ve 3B görüntüleyici | ✔ |
+| İP5 | Planlayıcı–denetleyici entegrasyonu | Yürütücü, izleyici, yeniden planlama; 2B GUI, canlı 3B simülasyon, 3B tekrar oynatıcı | ✔ |
 | İP6 | Deney tasarımı ve ölçümler | D1–D10 deneyleri, T0 ayarı, `results/` | ✔ |
 | İP7 | Analiz ve raporlama | [Teorik rapor (PDF)](docs/report/teorik_rapor.pdf) | ✔ |
 
@@ -119,17 +119,17 @@ Gereksinimlerin bu çıktılarla nasıl eşleştiği [docs/PLAN.md](docs/PLAN.md
 
 | Karar | Seçilen | Gerekçe | Değerlendirilen alternatifler (neden seçilmedi) |
 |---|---|---|---|
-| Simülasyon ortamı | Saf Python (numpy/scipy/shapely) | Windows'ta `pip install` ile kurulur; tüm modeller açık ve test edilebilir | ROS2 + Gazebo (proje gereği kapsam dışı; Windows kurulumu ağır) |
+| Simülasyon ortamı | Saf Python (numpy/scipy/shapely) | Windows'ta `pip install` ile kurulur; tüm modeller açık ve test edilebilir | ROS2 + Gazebo (Windows kurulumu ağır, Linux'a bağımlı; kapsam dışı bırakıldı) |
 | Planlama modeli | Kinematik bisiklet (arka aks) | Düşük hızda yeterli doğruluk; kapalı formda yay integrasyonu; Reeds–Shepp ile uyumlu | Dinamik model ile planlama (v→0 tekilliği, maliyet) |
 | Ana arama planlayıcısı | Hybrid A\* + Reeds–Shepp | Sürekli pozlar, ileri/geri, analitik genişleme; park literatüründe yaygın | Saf A\* ızgara (nonholonomic değil), PRM (çok sorgulu; tek park sorgusu için gereksiz) |
 | Kafes planlayıcı | State Lattice (kübik spiral ilkeller) | Eğrilik sürekli ilkeller; tekrarlanabilirlik | Yalnızca yay ilkelleri (kafes noktalarına tam oturmaz) |
 | Örnekleme planlayıcı | RRT\* + Reeds–Shepp kenarları | Asimptotik optimallik, kinematik uygun kenarlar | Kinodinamik RRT (kontrol örneklemeli; yakınsama çok yavaş), Dubins kenarları (geri vites yok) |
 | Optimizasyon | CasADi + IPOPT, ayırıcı-doğru çarpışma kısıtı | Kesin çarpışma kısıtı, direksiyon hızı sınırı, Windows wheel | OBCA dual formülasyonu (daha fazla değişken), disk yaklaşımı (dar boşlukta aşırı muhafazakâr), scipy SLSQP (bu boyutta yavaş) |
-| Denetleyiciler | Pure Pursuit, Stanley, LQR, MPC | Geometrik → model tabanlı → kısıtlı optimal; karşılaştırma için geniş yelpaze | Yalnızca ikisi (görev en az ikisini istiyor; dördü ödünleşimi daha iyi gösterir) |
+| Denetleyiciler | Pure Pursuit, Stanley, LQR, MPC | Geometrik → model tabanlı → kısıtlı optimal; karşılaştırma için geniş yelpaze | Yalnızca iki denetleyici (dördü ödünleşimi daha iyi gösterir) |
 | Yürütme modeli | Harmanlanmış kinematik/dinamik tek izli model + aktüatörler | Geri vites ve durma ile uyumlu; planlayıcıdan ayrı | Saf dinamik bisiklet (v→0'da tekil), tam araç modeli (kapsam dışı) |
 | Algılama | 2B lidar + basit engel haritalayıcı | Engelin “kendiliğinden bilinmesi” yerine algılanması; menzil etkisi ölçülebilir | Kamera/derin öğrenme (kapsam dışı), kusursuz bilgi (oracle; karşılaştırma tabanı olarak tutuldu) |
 | 2B görselleştirme | Matplotlib widget'ları | Ek bağımlılık yok, canlı parametre değişimi | pygame, Dear PyGui (ek bağımlılık, çizim katmanının yeniden yazılması) |
-| 3B görselleştirme | three.js (tek HTML) | Çevrimdışı, çift tıkla açılır, Python bağımlılığı yok | PyVista (VTK, ~100 MB), plotly 3D (rijit gövde animasyonu hantal), Open3D/Panda3D (ağır) |
+| 3B görselleştirme | three.js: canlı sayfa + yerel sunucu (standart kütüphane, SSE) ve tek dosyalık tekrar oynatıcı | Fizik Python'da kalır, tarayıcı yalnızca çizer; ek bağımlılık yok, çevrimdışı | PyVista (VTK, ~100 MB), plotly 3D (rijit gövde animasyonu hantal), Open3D/Panda3D (ağır), WebSocket kütüphaneleri (ek bağımlılık; tek yönlü akış için SSE yeterli) |
 | Rapor | Markdown → pandoc → Typst PDF (depoda yalnızca PDF; md/docx yerelde üretilir) | Tüm sayılar veriden; LaTeX kurulumu gerekmez | LaTeX (MiKTeX/TeX Live kurulumu gerekir) |
 
 ## 05 Sistem Mimarisi ve Temel Çalışma Akışı
@@ -195,11 +195,21 @@ pytest
 
 ### Hızlı Başlangıç
 
-Etkileşimli 2B simülasyonu tek komutla açmak için:
+**Canlı 3B simülasyon** (tarayıcıda, tek komut):
+
+```powershell
+python -m autopark.sim --live3d
+```
+
+Komut yerel bir sunucu başlatır (`http://127.0.0.1:8765/`, port doluysa sonraki boş port) ve tarayıcıyı kendisi açar. Fizik Python'da adım adım çalışır: araç durumu, plan, lidar noktaları ve olaylar her denetim adımında (20 Hz) sayfaya akar, sayfa yalnızca gelen durumu çizer. Sayfada senaryo, planlayıcı, denetleyici ve yürütme modeli seçilir. **Planla + Yürüt**, **Engel ekle** (yürütme sırasında kalan yola engel koyar; plan geçersizleşir, araç durur ve yeniden planlar), **Duraklat / Devam**, **Durdur**, hız (0.5×–4×) ve kamera (üstten / takip / serbest) denetimleri vardır. İnternet gerekmez; three.js depoda gömülüdür. Sunucu yalnızca bu bilgisayardan erişilebilir (127.0.0.1). Kapatmak için terminalde Ctrl+C. Seçenekler: `--port 9000`, `--no-browser`, `--scenario S07`.
+
+**Etkileşimli 2B simülasyon** (matplotlib penceresi):
 
 ```powershell
 python -m autopark.sim
 ```
+
+Pencere ekran çözünürlüğüne göre boyutlanır ve ekranın ortasında açılır. Oynatma gerçek zamanın 2 katı hızındadır. Statik sahne bir kez çizildiği ve yalnızca hareket eden öğeler güncellendiği için akıcıdır: kare süresi 282 ms'den 8 ms'ye indi ([ölçüm](results/tests/gui_performans.json)).
 
 Bu pencerede senaryo, planlayıcı, denetleyici ve yürütme modeli seçilebilir. Boşluk/koridor genişliği, hedef kayması, sürtünme, gürültü, direksiyon gecikmesi ve güvenlik payı kaydırıcılarla değiştirilir. **Planla + Yürüt** düğmesi çalıştırır, **Engel ekle** düğmesi yürütme sırasında yola beklenmedik bir engel koyar. Ekranda ileri (mavi) ve geri (kırmızı) yol parçaları, geçiş noktaları, aracın izi, ön tekerlek açısı, güvenlik payı çerçevesi, ±δmax sınırlı direksiyon grafiği, hız (geri vites gölgeli) ve çapraz iz hatası görünür.
 
@@ -223,7 +233,7 @@ Hazır gösterim kayıtları (`python simulation/make_media.py` ile üretilir):
 | [S07 – engel %50, Hybrid A* + LQR](assets/media/S07_obs0.5_hybrid_astar_lqr_kinematic.gif) / [S07 – engel %30, State Lattice + LQR, dinamik](assets/media/S07_obs0.3_state_lattice_lqr_dynamic.gif) | Plan geçersizleşmesi → dur → yeniden planla |
 | [S11 – Hybrid A* / TrajOpt + LQR, dinamik](assets/media/S11_hybrid_astar_lqr_dynamic.gif) | Sınırlı direksiyon hızı ve durarak direksiyon çevirememe: iki plan da izlenemez |
 
-3B görünüm, tek dosyalık bir HTML'dir. Çift tıklayınca tarayıcıda açılır, internet gerektirmez. Üstten, takip ve serbest kamera seçenekleri ile zaman çubuğu vardır. Hazır örnekler [simulation/viewer3d](simulation/viewer3d) klasöründe, GIF'ler [assets/media](assets/media) klasöründedir.
+**3B tekrar oynatıcı:** Hesaplanmış bir koşu, sunucu gerektirmeyen tek dosyalık bir HTML olarak da dışa aktarılabilir (`--html3d`). Dosya çift tıklayınca tarayıcıda açılır ve internet gerektirmez. Üstten, takip ve serbest kamera seçenekleri ile zaman çubuğu vardır. Hazır örnekler [simulation/viewer3d](simulation/viewer3d) klasöründe, GIF'ler [assets/media](assets/media) klasöründedir.
 
 ## 08 Test, Deney, Metrik ve Örnek Çıktılar
 
@@ -325,7 +335,8 @@ Ayrıntılı ve tarihli günlük: [docs/ilerleme_gunlugu.md](docs/ilerleme_gunlu
 | 2026-12-18 | Reeds–Shepp/Dubins (PythonRobotics ile doğrulandı); dört planlayıcı |
 | 2026-12-18 | Fiziksel tesis, dört denetleyici, 2B GUI, 3B görüntüleyici |
 | 2026-12-18 | Deneyler D1–D10, denetleyici ayarı, teorik rapor, 50 doğrulanmış kaynak |
-| 2026-12-18 | Ders şablonuna uyum, lidar algılama, diyagramlar, GUI'nin uçtan uca testi |
+| 2026-12-18 | Klasör düzeni, lidar algılama, diyagramlar, GUI'nin uçtan uca testi |
+| 2026-12-18 | Canlı 3B simülasyon (yerel sunucu), 2B GUI hızlandırma, tesiste geri vites fren düzeltmesi ve deneylerin yeniden koşulması, repo düzeni |
 | Planlandı | Kaynak PDF'leriyle atıfların rafine edilmesi; ekip içi gözden geçirme ve sunum |
 
 ## 10 Araştırma Kaynakları ve Referanslar
@@ -334,19 +345,19 @@ Tam ve doğrulanmış kaynak listesi (50 kaynak; konuya göre gruplu; her kayna�
 
 Başlıca kaynaklar: Reeds & Shepp (1990), Dubins (1957), LaValle (2006), Dolgov ve ark. (2010), Pivtoraiko, Knepper & Kelly (2009), Karaman & Frazzoli (2011), Zhang, Liniger & Borrelli (2021), Kong ve ark. (2015), Coulter (1992), Hoffmann ve ark. (2007), Rawlings, Mayne & Diehl (2017), Paden ve ark. (2016).
 
-## 11 Klasör Yapısı ve Şablon Eşlemesi
+## 11 Klasör Yapısı
 
-| Şablon | Bu depoda | İçerik |
-|---|---|---|
-| `README.md` | [README.md](README.md) | Proje tanıtımı ve takip (bu dosya) |
-| `src/` | [src/autopark/](src/autopark) | Kaynak kodlar |
-| `simulation/` | [simulation/](simulation) | Çalışan simülasyon: başlatıcı, senaryolar, 3B görüntüleyici, medya üretici |
-| `docs/` | [docs/](docs) | Plan, teorik rapor (PDF), diyagramlar, izlenebilirlik, ilerleme günlüğü |
-| `results/` | [results/](results) | Deney çıktıları (CSV/JSON), özet tablolar, test çıktıları |
-| `cv/` | [cv/](cv) | Tüm grup üyelerinin CV'leri |
-| `requirements.*` | [requirements.txt](requirements.txt) | Yazılım bağımlılıkları (sabitlenmiş sürümler) |
-| `assets/` | [assets/](assets) | Görseller (şekiller) ve medya (GIF) |
-| `references/` | [references/](references) | Araştırma kaynakları, BibTeX, kaynak→bölüm eşlemesi |
+| Klasör / dosya | İçerik |
+|---|---|
+| [README.md](README.md) | Proje tanıtımı ve takip (bu dosya) |
+| [src/autopark/](src/autopark) | Kaynak kodlar |
+| [simulation/](simulation) | Çalışan simülasyon: başlatıcı, senaryolar, canlı 3B sayfası ve 3B tekrar oynatıcı, medya üretici |
+| [docs/](docs) | Plan, teorik rapor (PDF), diyagramlar, izlenebilirlik, ilerleme günlüğü |
+| [results/](results) | Deney çıktıları (CSV/JSON), özet tablolar, test çıktıları |
+| [cv/](cv) | Tüm grup üyelerinin CV'leri |
+| [requirements.txt](requirements.txt) | Yazılım bağımlılıkları (sabitlenmiş sürümler) |
+| [assets/](assets) | Görseller (şekiller) ve medya (GIF) |
+| [references/](references) | Araştırma kaynakları, BibTeX, kaynak→bölüm eşlemesi |
 
 ```
 ├── src/autopark/        Python paketi
@@ -358,7 +369,7 @@ Başlıca kaynaklar: Reeds & Shepp (1990), Dubins (1957), LaValle (2006), Dolgov
 │   ├── sim/             senaryolar, yürütücü, plan→yürüt hattı, CLI
 │   ├── experiments/     deney tanımları, paralel koşucu, ayar, şekiller
 │   ├── sensors/         2B lidar ve engel haritalayıcı
-│   ├── viz/             2B GUI, GIF üretici, 3B HTML dışa aktarımı
+│   ├── viz/             2B GUI, canlı 3B sunucusu, GIF üretici, 3B HTML dışa aktarımı
 │   └── report/          kaynak doğrulama/derleme, diyagramlar, rapor üretimi
 ├── simulation/          başlatıcı, senaryolar (YAML), 3B görüntüleyici, medya üretici
 ├── results/             deney çıktıları (D1–D10, T0), özet tablolar, test çıktıları
@@ -373,10 +384,11 @@ Başlıca kaynaklar: Reeds & Shepp (1990), Dubins (1957), LaValle (2006), Dolgov
 
 - Fiziksel tesis basitleştirilmiş bir tek izli modeldir (düz zemin, harmanlanmış kinematik/dinamik model, `tanh` doymalı lastik). Gerçek bir araçla doğrulanmamıştır.
 - Park hızlarında lastik kaymasının etkisi küçüktür. İzlenebilirlik farkı ağırlıkla aktüatör dinamiğinden (direksiyon hızı sınırı, gecikme) kaynaklanır; kayma etkisi ancak düşük sürtünme ve daha yüksek hızlarda belirginleşir.
-- Denetleyici ayar senaryoları (S01, S03, S04) değerlendirme kümesinde de yer alır; bu nedenle bu senaryolardaki denetleyici sonuçları iyimser olabilir.
+- Denetleyici ayar senaryoları (S01, S03, S04) değerlendirme kümesinde de yer alır; bu nedenle bu senaryolardaki denetleyici sonuçları iyimser olabilir. Raporda (§13.2) bu senaryolar çıkarılarak hesaplanan başarı oranları ayrıca verilir. Ayrı bir ayar kümesiyle yeniden ayar yapılmamıştır.
+- Yürütme sırasında plan geçersizleşince yeniden planlama, hız nedeniyle TrajOpt yerine her zaman Hybrid A* ile yapılır. TrajOpt ile başlayan bir koşuda yeni yol eğriliği süreksiz bir yoldur ve dinamik tesiste izlenemeyebilir.
+- Tesiste geri viteste frenin yanlış sınırla (`max_accel`) kısıtlandığı bir hata 2026-12-18'de düzeltildi ve tüm deneyler yeniden koşuldu. Denetleyici ayarı (T0) düzeltmeden önceki tesisle yapılmıştır.
 - Planlayıcılar sabit zaman bütçeleriyle (30 s) ve tek bir parametre setiyle değerlendirilmiştir. Hybrid A* ağırlıklı A* (w = 2) kullanır. Süreler tek bir makinede ölçülmüştür.
 - Algılama, konum belirleme ve hareketli engeller kapsam dışıdır; engeller dışbükey çokgendir.
-
 - Algılama yalnızca 2B lidar ile engel tespitini kapsar; konum belirleme (lokalizasyon), nesne takibi ve hareketli engel öngörüsü yoktur. Lidar nesnenin yalnızca görünen yüzeyini görür; çıkarılan engel şekli yaklaşıktır.
 
 ## 13 Lisans ve Atıf

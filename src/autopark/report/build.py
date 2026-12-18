@@ -123,7 +123,9 @@ def code_values(doc: Doc) -> dict:
         {"Parametre": "Direksiyon hız sınırı (rad/s)", "Değer": "araç profili (0.5)"},
         {"Parametre": "İvme zaman sabiti τa (s)", "Değer": pc.accel_tau},
         {"Parametre": "Hız döngüsü kazancı kv (1/s)", "Değer": pc.speed_gain},
-        {"Parametre": "Maks. fren (m/s²)", "Değer": pc.max_brake},
+        {"Parametre": "Maks. fren, iki viteste (m/s²)", "Değer": pc.max_brake},
+        {"Parametre": "Maks. ivmelenme (m/s²)", "Değer": "araç profili (1.0)"},
+        {"Parametre": "Iz (kg m²), lf (m), Cα ön/arka (N/rad)", "Değer": "araç profili (sedan: 2250, 1.2, 80000)"},
         {"Parametre": "Harmanlama hızları vlo / vhi (m/s)", "Değer": f"{pc.v_blend_low} / {pc.v_blend_high}"},
         {"Parametre": "Entegrasyon adımı (s)", "Değer": pc.dt},
     ])
