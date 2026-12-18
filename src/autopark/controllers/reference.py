@@ -32,6 +32,7 @@ class SegmentRef:
         self.y = np.interp(q, s, seg.y)
         self.yaw = np.interp(q, s, yaw)
         self.kappa = np.interp(q, s, seg.curvature)
+        self.vplan = None if seg.speed is None else np.interp(q, s, seg.speed)
         self.gear = int(seg.gear[-1])
         self.length = float(L)
         self._last = 0
@@ -58,6 +59,12 @@ class SegmentRef:
         s = max(s, 0.0)
         return np.array([np.interp(s, self.s, self.x), np.interp(s, self.s, self.y),
                          np.interp(s, self.s, self.yaw)])
+
+    def vplan_at(self, s: float) -> float | None:
+        """Planned speed (if the planner provided one) at arc length s."""
+        if self.vplan is None:
+            return None
+        return float(np.interp(np.clip(s, 0, self.length), self.s, self.vplan))
 
     def kappa_at(self, s: float) -> float:
         return float(np.interp(np.clip(s, 0, self.length), self.s, self.kappa))

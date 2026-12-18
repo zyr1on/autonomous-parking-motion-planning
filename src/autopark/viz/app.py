@@ -29,7 +29,6 @@ from matplotlib.collections import LineCollection
 from matplotlib.transforms import Bbox
 from matplotlib.widgets import Button, RadioButtons, Slider
 
-from ..collision.footprint import footprint_corners
 from ..controllers.trackers import TRACKER_LABELS
 from ..planners import PLANNER_LABELS
 from ..sim.executor import ExecConfig
@@ -266,22 +265,23 @@ class ParkingApp:
         self.sc = sc
         self.anim = []
         desc = sc.description if len(sc.description) <= 95 else sc.description[:92] + "..."
-        ax.set_title(f"{sc.name}: {desc}", fontsize=9)
+        ax.set_title(f"{sc.name}: {desc}\nAraç: sarı farlar ve kaputtaki ok = ÖN, kırmızı lambalar = ARKA",
+                     fontsize=9)
         for a in (self.ax_d, self.ax_v, self.ax_e):
             a.clear()
         r = self.result
         self.info.set_animated(False)
         if r is None:
-            fp = footprint_corners(sc.start, sc.vehicle)[0]
-            ax.fill(fp[:, 0], fp[:, 1], color="#2ca02c", alpha=0.5)
+            for a in car_patches(sc.vehicle, sc.start, 0.0, color="#2ca02c"):
+                ax.add_patch(a)
             self.info.set_text(f"Senaryo {sc.name} — parametreleri ayarlayıp 'Planla + Yürüt'e basın.\n"
                                f"Araç: {sc.vehicle.name}, L={sc.vehicle.wheelbase} m, "
                                f"δmax={np.rad2deg(sc.vehicle.max_steer):.1f}°, ρmin={sc.vehicle.min_turn_radius:.2f} m")
             self.fig.canvas.draw_idle()
             return
         if not r.plan.success:
-            fp = footprint_corners(sc.start, sc.vehicle)[0]
-            ax.fill(fp[:, 0], fp[:, 1], color="#d62728", alpha=0.5)
+            for a in car_patches(sc.vehicle, sc.start, 0.0, color="#d62728"):
+                ax.add_patch(a)
             self.info.set_text(f"PLAN BULUNAMADI — {r.plan.planner}: {r.plan.reason}\n{r.plan.detail[:150]}\n"
                                f"süre {r.plan.plan_time:.2f} s, genişletilen düğüm {r.plan.nodes_expanded}")
             self.fig.canvas.draw_idle()

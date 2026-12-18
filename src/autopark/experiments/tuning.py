@@ -1,8 +1,12 @@
 """Controller tuning (T0). Each controller gets the same small grid, evaluated
-only on the tuning scenarios (S01, S03, S04) with Hybrid A* and TrajOpt plans
-on the dynamic plant. Score = success rate, ties broken by mean |cte|.
-The chosen values are written to results/T0_tuning/ and copied into
-the controller defaults by hand (documented in the report)."""
+on a separate set of tuning scenarios with Hybrid A* and TrajOpt plans on the
+dynamic plant. Score = success rate, ties broken by mean |cte|. The chosen
+values are written to results/T0_tuning/ and copied into the controller
+defaults by hand (documented in the report).
+
+The tuning scenarios are variants of the catalogue layouts (other gap, slot,
+aisle, angle and start pose) that are not used by any experiment, so the
+evaluation (D1-D10) is not done on the tuning data."""
 from __future__ import annotations
 
 import itertools
@@ -18,7 +22,21 @@ from ..sim.pipeline import plan_case
 from ..sim.scenario import load_scenario
 
 OUT = Path(__file__).resolve().parents[3] / "results" / "T0_tuning"
-SCEN = ["S01", "S03_", "S04_"]
+# name -> (base scenario, overrides); none of these layouts is used in D1-D10
+TUNE = {
+    "T0a_parallel": ("S01", {"layout": {"gap_factor": 1.45, "lane_width": 4.5, "start_dx": 2.0, "start_lateral": 1.3},
+                             "seed": 11}),
+    "T0b_perp_reverse": ("S03_", {"layout": {"slot_width": 2.8, "aisle_width": 6.5, "start_dx": -8.0}, "seed": 13}),
+    "T0c_angled_55": ("S04_", {"layout": {"angle_deg": 55, "slot_width": 2.7, "aisle_width": 5.5, "start_dx": -10.0},
+                               "seed": 14}),
+    "T0d_perp_forward": ("S03b", {"layout": {"slot_width": 2.7, "aisle_width": 7.0, "start_dx": -7.0}, "seed": 15}),
+}
+SCEN = list(TUNE)
+
+
+def tuning_scenario(name: str):
+    base, ov = TUNE[name]
+    return load_scenario(base, **ov)
 GRIDS = {
     "pure_pursuit": {"cls": T.PurePursuit, "cfg": T.PurePursuitConfig,
                      "grid": {"l0": [1.0, 1.6, 2.2], "k_v": [0.2, 0.5, 1.0]}},
@@ -32,7 +50,7 @@ GRIDS = {
 def _plans():
     plans = {}
     for s in SCEN:
-        sc = load_scenario(s)
+        sc = tuning_scenario(s)
         ha = plan_case(sc, "hybrid_astar")
         to = plan_case(sc, "trajopt", warm=ha)
         plans[s] = {"hybrid_astar": ha.path, "trajopt": to.path}
@@ -44,7 +62,7 @@ def _eval(args):
     g = GRIDS[ctl]
     rows = []
     for s, pp in plans.items():
-        sc = load_scenario(s)
+        sc = tuning_scenario(s)
         for pl, path in pp.items():
             tr = g["cls"](sc.vehicle, g["cfg"](**params))
             ex = execute(sc, path, tr, ExecConfig(plant="dynamic"), seed=0)

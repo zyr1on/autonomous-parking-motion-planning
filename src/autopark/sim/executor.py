@@ -50,6 +50,9 @@ class ExecConfig:
     # "oracle": world changes are known instantly; "lidar": they must be detected by the
     # simulated 2D lidar first. None -> scenario setting (default oracle).
     perception: str | None = None
+    # planned speed (paths that carry one): look-ahead [m] and floor [m/s] of the cap
+    vplan_lookahead: float = 0.0
+    vplan_floor: float = 0.05
     lidar_range: float | None = None
 
 
@@ -156,6 +159,9 @@ def execute(sc: Scenario, path: Path, tracker: Tracker, cfg: ExecConfig | None =
         v_cmd = 0.0
         if phase == "track":
             vr = profile.speed(pr.s, ref.length)
+            vp = ref.vplan_at(pr.s + cfg.vplan_lookahead)
+            if vp is not None:          # planned timing (TrajOpt): do not drive faster than planned
+                vr = min(vr, max(vp, cfg.vplan_floor))
             stalled = pr.remaining < 0.12 and abs(plant.v) < 0.03 and stall_t > 1.0
             if pr.remaining <= 0.02 or stalled:
                 phase = "stop"

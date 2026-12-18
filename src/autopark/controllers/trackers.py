@@ -39,8 +39,8 @@ class Tracker:
 
 @dataclass
 class PurePursuitConfig:
-    k_v: float = 0.2      # tuned in T0 (grid 0.2/0.5/1.0)
-    l0: float = 1.0       # tuned in T0 (grid 1.0/1.6/2.2)
+    k_v: float = 0.2      # tuned in T0 on the separate tuning set (grid 0.2/0.5/1.0)
+    l0: float = 1.0       # tuned in T0 on the separate tuning set (grid 1.0/1.6/2.2)
     l_min: float = 1.2
     l_max: float = 4.0
 
@@ -70,9 +70,9 @@ class PurePursuit(Tracker):
 
 @dataclass
 class StanleyConfig:
-    k: float = 2.5        # tuned in T0 (grid 0.6/1.2/2.5)
+    k: float = 2.5        # tuned in T0 on the separate tuning set (grid 0.6/1.2/2.5)
     k_soft: float = 0.5
-    k_reverse: float = 1.2  # tuned in T0 (grid 0.3/0.6/1.2)
+    k_reverse: float = 1.2  # tuned in T0 on the separate tuning set (grid 0.3/0.6/1.2)
 
 
 class Stanley(Tracker):
@@ -135,8 +135,8 @@ def _error_model(v, L, kappa, dt):
 @dataclass
 class LQRConfig:
     q_e: float = 1.0
-    q_psi: float = 0.5    # tuned in T0 (grid 0.5/1.5/4.0)
-    r: float = 0.5        # tuned in T0 (grid 0.5/2.0/6.0)
+    q_psi: float = 0.5    # tuned in T0 on the separate tuning set (grid 0.5/1.5/4.0)
+    r: float = 0.5        # tuned in T0 on the separate tuning set (grid 0.5/2.0/6.0)
     v_min: float = 0.3
 
 
@@ -163,9 +163,9 @@ class MPCConfig:
     horizon: int = 15
     dt: float = 0.1
     q_e: float = 2.0
-    q_psi: float = 6.0    # tuned in T0 (grid 1/2/6)
+    q_psi: float = 2.0    # tuned in T0 on the separate tuning set (grid 1/2/6)
     r: float = 1.0
-    r_d: float = 0.2      # tuned in T0 (grid 0.2/1/5)
+    r_d: float = 5.0      # tuned in T0 on the separate tuning set (grid 0.2/1/5)
     v_min: float = 0.3
 
 

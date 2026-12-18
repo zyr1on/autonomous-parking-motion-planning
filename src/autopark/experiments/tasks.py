@@ -131,7 +131,7 @@ def run_task(task: dict) -> list[dict]:
                 sc_e.events = []
             cfg = ExecConfig(plant=e["plant"], **e.get("exec_over", {}))
             from ..planners import make_planner as mk
-            re_pl = mk("hybrid_astar") if name in ("trajopt", "holonomic_shortcut") else \
+            re_pl = mk("hybrid_astar") if name == "holonomic_shortcut" else \
                 make_planner_variant(name, task.get("planner_opts", {}))
             ex = execute(sc_e, plan.path, make_tracker(e["controller"], sc_e.vehicle), cfg,
                          seed=int(e.get("seed", seed)), planner=re_pl, margin=margin)

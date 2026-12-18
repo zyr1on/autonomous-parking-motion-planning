@@ -231,16 +231,6 @@ def d1(d: pd.DataFrame):
     # failure reasons of executions
     fr = e.groupby(["plant", "outcome"]).size().rename("count").reset_index()
     write_table(fr, "D2_execution_outcomes")
-    # controller comparison without the tuning scenarios (T0 tuned on S01, S03, S04):
-    # all D1 scenarios vs. the held-out ones, per plant, planner and controller
-    from .tuning import SCEN as TUNING_SCEN
-    tuned = e.scenario.apply(lambda n: any(n.startswith(p) for p in TUNING_SCEN)).to_numpy()
-    rows = []
-    for subset, mask in (("all", np.ones(len(e), bool)), ("held_out", ~tuned)):
-        for (plant, pl, ct), sub in e[mask].groupby(["plant", "planner", "controller"]):
-            rows.append(dict(subset=subset, plant=plant, planner=pl, controller=ct, n=len(sub),
-                             n_scenarios=sub.scenario.nunique(), success_rate=sub.success.mean()))
-    write_table(pd.DataFrame(rows), "D2_heldout_controllers")
     # dynamic deviation stats
     dyn = e[e.plant == "dynamic"]
     st = dyn.groupby("planner").agg(cte_max=("cte_max", "mean"), steer_rate_sat=("steer_rate_sat_ratio", "mean"),

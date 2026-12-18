@@ -299,7 +299,7 @@ class LiveSim:
                 new, self.pending_events = self.pending_events, []
                 return new
 
-            replanner = make_planner(planner if planner != "trajopt" else "hybrid_astar")
+            replanner = make_planner(planner)
             ex = execute(sc, plan.path, make_tracker(controller, sc.vehicle), ExecConfig(plant=plant), seed=sc.seed,
                          planner=replanner, margin=margin, on_step=on_step)
             for e in ex.events[sent["events"]:]:       # logged after the last step (e.g. a failed replan)

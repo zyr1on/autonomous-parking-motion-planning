@@ -143,37 +143,6 @@ Tablo <<tab:d1>> ve Şekil <<fig:F02_planner_success_time>>, on iki senaryodaki 
 <<figure:F05_paths_S03.png|S03 (dik park, geri giriş): planlanan yollar.>>"""
 
 
-def heldout_controllers():
-    """Dynamic-plant controller success on all D1 scenarios vs. without the T0 tuning
-    scenarios. Returns (table, number of held-out scenarios, generated sentence)."""
-    h = s("D2_heldout_controllers")
-    h = h[h.plant == "dynamic"]
-
-    def rate(sub):
-        n = int(sub.n.sum())
-        return (float((sub.success_rate * sub.n).sum() / n) if n else float("nan")), n
-
-    rows, drops = [], {}
-    for c in CTRLS:
-        r = {"Denetleyici": CT[c]}
-        for subset, lab in (("all", "tüm senaryolar"), ("held_out", "ayar dışı")):
-            for pl_lab, pls in (("TrajOpt", ["trajopt"]), ("tüm planlayıcılar", PLANNERS)):
-                v, n = rate(h[(h.subset == subset) & (h.controller == c) & h.planner.isin(pls)])
-                r[f"{pl_lab}, {lab}"] = f"{pct(v)} ({n})"
-                drops[(c, subset, pl_lab)] = v
-        rows.append(r)
-    ns = int(h[h.subset == "held_out"].n_scenarios.max()) if len(h) else 0
-    rank = {sub: sorted(CTRLS, key=lambda c: -drops[(c, sub, "TrajOpt")]) for sub in ("all", "held_out")}
-    same = rank["all"][0] == rank["held_out"][0]
-    diffs = [drops[(c, "held_out", "TrajOpt")] - drops[(c, "all", "TrajOpt")] for c in CTRLS]
-    text = (f"TrajOpt planlarıyla en başarılı denetleyici tüm senaryolarda {CT[rank['all'][0]]}, ayar dışı senaryolarda "
-            f"{CT[rank['held_out'][0]]}'dir" + (" (sıralamanın başı değişmemiştir)" if same else " (sıralamanın başı değişmiştir)")
-            + f". Ayar senaryoları çıkarıldığında TrajOpt planlarındaki başarı oranları "
-            f"{min(diffs) * 100:+.0f} ile {max(diffs) * 100:+.0f} yüzde puan arasında değişmiştir. "
-            "Ayar senaryolarının ayrı bir kümeye taşınması ve ayarın yeniden yapılması açık bir iş olarak kalmıştır.")
-    return pd.DataFrame(rows), ns, text
-
-
 def sub_trackability(doc):
     m = s("D2_execution_matrix")
     cls = s("D3_trackability_classes").set_index("planner").reindex(PLANNERS).fillna(0)
@@ -208,7 +177,6 @@ def sub_trackability(doc):
     mpc_better = d.loc["hybrid_astar", "mpc"] > d.loc["hybrid_astar", "lqr"] and d.loc["rrt_star", "mpc"] > d.loc["rrt_star", "lqr"]
     mpc_cmp = ("Önizleme, eğriliği süreksiz planlarda MPC'ye LQR'a göre açık bir üstünlük sağlar." if mpc_better
                else "Önizlemeye rağmen MPC, eğriliği süreksiz planlarda LQR'dan tutarlı biçimde daha başarılı değildir.")
-    ho_tab, ho_ns, ho_text = heldout_controllers()
     act = s("D3_actuator_sweeps")
     act_ha = act[(act.tag == "rate") & (act.planner == "hybrid_astar")].groupby("value").success_rate.mean()
     act_ha.index = act_ha.index.round(2)
@@ -236,13 +204,7 @@ Bulgular şunlardır:
 
 **Aktüatör taramaları.** Şekil <<fig:F06_actuator_sweeps>>, aynı geometrik planlar sabit tutulurken yalnızca direksiyon hız sınırı ve gecikmesi değiştirildiğinde başarının nasıl değiştiğini gösterir. TrajOpt planları, kendi planlama sınırına ({f2(0.5 * 0.9, 2)} rad/s) yakın veya ondan büyük direksiyon hızlarında izlenebilir kalır, 0.2 rad/s'de ise başarısız olur. Hybrid A\\* planlarında başarı, aracın sınırında (0.5 rad/s) {pct(act_ha.get(0.5))} iken 1.2 rad/s'de {pct(act_ha.get(1.2))} olur: eğrilik sıçramalarını izlemek, aracın gerçek sınırının çok üstünde bir direksiyon hızı gerektirir. Gecikme ise her iki plan türünde de başarıyı düşürür. İzlenebilirlik, plan ile araç arasındaki bir uyum özelliğidir: aynı yol bir araç için izlenebilir, başka bir araç için izlenemez olabilir.
 
-<<figure:F06_actuator_sweeps.png|Direksiyon hız sınırı (üstte) ve direksiyon gecikmesi (altta) taramaları; S01, S02 ve S11 üzerinden ortalama başarı.>>
-
-**Ayar senaryoları dışında denetleyiciler.** Denetleyiciler S01, S03 ve S04 üzerinde ayarlanmıştır (T0) ve bu senaryolar D1'de de yer alır. Ayarın sonuçları iyimser gösterip göstermediğini görmek için dinamik tesisteki başarı, bu üç senaryo çıkarılarak yeniden hesaplanmıştır (Tablo <<tab:heldout>>; {ho_ns} senaryo).
-
-{doc.table("heldout", "Dinamik tesiste denetleyici başarısı: D1'in tüm senaryoları ve ayar senaryoları (S01, S03, S04) dışındakiler. Oranlar yalnızca planın bulunduğu koşular üzerindendir; parantez içinde koşu sayısı.", table(ho_tab))}
-
-{ho_text}"""
+<<figure:F06_actuator_sweeps.png|Direksiyon hız sınırı (üstte) ve direksiyon gecikmesi (altta) taramaları; S01, S02 ve S11 üzerinden ortalama başarı.>>"""
 
 
 def sub_geometry(doc):
@@ -513,10 +475,10 @@ def sec14():
 
 - **Fiziksel model.** Yürütme tesisi düz zeminde, harmanlanmış kinematik/dinamik tek izli bir modeldir ve `tanh` doymalı basit bir lastik modeli kullanır. Model parametreleri temsilî varsayımlardır ve gerçek bir araçla doğrulanmamıştır. Süspansiyon, yük aktarımı ve Ackermann geometrisi modellenmemiştir.
 - **Hız aralığı.** Park hızlarında lastik kaymasının etkisi küçüktür. Raporlanan izlenebilirlik farkı ağırlıkla aktüatör dinamiğinden (direksiyon hızı sınırı, gecikme, boylamasına gecikme) kaynaklanır. Kayma etkisi yalnızca düşük sürtünme ve iki kat hızda belirginleşmiştir (13.4).
-- **Ayar ve değerlendirme kümesi.** Denetleyici ayarı (T0), değerlendirme kümesinde de yer alan S01, S03 ve S04 senaryolarında yapılmıştır. Bu senaryolardaki denetleyici sonuçları bu nedenle iyimser olabilir; bu senaryolar çıkarılarak hesaplanan başarı oranları Tablo <<tab:heldout>>'da ayrıca verilmiştir. Ayrı bir ayar kümesiyle yeniden ayar yapılmamıştır. Planlayıcılar tek bir parametre setiyle ve 30 s bütçeyle değerlendirilmiştir; farklı ayarlarla sıralama değişebilir.
+- **Denetleyici ayarı.** Denetleyiciler, hiçbir deneyde kullanılmayan dört ayar senaryosunda (S01, S03, S03b ve S04 düzenlerinin farklı boşluk, koridor, açı ve başlangıç pozlu varyantları) eşit bütçeli 3×3'lük bir ızgarayla ayarlanmıştır. Seçilen değerlerin bir kısmı ızgaranın kenarındadır (LQR ve Pure Pursuit en küçük, Stanley en büyük değerlerde); daha geniş bir ızgara daha iyi değerler verebilir. Planlayıcılar tek bir parametre setiyle ve 30 s bütçeyle değerlendirilmiştir; farklı ayarlarla sıralama değişebilir.
 - **Planlayıcı uyarlamaları.** Hybrid A\\* ağırlıklı A\\* (w = 2) kullanır ve optimal değildir. State Lattice 16 yönlü tek bir ilkel kümesiyle sınanmıştır; daha zengin bir küme sonuçlarını iyileştirebilir. RRT\\* sabit yineleme ve zaman bütçesiyle çalıştırılmıştır. TrajOpt'ta çarpışma kısıtları düğümlerde uygulanır ve düğümler arası açıklık sonradan denetlenir (Bölüm 8).
-- **Yeniden planlama.** Yürütme sırasında plan geçersizleşince, hız nedeniyle TrajOpt yerine her zaman Hybrid A\\* kullanılır. TrajOpt ile başlayan bir koşuda yeniden planlanan yol bu nedenle eğriliği süreksiz bir yoldur ve dinamik tesiste izlenemeyebilir (canlı 3B simülasyonda S07 + TrajOpt + dinamik tesis koşusunda gözlenmiştir).
-- **Düzeltilen hatalar.** 2026-12-18'de iki hata düzeltilmiş ve tüm deneyler yeniden koşulmuştur: tesisin hız döngüsünde geri viteste fren `max_accel` ile sınırlanıyordu (1 m/s'den durma mesafesi geride ileridekinin yaklaşık iki katıydı); MPC direksiyon hızı kısıtını önceki komut yerine gecikmeli ölçülen açıya uyguluyordu. Denetleyici ayarı (T0) düzeltmelerden önceki tesis ve MPC ile yapılmıştır ve yeniden koşulmamıştır.
+- **Yeniden planlama.** Yürütme sırasında plan geçersizleşince aynı planlayıcı mevcut pozdan yeniden çağrılır; TrajOpt'ta bu, Hybrid A\\* sıcak başlangıcı dahil tam bir optimizasyondur ve yeniden planlama süresi saniyeler mertebesindedir (araç bu sırada durur). TrajOpt planları zamanlamayı da içerir; yürütücü planlanan hızı hız profilinin üst sınırı olarak kullanır.
+- **Düzeltilen hatalar ve değişiklikler.** 2026-12-18'de iki hata düzeltilmiş ve tüm deneyler yeniden koşulmuştur: tesisin hız döngüsünde geri viteste fren `max_accel` ile sınırlanıyordu (1 m/s'den durma mesafesi geride ileridekinin yaklaşık iki katıydı); MPC direksiyon hızı kısıtını önceki komut yerine gecikmeli ölçülen açıya uyguluyordu. Aynı gün denetleyici ayarı ayrı bir ayar kümesine taşınmış, TrajOpt yeniden planlaması Hybrid A\\* yerine TrajOpt ile yapılmaya ve TrajOpt'un planladığı hız yürütmede kullanılmaya başlanmıştır.
 - **Güvenlik payı.** Pay, dikdörtgenin her yönde büyütülmesiyle uygulanır. Bu yöntem köşelerde Minkowski toplamından daha muhafazakârdır (Bölüm 2).
 - **İstatistik.** Deterministik planlayıcılar her senaryoda tek bir koşu üretir. Rastgelelik yalnızca RRT\\* tohumlarında, başlangıç pozu oynatmasında ve ölçüm gürültüsünde vardır. Oranlar küçük örneklemlerden hesaplandığından kesin üstünlük iddiası olarak okunmamalıdır.
 - **Kapsam.** Algılama, konum belirleme, hareketli engel öngörüsü ve 3B arazi kapsam dışıdır. Süre ölçümleri tek bir makinede alınmıştır."""

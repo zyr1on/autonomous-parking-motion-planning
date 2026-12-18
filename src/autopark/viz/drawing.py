@@ -88,24 +88,55 @@ def car_polygons(v: VehicleParams, pose, delta=0.0, margin=0.0) -> list[np.ndarr
             cx = x + ax_x * np.cos(th) - side * (v.width / 2 - 0.2) * np.sin(th)
             cy = y + ax_x * np.sin(th) + side * (v.width / 2 - 0.2) * np.cos(th)
             polys.append(loc @ R.T + [cx, cy])
-    # heading arrow: marks the FRONT of the vehicle (tip just behind the front bumper)
-    xf = v.length - v.rear_overhang
-    tri = np.array([[xf - 0.15, 0.0], [xf - 1.05, 0.5], [xf - 0.85, 0.0], [xf - 1.05, -0.5]])
+    # body details in the vehicle frame (x forward from the rear axle, y left):
+    # they make the FRONT unmistakable also while reversing
     Rb = np.array([[np.cos(th), -np.sin(th)], [np.sin(th), np.cos(th)]])
-    polys.append(tri @ Rb.T + [x, y])
+    xr, Lb, hw = -v.rear_overhang, v.length, v.width / 2
+    xf = xr + Lb
+
+    def box(x0, x1, y0, y1):
+        return np.array([[x0, y0], [x1, y0], [x1, y1], [x0, y1]])
+
+    details = [
+        box(xr + 0.27 * Lb, xr + 0.77 * Lb, -hw + 0.12, hw - 0.12),                    # cabin (roof)
+        np.array([[xr + 0.66 * Lb, -hw + 0.17], [xr + 0.77 * Lb, -hw + 0.27],          # windscreen (front)
+                  [xr + 0.77 * Lb, hw - 0.27], [xr + 0.66 * Lb, hw - 0.17]]),
+        box(xr + 0.27 * Lb, xr + 0.33 * Lb, -hw + 0.24, hw - 0.24),                    # rear window
+        box(xf - 0.13, xf, hw - 0.48, hw - 0.08),                                       # headlight left
+        box(xf - 0.13, xf, -hw + 0.08, -hw + 0.48),                                     # headlight right
+        box(xr, xr + 0.11, hw - 0.46, hw - 0.08),                                       # tail light left
+        box(xr, xr + 0.11, -hw + 0.08, -hw + 0.46),                                     # tail light right
+        np.array([[xf - 0.22, 0.0], [xf - 0.72, 0.32], [xf - 0.58, 0.0], [xf - 0.72, -0.32]]),  # hood arrow
+    ]
+    polys += [d @ Rb.T + [x, y] for d in details]
     return polys
 
 
+# face colours of the body details, in the order of car_polygons (after the wheels)
+CAR_DETAIL_STYLE = [
+    dict(fc="#e8f2e8", ec="k", lw=0.5, alpha=0.9),    # cabin
+    dict(fc="#2b4a6f", ec="k", lw=0.5),               # windscreen
+    dict(fc="#2b4a6f", ec="k", lw=0.5, alpha=0.7),    # rear window
+    dict(fc="#ffe14d", ec="k", lw=0.6),               # headlights
+    dict(fc="#ffe14d", ec="k", lw=0.6),
+    dict(fc="#d62728", ec="k", lw=0.6),               # tail lights
+    dict(fc="#d62728", ec="k", lw=0.6),
+    dict(fc="#ffd400", ec="k", lw=0.6),               # hood arrow
+]
+
+
 def car_patches(v: VehicleParams, pose, delta=0.0, color="#2ca02c", margin=0.0):
-    """Body polygon, wheels and optional margin outline for one pose."""
+    """Body, optional margin outline, wheels and body details (cabin, windscreen,
+    head/tail lights, hood arrow) for one pose, matching ``car_polygons``."""
     polys = car_polygons(v, pose, delta, margin)
-    patches = [mpatches.Polygon(polys[0], closed=True, fc=color, ec="k", alpha=0.55, zorder=6)]
+    patches = [mpatches.Polygon(polys[0], closed=True, fc=color, ec="k", alpha=0.75, zorder=6)]
     k = 1
     if margin > 0:
         patches.append(mpatches.Polygon(polys[1], closed=True, fill=False, ec=color, ls=":", lw=1.0, zorder=6))
         k = 2
-    patches += [mpatches.Polygon(p, closed=True, fc="k", zorder=7) for p in polys[k:-1]]
-    patches.append(mpatches.Polygon(polys[-1], closed=True, fc="#ffd400", ec="k", lw=0.8, zorder=8))
+    nd = len(CAR_DETAIL_STYLE)
+    patches += [mpatches.Polygon(p, closed=True, fc="k", zorder=7) for p in polys[k:-nd]]
+    patches += [mpatches.Polygon(p, closed=True, zorder=8, **st) for p, st in zip(polys[-nd:], CAR_DETAIL_STYLE)]
     return patches
 
 

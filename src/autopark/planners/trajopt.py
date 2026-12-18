@@ -75,7 +75,10 @@ class TrajOpt:
         attempts = []
         spacing = self.cfg.knot_spacing
         for attempt in range(3):
-            path, info = self._solve(pb, warm.path, spacing)
+            budget = pb.time_limit - timer.elapsed       # IPOPT gets the remaining time budget
+            if attempt > 0 and budget < 1.0:
+                break
+            path, info = self._solve(pb, warm.path, spacing, max(budget, 1.0))
             clr = pb.checker.clearances(path.poses[::2]).min() if info["solver_success"] else float("nan")
             attempts.append({"knot_spacing": spacing, "status": info["solver_status"],
                              "dense_min_clearance": float(clr)})
@@ -113,7 +116,7 @@ class TrajOpt:
             gears.append(int(seg.gear[0]))
         return ks, gears
 
-    def _solve(self, pb: PlanningProblem, warm: Path, spacing: float):
+    def _solve(self, pb: PlanningProblem, warm: Path, spacing: float, budget: float = 1e9):
         c = self.cfg
         v = pb.vehicle
         L = v.wheelbase
@@ -219,7 +222,8 @@ class TrajOpt:
             opti.callback(lambda i: log.iterates.append((np.round(np.array(opti.debug.value(X[0, :])).ravel(), 3),
                                                          np.round(np.array(opti.debug.value(X[1, :])).ravel(), 3))))
         opti.solver("ipopt", {"print_time": False, "ipopt.print_level": 0, "ipopt.sb": "yes"},
-                    {"max_iter": c.max_iter, "tol": 1e-6, "acceptable_tol": 1e-4})
+                    {"max_iter": c.max_iter, "tol": 1e-6, "acceptable_tol": 1e-4,
+                     "max_cpu_time": float(min(budget, 1e6))})
         try:
             sol = opti.solve()
             ok, status = True, sol.stats()["return_status"]
@@ -268,7 +272,7 @@ def _separating_line(pose, loc, obs, margin):
 
 
 def _densify(Xs, gear_knot, L, boundary_idx, step):
-    xs, ys, yaws, gs, ks = [], [], [], [], []
+    xs, ys, yaws, gs, ks, vs = [], [], [], [], [], []
     N = Xs.shape[1] - 1
     for k in range(N):
         p0, p1 = Xs[:, k], Xs[:, k + 1]
@@ -280,9 +284,10 @@ def _densify(Xs, gear_knot, L, boundary_idx, step):
         yaws.append(p0[2] + t * (p1[2] - p0[2]))
         dl = p0[4] + t * (p1[4] - p0[4])
         ks.append(np.tan(dl) / L)
+        vs.append(np.abs(p0[3] + t * (p1[3] - p0[3])))      # planned speed (unsigned)
         gs.append(np.full(n, gear_knot[k + 1]))
     xs.append([Xs[0, N]]); ys.append([Xs[1, N]]); yaws.append([Xs[2, N]])
-    ks.append([np.tan(Xs[4, N]) / L]); gs.append([gear_knot[N]])
+    ks.append([np.tan(Xs[4, N]) / L]); gs.append([gear_knot[N]]); vs.append([abs(Xs[3, N])])
     yaw = np.concatenate(yaws)
     return Path(np.concatenate(xs), np.concatenate(ys), (yaw + np.pi) % (2 * np.pi) - np.pi,
-                np.concatenate(gs), np.concatenate(ks))
+                np.concatenate(gs), np.concatenate(ks), speed=np.concatenate(vs))

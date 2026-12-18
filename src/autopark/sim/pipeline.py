@@ -80,7 +80,7 @@ def run_case(sc: Scenario, planner: str = "hybrid_astar", controller: str = "lqr
     if plan.success:
         cfg = exec_cfg or ExecConfig(plant=plant, replan=replan)
         cfg.plant = plant
-        re_planner = make_planner(planner if planner != "trajopt" else "hybrid_astar")
+        re_planner = make_planner(planner)    # replans use the same planner (TrajOpt too: trackable new path)
         res.execution = execute(sc, plan.path, make_tracker(controller, sc.vehicle), cfg, seed=seed,
                                 planner=re_planner, margin=m)
     return res

@@ -282,7 +282,7 @@ Son test çıktısı `results/tests/` klasöründedir. GUI ve 3B görüntüleyic
 | D7 | Beklenmedik engel, plan geçersizleşmesi ve yeniden planlama |
 | D9 | Güvenlik payı taraması (planlanabilirlik ↔ izleme toleransı) |
 | D10 | Rastgele başlangıç pozları (20 tohum) |
-| T0 | Denetleyicilerin eşit bütçeli ayarı (yalnızca S01, S03, S04) |
+| T0 | Denetleyicilerin eşit bütçeli ayarı (deneylerde kullanılmayan dört ayar senaryosunda) |
 
 Rastgele olan her şey sabit tohumla üretilir; ortalamaların yanında koşu sayıları da tablolarda verilir.
 
@@ -386,9 +386,9 @@ Başlıca kaynaklar: Reeds & Shepp (1990), Dubins (1957), LaValle (2006), Dolgov
 
 - Fiziksel tesis basitleştirilmiş bir tek izli modeldir (düz zemin, harmanlanmış kinematik/dinamik model, `tanh` doymalı lastik). Gerçek bir araçla doğrulanmamıştır.
 - Park hızlarında lastik kaymasının etkisi küçüktür. İzlenebilirlik farkı ağırlıkla aktüatör dinamiğinden (direksiyon hızı sınırı, gecikme) kaynaklanır; kayma etkisi ancak düşük sürtünme ve daha yüksek hızlarda belirginleşir.
-- Denetleyici ayar senaryoları (S01, S03, S04) değerlendirme kümesinde de yer alır; bu nedenle bu senaryolardaki denetleyici sonuçları iyimser olabilir. Raporda (§13.2) bu senaryolar çıkarılarak hesaplanan başarı oranları ayrıca verilir. Ayrı bir ayar kümesiyle yeniden ayar yapılmamıştır.
-- Yürütme sırasında plan geçersizleşince yeniden planlama, hız nedeniyle TrajOpt yerine her zaman Hybrid A* ile yapılır. TrajOpt ile başlayan bir koşuda yeni yol eğriliği süreksiz bir yoldur ve dinamik tesiste izlenemeyebilir.
-- 2026-12-18'de iki hata düzeltildi ve tüm deneyler yeniden koşuldu: tesiste geri vitesteki fren yanlış sınırla (`max_accel`) kısıtlanıyordu; MPC direksiyon hızı kısıtını önceki komut yerine gecikmeli ölçülen açıya uyguluyordu. Denetleyici ayarı (T0) düzeltmelerden önceki tesis ve MPC ile yapılmıştır.
+- Denetleyiciler, deneylerde kullanılmayan ayrı bir ayar kümesinde eşit bütçeli küçük bir ızgarayla ayarlanmıştır; seçilen değerlerin bir kısmı ızgaranın kenarındadır.
+- Yürütme sırasında plan geçersizleşince aynı planlayıcı yeniden çağrılır. TrajOpt'ta bu tam bir optimizasyondur ve saniyeler sürer; araç bu sırada durur.
+- 2026-12-18'de iki hata düzeltildi (geri vitesteki fren sınırı; MPC'nin direksiyon hızı kısıtı), denetleyici ayarı ayrı bir kümeye taşındı, TrajOpt'un planladığı hız yürütmede kullanılmaya başlandı ve tüm deneyler yeniden koşuldu.
 - Planlayıcılar sabit zaman bütçeleriyle (30 s) ve tek bir parametre setiyle değerlendirilmiştir. Hybrid A* ağırlıklı A* (w = 2) kullanır. Süreler tek bir makinede ölçülmüştür.
 - Algılama, konum belirleme ve hareketli engeller kapsam dışıdır; engeller dışbükey çokgendir.
 - Algılama yalnızca 2B lidar ile engel tespitini kapsar; konum belirleme (lokalizasyon), nesne takibi ve hareketli engel öngörüsü yoktur. Lidar nesnenin yalnızca görünen yüzeyini görür; çıkarılan engel şekli yaklaşıktır.

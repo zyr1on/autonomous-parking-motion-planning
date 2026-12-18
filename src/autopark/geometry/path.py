@@ -2,7 +2,9 @@
 
 A path is a dense sequence of rear-axle poses with a driving direction (gear)
 per sample: +1 forward, -1 reverse. Curvature is signed in the vehicle frame
-(positive = turning left when driving forward).
+(positive = turning left when driving forward). A planner that also plans the
+timing (TrajOpt) can attach an unsigned planned ``speed`` per sample; the
+executor then uses it as an upper bound of its speed profile.
 """
 from __future__ import annotations
 
@@ -21,6 +23,7 @@ class Path:
     gear: np.ndarray          # +1 / -1 per sample
     curvature: np.ndarray     # 1/m, signed
     meta: dict = field(default_factory=dict)
+    speed: np.ndarray | None = None   # planned |v| per sample [m/s] (optional)
 
     def __post_init__(self):
         self.x = np.asarray(self.x, float)
@@ -28,6 +31,8 @@ class Path:
         self.yaw = np.asarray(self.yaw, float)
         self.gear = np.asarray(self.gear, int)
         self.curvature = np.asarray(self.curvature, float)
+        if self.speed is not None:
+            self.speed = np.asarray(self.speed, float)
 
     def __len__(self) -> int:
         return len(self.x)
@@ -62,12 +67,14 @@ class Path:
             sl = slice(lo, b)
             g = self.gear[a]
             segs.append(Path(self.x[sl], self.y[sl], self.yaw[sl],
-                             np.full(b - lo, g), self.curvature[sl]))
+                             np.full(b - lo, g), self.curvature[sl],
+                             speed=None if self.speed is None else self.speed[sl]))
         return segs
 
     def slice(self, i0: int, i1: int | None = None) -> "Path":
         sl = slice(i0, i1)
-        return Path(self.x[sl], self.y[sl], self.yaw[sl], self.gear[sl], self.curvature[sl], dict(self.meta))
+        return Path(self.x[sl], self.y[sl], self.yaw[sl], self.gear[sl], self.curvature[sl], dict(self.meta),
+                    None if self.speed is None else self.speed[sl])
 
     @staticmethod
     def concatenate(paths: list["Path"]) -> "Path":
