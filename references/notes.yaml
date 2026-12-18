@@ -1,0 +1,60 @@
+# Per-reference notes (Turkish), report-section mapping (R1..R15, see docs/PLAN.md) and
+# verified open-access links. Entries without DOI carry their own metadata here.
+reeds1990optimal: {note: "İleri-geri hareket eden, eğriliği sınırlı aracın en kısa yollarını (CSC, CCC, ... kelimeleri) türetir; planlayıcılardaki analitik genişlemenin temeli.", sec: [R3, R6]}
+dubins1957curves: {note: "Yalnızca ileri giden aracın en kısa yolları; geri vites olmadan paralel parkın neden zorlaştığının karşılaştırma tabanı.", sec: [R3, R6]}
+laumond1994motion: {note: "Nonholonomic mobil robotlar için iki aşamalı (holonomik yol + Reeds-Shepp ile yaklaşık) planlama; kısıtlı kontrol edilebilirlik argümanı.", sec: [R3]}
+soueres1996shortest: {note: "Reeds-Shepp en kısa yollarının tam sentezi; hangi kelimenin hangi bölgede optimal olduğunu verir.", sec: [R3]}
+fraichard2004continuous: {note: "Reeds-Shepp yollarındaki eğrilik süreksizliğinin izlenebilirliği bozduğunu ve sürekli eğrilikli yolları önerir; 'geometrik ≠ izlenebilir' tartışmasının ana kaynağı.", sec: [R3, R10, R11]}
+murray1993nonholonomic: {note: "Zincirli (chained) formdaki nonholonomic sistemler için sinüzoidlerle yönlendirme; kontrol teorik bakış.", sec: [R3]}
+lozano1983spatial: {note: "Configuration Space kavramını robot planlamasına kazandıran temel çalışma.", sec: [R2]}
+latombe1991robot: {note: "Robot hareket planlaması ders kitabı; C-space, engellerin C-space'e taşınması ve nonholonomic planlama.", sec: [R2, R3]}
+laumond1998robot: {note: "Nonholonomic hareket planlama ve kontrol üzerine derleme kitap (LNCIS 229); Chow teoremi, STLC ve araç benzeri robotlar.", sec: [R3]}
+kong2015kinematic: {note: "Kinematik ve dinamik bisiklet modellerini MPC tasarımı için karşılaştırır; düşük hızda kinematik modelin yeterliliği.", sec: [R4, R9]}
+polack2017kinematic: {note: "Kinematik bisiklet modelinin hangi yanal ivme sınırlarında tutarlı olduğunu inceler.", sec: [R4, R11]}
+rajamani2012vehicle: {note: "Araç dinamiği ve kontrolü ders kitabı; bisiklet modeli, lastik kuvvetleri ve yanal kontrol (hata dinamiği).", sec: [R4, R9]}
+pacejka2012tire: {note: "Lastik ve araç dinamiği temel kitabı; kayma açısı ve doymalı lastik kuvveti modelleri.", sec: [R4]}
+kabzan2020amz: {note: "Düşük hızda kinematik, yüksek hızda dinamik modeli hıza bağlı harmanlayan (blend) yaklaşımın uygulandığı tam otonom yarış sistemi; yürütme tesisimizdeki harmanlamanın dayanağı.", sec: [R4], oa: "https://arxiv.org/abs/1905.05150"}
+dolgov2010path: {note: "Hybrid A* algoritmasının dergi makalesi: sürekli durumlu A*, Reeds-Shepp analitik genişleme, holonomik/nonholonomik sezgiseller ve yol düzleştirme.", sec: [R6]}
+dolgov2008practical: {note: "Hybrid A*'ın ilk sunumu (STAIR-08); Junior aracının Urban Challenge park/manevra planlayıcısı.", sec: [R6], oa: "https://cdn.aaai.org/Workshops/2008/WS-08-10/WS08-10-006.pdf",
+  manual: {type: inproceedings, author: "Dmitri Dolgov and Sebastian Thrun and Michael Montemerlo and James Diebel", title: "Practical Search Techniques in Path Planning for Autonomous Driving", booktitle: "Proceedings of the First International Symposium on Search Techniques in Artificial Intelligence and Robotics (STAIR-08)", publisher: "AAAI", year: 2008}}
+hart1968formal: {note: "A* algoritması ve kabul edilebilir sezgisel ile optimallik.", sec: [R6]}
+pivtoraiko2009differentially: {note: "State lattice planlamanın ana dergi makalesi: düzenli durum kafesi, motion primitives, kontrol kümeleri.", sec: [R5]}
+pivtoraiko2005generating: {note: "Kafes için asgari yayılan kontrol kümesi (motion primitive seti) üretimi.", sec: [R5]}
+kelly2003reactive: {note: "Polinom eğrilik spiralleriyle parametrik sınır değer problemi çözümü; kafes ilkellerimizin üretim yöntemi.", sec: [R5]}
+mcnaughton2011motion: {note: "Yol düzlemine uyumlu uzay-zaman kafesi ile otonom sürüş planlaması.", sec: [R5]}
+lavalle1998rrt: {note: "RRT'yi tanıtan teknik rapor.", sec: [R7], oa: "https://cs.brown.edu/courses/cs1951r/assignments/motionplanning/rrtpaper.pdf",
+  manual: {type: techreport, author: "Steven M. LaValle", title: "Rapidly-Exploring Random Trees: A New Tool for Path Planning", institution: "Computer Science Department, Iowa State University", number: "TR 98-11", year: 1998}}
+lavalle2001randomized: {note: "Kinodinamik kısıtlı sistemler için randomize (RRT tabanlı) planlama.", sec: [R7]}
+karaman2011sampling: {note: "RRT* ve PRM*: asimptotik optimallik ve komşuluk yarıçapı analizi.", sec: [R7]}
+karaman2011anytime: {note: "RRT*'ın her an iyileşen (anytime) kullanımı ve araçlarda uygulanması.", sec: [R7]}
+kuwata2009realtime: {note: "Kapalı çevrim RRT ile otonom kent içi sürüşte gerçek zamanlı planlama (MIT Urban Challenge).", sec: [R7, R10]}
+kavraki1996probabilistic: {note: "Olasılıksal yol haritası (PRM); örnekleme tabanlı planlamanın temel taşı.", sec: [R7]}
+lavalle2006planning: {note: "Planlama algoritmaları ders kitabı: C-space, örnekleme tabanlı planlama, diferansiyel kısıtlar; ücretsiz çevrimiçi sürüm mevcut.", sec: [R2, R3, R5, R7], oa: "https://lavalle.pl/planning/",
+  manual: {type: book, author: "Steven M. LaValle", title: "Planning Algorithms", publisher: "Cambridge University Press", year: 2006, isbn: "978-0-521-86205-9"}}
+zhang2021optimization: {note: "Optimizasyon tabanlı çarpışma kaçınma (OBCA): dışbükey kümeler arası mesafenin dual formülasyonu; ayırıcı-düzlem kısıtlarımızın kuramsal arka planı.", sec: [R8]}
+zhang2018autonomous: {note: "OBCA'nın Hybrid A* sıcak başlangıcıyla otonom parka uygulanması; TrajOpt hattımızın yakın karşılığı.", sec: [R8, R10]}
+li2016time: {note: "Paralel parkta zaman-optimal manevranın eşzamanlı dinamik optimizasyonla çözümü.", sec: [R8]}
+betts1998survey: {note: "Yörünge optimizasyonu için sayısal yöntemler (doğrudan/dolaylı, kolokasyon) derlemesi.", sec: [R8]}
+andersson2019casadi: {note: "CasADi yazılım çerçevesi; OCP ve MPC'lerimizin modelleme aracı.", sec: [R8, R9]}
+wachter2006implementation: {note: "IPOPT iç nokta çözücüsü; TrajOpt NLP'sinin çözücüsü.", sec: [R8]}
+stellato2020osqp: {note: "OSQP karesel program çözücüsü; MPC QP'lerinin çözücüsü.", sec: [R9]}
+coulter1992implementation: {note: "Pure Pursuit izleme algoritmasının geometrik türetimi ve uygulaması.", sec: [R9], oa: "https://apps.dtic.mil/sti/tr/pdf/ADA255524.pdf",
+  manual: {type: techreport, author: "R. Craig Coulter", title: "Implementation of the Pure Pursuit Path Tracking Algorithm", institution: "Robotics Institute, Carnegie Mellon University", number: "CMU-RI-TR-92-01", year: 1992}}
+thrun2006stanley: {note: "DARPA Grand Challenge kazanan aracı Stanley; Stanley yanal kontrol yasasının ilk bağlamı.", sec: [R9]}
+hoffmann2007autonomous: {note: "Stanley kontrol yasasının tasarımı, kararlılık analizi ve deneysel doğrulaması.", sec: [R9]}
+snider2009automatic: {note: "Pure Pursuit, Stanley ve modele dayalı/optimal izleyicilerin karşılaştırmalı incelemesi.", sec: [R9], oa: "https://www.ri.cmu.edu/publications/automatic-steering-methods-for-autonomous-automobile-path-tracking",
+  manual: {type: techreport, author: "Jarrod M. Snider", title: "Automatic Steering Methods for Autonomous Automobile Path Tracking", institution: "Robotics Institute, Carnegie Mellon University", number: "CMU-RI-TR-09-08", year: 2009}}
+falcone2007predictive: {note: "Aktif direksiyon için model öngörülü kontrol (MPC) ve doğrusallaştırılmış zamanla değişen MPC.", sec: [R9]}
+samson1995control: {note: "Zincirli sistemler ve mobil robotlarda yol izleme ve zamanla değişen nokta kararlılığı.", sec: [R9]}
+brockett1983asymptotic: {note: "Nonholonomic sistemlerin pürüzsüz, zamandan bağımsız geri beslemeyle bir noktaya kararlı kılınamayacağını gösteren zorunlu koşul; park probleminin planlayıcı+izleyici olarak ayrıştırılmasının kuramsal gerekçesi.", sec: [R3, R9],
+  manual: {type: incollection, author: "Roger W. Brockett", title: "Asymptotic Stability and Feedback Stabilization", booktitle: "Differential Geometric Control Theory", editor: "R. W. Brockett and R. S. Millman and H. J. Sussmann", series: "Progress in Mathematics", volume: 27, pages: "181--191", publisher: "Birkh{\"a}user", address: "Boston", year: 1983}}
+rawlings2017model: {note: "MPC ders kitabı (2. baskı); kararlılık, kısıtlı optimal kontrol ve sayısal optimal kontrol.", sec: [R9], oa: "https://engineering.ucsb.edu/~jbraw/mpc/MPC-book-2nd-edition-1st-printing.pdf",
+  manual: {type: book, author: "James B. Rawlings and David Q. Mayne and Moritz M. Diehl", title: "Model Predictive Control: Theory, Computation, and Design", edition: "2nd", publisher: "Nob Hill Publishing", year: 2017, isbn: "978-0-9759377-3-0"}}
+paden2016survey: {note: "Kent içi otonom araçlarda planlama ve kontrol tekniklerinin kapsamlı derlemesi.", sec: [R1, R10, R12]}
+gonzalez2016review: {note: "Otomatik araçlar için hareket planlama tekniklerinin derlemesi.", sec: [R1]}
+katrakazas2015realtime: {note: "Yol üstü otonom sürüş için gerçek zamanlı hareket planlama yöntemleri derlemesi.", sec: [R1, R11]}
+banzhaf2017future: {note: "Otomatik vale park sistemleri ve yüksek yoğunluklu park üzerine derleme.", sec: [R1]}
+lamiraux2001smooth: {note: "Araç benzeri robotlar için pürüzsüz (eğriliği sürekli) hareket planlama. (Crossref kaydında ikinci yazar adı 'Lammond' olarak yazım hatalıdır; doğru yazar J.-P. Laumond.)", sec: [R3, R11]}
+werling2010optimal: {note: "Frenet çerçevesinde optimal yörünge üretimi; optimizasyon tabanlı yerel planlama örneği.", sec: [R8]}
+sakai2018pythonrobotics: {note: "PythonRobotics kod derlemesinin makalesi; Reeds-Shepp gerçeklememizi karşılaştırmak (yalnızca doğrulama) için kullanılan referans depo. MIT lisanslı; kod kopyalanmadı.", sec: [R12], oa: "https://arxiv.org/abs/1808.10703",
+  manual: {type: misc, author: "Atsushi Sakai and Daniel Ingram and Joseph Dinius and Karan Chawla and Antonin Raffin and Alexis Paques", title: "PythonRobotics: a Python code collection of robotics algorithms", howpublished: "arXiv:1808.10703", year: 2018}}

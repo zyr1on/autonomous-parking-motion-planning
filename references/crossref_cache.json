@@ -1,0 +1,874 @@
+{
+ "10.2140/pjm.1990.145.367": {
+  "ok": true,
+  "title": "Optimal paths for a car that goes both forwards and backwards",
+  "authors": [
+   "James Reeds",
+   "Lawrence Shepp"
+  ],
+  "editors": [],
+  "year": 1990,
+  "container": "Pacific Journal of Mathematics",
+  "volume": "145",
+  "issue": "2",
+  "page": "367-393",
+  "type": "journal-article",
+  "publisher": "Mathematical Sciences Publishers",
+  "url": "https://doi.org/10.2140/pjm.1990.145.367",
+  "isbn": null
+ },
+ "10.2307/2372560": {
+  "ok": true,
+  "title": "On Curves of Minimal Length with a Constraint on Average Curvature, and with Prescribed Initial and Terminal Positions and Tangents",
+  "authors": [
+   "L. E. Dubins"
+  ],
+  "editors": [],
+  "year": 1957,
+  "container": "American Journal of Mathematics",
+  "volume": "79",
+  "issue": "3",
+  "page": "497",
+  "type": "journal-article",
+  "publisher": "JSTOR",
+  "url": "https://doi.org/10.2307/2372560",
+  "isbn": null
+ },
+ "10.1109/70.326564": {
+  "ok": true,
+  "title": "A motion planner for nonholonomic mobile robots",
+  "authors": [
+   "J.-P. Laumond",
+   "P.E. Jacobs",
+   "M. Taix",
+   "R.M. Murray"
+  ],
+  "editors": [],
+  "year": 1994,
+  "container": "IEEE Transactions on Robotics and Automation",
+  "volume": "10",
+  "issue": "5",
+  "page": "577-593",
+  "type": "journal-article",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "url": "https://doi.org/10.1109/70.326564",
+  "isbn": null
+ },
+ "10.1109/9.489204": {
+  "ok": true,
+  "title": "Shortest paths synthesis for a car-like robot",
+  "authors": [
+   "P. Soueres",
+   "J.-P. Laumond"
+  ],
+  "editors": [],
+  "year": 1996,
+  "container": "IEEE Transactions on Automatic Control",
+  "volume": "41",
+  "issue": "5",
+  "page": "672-688",
+  "type": "journal-article",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "url": "https://doi.org/10.1109/9.489204",
+  "isbn": null
+ },
+ "10.1109/TRO.2004.833789": {
+  "ok": true,
+  "title": "From Reeds and Shepp's to Continuous-Curvature Paths",
+  "authors": [
+   "T. Fraichard",
+   "A. Scheuer"
+  ],
+  "editors": [],
+  "year": 2004,
+  "container": "IEEE Transactions on Robotics",
+  "volume": "20",
+  "issue": "6",
+  "page": "1025-1035",
+  "type": "journal-article",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "url": "https://doi.org/10.1109/tro.2004.833789",
+  "isbn": null
+ },
+ "10.1109/9.277235": {
+  "ok": true,
+  "title": "Nonholonomic motion planning: steering using sinusoids",
+  "authors": [
+   "R.M. Murray",
+   "S.S. Sastry"
+  ],
+  "editors": [],
+  "year": 1993,
+  "container": "IEEE Transactions on Automatic Control",
+  "volume": "38",
+  "issue": "5",
+  "page": "700-716",
+  "type": "journal-article",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "url": "https://doi.org/10.1109/9.277235",
+  "isbn": null
+ },
+ "10.1109/TC.1983.1676196": {
+  "ok": true,
+  "title": "Spatial Planning: A Configuration Space Approach",
+  "authors": [
+   "Lozano-Perez"
+  ],
+  "editors": [],
+  "year": 1983,
+  "container": "IEEE Transactions on Computers",
+  "volume": "C-32",
+  "issue": "2",
+  "page": "108-120",
+  "type": "journal-article",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "url": "https://doi.org/10.1109/tc.1983.1676196",
+  "isbn": null
+ },
+ "10.1109/IVS.2015.7225830": {
+  "ok": true,
+  "title": "Kinematic and dynamic vehicle models for autonomous driving control design",
+  "authors": [
+   "Jason Kong",
+   "Mark Pfeiffer",
+   "Georg Schildbach",
+   "Francesco Borrelli"
+  ],
+  "editors": [],
+  "year": 2015,
+  "container": "2015 IEEE Intelligent Vehicles Symposium (IV)",
+  "volume": null,
+  "issue": null,
+  "page": "1094-1099",
+  "type": "proceedings-article",
+  "publisher": "IEEE",
+  "url": "https://doi.org/10.1109/ivs.2015.7225830",
+  "isbn": null
+ },
+ "10.1109/IVS.2017.7995816": {
+  "ok": true,
+  "title": "The kinematic bicycle model: A consistent model for planning feasible trajectories for autonomous vehicles?",
+  "authors": [
+   "Philip Polack",
+   "Florent Altche",
+   "Brigitte d'Andrea-Novel",
+   "Arnaud de La Fortelle"
+  ],
+  "editors": [],
+  "year": 2017,
+  "container": "2017 IEEE Intelligent Vehicles Symposium (IV)",
+  "volume": null,
+  "issue": null,
+  "page": "812-818",
+  "type": "proceedings-article",
+  "publisher": "IEEE",
+  "url": "https://doi.org/10.1109/ivs.2017.7995816",
+  "isbn": null
+ },
+ "10.1007/978-1-4614-1433-9": {
+  "ok": true,
+  "title": "Vehicle Dynamics and Control",
+  "authors": [
+   "Rajesh Rajamani"
+  ],
+  "editors": [],
+  "year": 2012,
+  "container": "Mechanical Engineering Series",
+  "volume": null,
+  "issue": null,
+  "page": null,
+  "type": "book",
+  "publisher": "Springer US",
+  "url": "https://doi.org/10.1007/978-1-4614-1433-9",
+  "isbn": [
+   "9781461414322",
+   "9781461414339"
+  ]
+ },
+ "10.1177/0278364909359210": {
+  "ok": true,
+  "title": "Path Planning for Autonomous Vehicles in Unknown Semi-structured Environments",
+  "authors": [
+   "Dmitri Dolgov",
+   "Sebastian Thrun",
+   "Michael Montemerlo",
+   "James Diebel"
+  ],
+  "editors": [],
+  "year": 2010,
+  "container": "The International Journal of Robotics Research",
+  "volume": "29",
+  "issue": "5",
+  "page": "485-501",
+  "type": "journal-article",
+  "publisher": "SAGE Publications",
+  "url": "https://doi.org/10.1177/0278364909359210",
+  "isbn": null
+ },
+ "10.1109/TSSC.1968.300136": {
+  "ok": true,
+  "title": "A Formal Basis for the Heuristic Determination of Minimum Cost Paths",
+  "authors": [
+   "Peter Hart",
+   "Nils Nilsson",
+   "Bertram Raphael"
+  ],
+  "editors": [],
+  "year": 1968,
+  "container": "IEEE Transactions on Systems Science and Cybernetics",
+  "volume": "4",
+  "issue": "2",
+  "page": "100-107",
+  "type": "journal-article",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "url": "https://doi.org/10.1109/tssc.1968.300136",
+  "isbn": null
+ },
+ "10.1002/rob.20285": {
+  "ok": true,
+  "title": "Differentially constrained mobile robot motion planning in state lattices",
+  "authors": [
+   "Mihail Pivtoraiko",
+   "Ross A. Knepper",
+   "Alonzo Kelly"
+  ],
+  "editors": [],
+  "year": 2009,
+  "container": "Journal of Field Robotics",
+  "volume": "26",
+  "issue": "3",
+  "page": "308-333",
+  "type": "journal-article",
+  "publisher": "Wiley",
+  "url": "https://doi.org/10.1002/rob.20285",
+  "isbn": null
+ },
+ "10.1109/IROS.2005.1545046": {
+  "ok": true,
+  "title": "Generating near minimal spanning control sets for constrained motion planning in discrete state spaces",
+  "authors": [
+   "M. Pivtoraiko",
+   "A. Kelly"
+  ],
+  "editors": [],
+  "year": 2005,
+  "container": "2005 IEEE/RSJ International Conference on Intelligent Robots and Systems",
+  "volume": null,
+  "issue": null,
+  "page": "3231-3237",
+  "type": "proceedings-article",
+  "publisher": "IEEE",
+  "url": "https://doi.org/10.1109/iros.2005.1545046",
+  "isbn": null
+ },
+ "10.1177/02783649030227008": {
+  "ok": true,
+  "title": "Reactive Nonholonomic Trajectory Generation via Parametric Optimal Control",
+  "authors": [
+   "Alonzo Kelly",
+   "Bryan Nagy"
+  ],
+  "editors": [],
+  "year": 2003,
+  "container": "The International Journal of Robotics Research",
+  "volume": "22",
+  "issue": "7-8",
+  "page": "583-601",
+  "type": "journal-article",
+  "publisher": "SAGE Publications",
+  "url": "https://doi.org/10.1177/02783649030227008",
+  "isbn": null
+ },
+ "10.1109/ICRA.2011.5980223": {
+  "ok": true,
+  "title": "Motion planning for autonomous driving with a conformal spatiotemporal lattice",
+  "authors": [
+   "Matthew McNaughton",
+   "Chris Urmson",
+   "John M. Dolan",
+   "Jin-Woo Lee"
+  ],
+  "editors": [],
+  "year": 2011,
+  "container": "2011 IEEE International Conference on Robotics and Automation",
+  "volume": null,
+  "issue": null,
+  "page": "4889-4895",
+  "type": "proceedings-article",
+  "publisher": "IEEE",
+  "url": "https://doi.org/10.1109/icra.2011.5980223",
+  "isbn": null
+ },
+ "10.1177/02783640122067453": {
+  "ok": true,
+  "title": "Randomized Kinodynamic Planning",
+  "authors": [
+   "Steven M. LaValle",
+   "James J. Kuffner"
+  ],
+  "editors": [],
+  "year": 2001,
+  "container": "The International Journal of Robotics Research",
+  "volume": "20",
+  "issue": "5",
+  "page": "378-400",
+  "type": "journal-article",
+  "publisher": "SAGE Publications",
+  "url": "https://doi.org/10.1177/02783640122067453",
+  "isbn": null
+ },
+ "10.1177/0278364911406761": {
+  "ok": true,
+  "title": "Sampling-based algorithms for optimal motion planning",
+  "authors": [
+   "Sertac Karaman",
+   "Emilio Frazzoli"
+  ],
+  "editors": [],
+  "year": 2011,
+  "container": "The International Journal of Robotics Research",
+  "volume": "30",
+  "issue": "7",
+  "page": "846-894",
+  "type": "journal-article",
+  "publisher": "SAGE Publications",
+  "url": "https://doi.org/10.1177/0278364911406761",
+  "isbn": null
+ },
+ "10.1109/ICRA.2011.5980479": {
+  "ok": true,
+  "title": "Anytime Motion Planning using the RRT*",
+  "authors": [
+   "Sertac Karaman",
+   "Matthew R. Walter",
+   "Alejandro Perez",
+   "Emilio Frazzoli",
+   "Seth Teller"
+  ],
+  "editors": [],
+  "year": 2011,
+  "container": "2011 IEEE International Conference on Robotics and Automation",
+  "volume": null,
+  "issue": null,
+  "page": "1478-1483",
+  "type": "proceedings-article",
+  "publisher": "IEEE",
+  "url": "https://doi.org/10.1109/icra.2011.5980479",
+  "isbn": null
+ },
+ "10.1109/TCST.2008.2012116": {
+  "ok": true,
+  "title": "Real-Time Motion Planning With Applications to Autonomous Urban Driving",
+  "authors": [
+   "Y. Kuwata",
+   "S. Karaman",
+   "J. Teo",
+   "E. Frazzoli",
+   "J.P. How",
+   "G. Fiore"
+  ],
+  "editors": [],
+  "year": 2009,
+  "container": "IEEE Transactions on Control Systems Technology",
+  "volume": "17",
+  "issue": "5",
+  "page": "1105-1118",
+  "type": "journal-article",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "url": "https://doi.org/10.1109/tcst.2008.2012116",
+  "isbn": null
+ },
+ "10.1109/70.508439": {
+  "ok": true,
+  "title": "Probabilistic roadmaps for path planning in high-dimensional configuration spaces",
+  "authors": [
+   "L.E. Kavraki",
+   "P. Svestka",
+   "J.-C. Latombe",
+   "M.H. Overmars"
+  ],
+  "editors": [],
+  "year": 1996,
+  "container": "IEEE Transactions on Robotics and Automation",
+  "volume": "12",
+  "issue": "4",
+  "page": "566-580",
+  "type": "journal-article",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "url": "https://doi.org/10.1109/70.508439",
+  "isbn": null
+ },
+ "10.1109/TCST.2019.2949540": {
+  "ok": true,
+  "title": "Optimization-Based Collision Avoidance",
+  "authors": [
+   "Xiaojing Zhang",
+   "Alexander Liniger",
+   "Francesco Borrelli"
+  ],
+  "editors": [],
+  "year": 2021,
+  "container": "IEEE Transactions on Control Systems Technology",
+  "volume": "29",
+  "issue": "3",
+  "page": "972-983",
+  "type": "journal-article",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "url": "https://doi.org/10.1109/tcst.2019.2949540",
+  "isbn": null
+ },
+ "10.1109/CDC.2018.8619433": {
+  "ok": true,
+  "title": "Autonomous Parking Using Optimization-Based Collision Avoidance",
+  "authors": [
+   "Xiaojing Zhang",
+   "Alexander Liniger",
+   "Atsushi Sakai",
+   "Francesco Borrelli"
+  ],
+  "editors": [],
+  "year": 2018,
+  "container": "2018 IEEE Conference on Decision and Control (CDC)",
+  "volume": null,
+  "issue": null,
+  "page": "4327-4332",
+  "type": "proceedings-article",
+  "publisher": "IEEE",
+  "url": "https://doi.org/10.1109/cdc.2018.8619433",
+  "isbn": null
+ },
+ "10.1109/TITS.2016.2546386": {
+  "ok": true,
+  "title": "Time-Optimal Maneuver Planning in Automatic Parallel Parking Using a Simultaneous Dynamic Optimization Approach",
+  "authors": [
+   "Bai Li",
+   "Kexin Wang",
+   "Zhijiang Shao"
+  ],
+  "editors": [],
+  "year": 2016,
+  "container": "IEEE Transactions on Intelligent Transportation Systems",
+  "volume": "17",
+  "issue": "11",
+  "page": "3263-3274",
+  "type": "journal-article",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "url": "https://doi.org/10.1109/tits.2016.2546386",
+  "isbn": null
+ },
+ "10.2514/2.4231": {
+  "ok": true,
+  "title": "Survey of Numerical Methods for Trajectory Optimization",
+  "authors": [
+   "John T. Betts"
+  ],
+  "editors": [],
+  "year": 1998,
+  "container": "Journal of Guidance, Control, and Dynamics",
+  "volume": "21",
+  "issue": "2",
+  "page": "193-207",
+  "type": "journal-article",
+  "publisher": "American Institute of Aeronautics and Astronautics (AIAA)",
+  "url": "https://doi.org/10.2514/2.4231",
+  "isbn": null
+ },
+ "10.1007/s12532-018-0139-4": {
+  "ok": true,
+  "title": "CasADi: a software framework for nonlinear optimization and optimal control",
+  "authors": [
+   "Joel A. E. Andersson",
+   "Joris Gillis",
+   "Greg Horn",
+   "James B. Rawlings",
+   "Moritz Diehl"
+  ],
+  "editors": [],
+  "year": 2019,
+  "container": "Mathematical Programming Computation",
+  "volume": "11",
+  "issue": "1",
+  "page": "1-36",
+  "type": "journal-article",
+  "publisher": "Springer Science and Business Media LLC",
+  "url": "https://doi.org/10.1007/s12532-018-0139-4",
+  "isbn": null
+ },
+ "10.1007/s10107-004-0559-y": {
+  "ok": true,
+  "title": "On the implementation of an interior-point filter line-search algorithm for large-scale nonlinear programming",
+  "authors": [
+   "Andreas Wächter",
+   "Lorenz T. Biegler"
+  ],
+  "editors": [],
+  "year": 2006,
+  "container": "Mathematical Programming",
+  "volume": "106",
+  "issue": "1",
+  "page": "25-57",
+  "type": "journal-article",
+  "publisher": "Springer Science and Business Media LLC",
+  "url": "https://doi.org/10.1007/s10107-004-0559-y",
+  "isbn": null
+ },
+ "10.1002/rob.20147": {
+  "ok": true,
+  "title": "Stanley: The robot that won the DARPA Grand Challenge",
+  "authors": [
+   "Sebastian Thrun",
+   "Mike Montemerlo",
+   "Hendrik Dahlkamp",
+   "David Stavens",
+   "Andrei Aron",
+   "James Diebel",
+   "Philip Fong",
+   "John Gale",
+   "Morgan Halpenny",
+   "Gabriel Hoffmann",
+   "Kenny Lau",
+   "Celia Oakley",
+   "Mark Palatucci",
+   "Vaughan Pratt",
+   "Pascal Stang",
+   "Sven Strohband",
+   "Cedric Dupont",
+   "Lars‐Erik Jendrossek",
+   "Christian Koelen",
+   "Charles Markey",
+   "Carlo Rummel",
+   "Joe van Niekerk",
+   "Eric Jensen",
+   "Philippe Alessandrini",
+   "Gary Bradski",
+   "Bob Davies",
+   "Scott Ettinger",
+   "Adrian Kaehler",
+   "Ara Nefian",
+   "Pamela Mahoney"
+  ],
+  "editors": [],
+  "year": 2006,
+  "container": "Journal of Field Robotics",
+  "volume": "23",
+  "issue": "9",
+  "page": "661-692",
+  "type": "journal-article",
+  "publisher": "Wiley",
+  "url": "https://doi.org/10.1002/rob.20147",
+  "isbn": null
+ },
+ "10.1109/ACC.2007.4282788": {
+  "ok": true,
+  "title": "Autonomous Automobile Trajectory Tracking for Off-Road Driving: Controller Design, Experimental Validation and Racing",
+  "authors": [
+   "Gabriel M. Hoffmann",
+   "Claire J. Tomlin",
+   "Michael Montemerlo",
+   "Sebastian Thrun"
+  ],
+  "editors": [],
+  "year": 2007,
+  "container": "2007 American Control Conference",
+  "volume": null,
+  "issue": null,
+  "page": "2296-2301",
+  "type": "proceedings-article",
+  "publisher": "IEEE",
+  "url": "https://doi.org/10.1109/acc.2007.4282788",
+  "isbn": null
+ },
+ "10.1109/TCST.2007.894653": {
+  "ok": true,
+  "title": "Predictive Active Steering Control for Autonomous Vehicle Systems",
+  "authors": [
+   "Paolo Falcone",
+   "Francesco Borrelli",
+   "Jahan Asgari",
+   "Hongtei Eric Tseng",
+   "Davor Hrovat"
+  ],
+  "editors": [],
+  "year": 2007,
+  "container": "IEEE Transactions on Control Systems Technology",
+  "volume": "15",
+  "issue": "3",
+  "page": "566-580",
+  "type": "journal-article",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "url": "https://doi.org/10.1109/tcst.2007.894653",
+  "isbn": null
+ },
+ "10.1109/9.362899": {
+  "ok": true,
+  "title": "Control of chained systems application to path following and time-varying point-stabilization of mobile robots",
+  "authors": [
+   "C. Samson"
+  ],
+  "editors": [],
+  "year": 1995,
+  "container": "IEEE Transactions on Automatic Control",
+  "volume": "40",
+  "issue": "1",
+  "page": "64-77",
+  "type": "journal-article",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "url": "https://doi.org/10.1109/9.362899",
+  "isbn": null
+ },
+ "10.1007/s12532-020-00179-2": {
+  "ok": true,
+  "title": "OSQP: an operator splitting solver for quadratic programs",
+  "authors": [
+   "Bartolomeo Stellato",
+   "Goran Banjac",
+   "Paul Goulart",
+   "Alberto Bemporad",
+   "Stephen Boyd"
+  ],
+  "editors": [],
+  "year": 2020,
+  "container": "Mathematical Programming Computation",
+  "volume": "12",
+  "issue": "4",
+  "page": "637-672",
+  "type": "journal-article",
+  "publisher": "Springer Science and Business Media LLC",
+  "url": "https://doi.org/10.1007/s12532-020-00179-2",
+  "isbn": null
+ },
+ "10.1109/LRA.2019.2926677": {
+  "ok": true,
+  "title": "Learning-Based Model Predictive Control for Autonomous Racing",
+  "authors": [
+   "Juraj Kabzan",
+   "Lukas Hewing",
+   "Alexander Liniger",
+   "Melanie N. Zeilinger"
+  ],
+  "editors": [],
+  "year": 2019,
+  "container": "IEEE Robotics and Automation Letters",
+  "volume": "4",
+  "issue": "4",
+  "page": "3363-3370",
+  "type": "journal-article",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "url": "https://doi.org/10.1109/lra.2019.2926677",
+  "isbn": null
+ },
+ "10.1109/TIV.2016.2578706": {
+  "ok": true,
+  "title": "A Survey of Motion Planning and Control Techniques for Self-Driving Urban Vehicles",
+  "authors": [
+   "Brian Paden",
+   "Michal Cap",
+   "Sze Zheng Yong",
+   "Dmitry Yershov",
+   "Emilio Frazzoli"
+  ],
+  "editors": [],
+  "year": 2016,
+  "container": "IEEE Transactions on Intelligent Vehicles",
+  "volume": "1",
+  "issue": "1",
+  "page": "33-55",
+  "type": "journal-article",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "url": "https://doi.org/10.1109/tiv.2016.2578706",
+  "isbn": null
+ },
+ "10.1109/TITS.2015.2498841": {
+  "ok": true,
+  "title": "A Review of Motion Planning Techniques for Automated Vehicles",
+  "authors": [
+   "David Gonzalez",
+   "Joshue Perez",
+   "Vicente Milanes",
+   "Fawzi Nashashibi"
+  ],
+  "editors": [],
+  "year": 2016,
+  "container": "IEEE Transactions on Intelligent Transportation Systems",
+  "volume": "17",
+  "issue": "4",
+  "page": "1135-1145",
+  "type": "journal-article",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "url": "https://doi.org/10.1109/tits.2015.2498841",
+  "isbn": null
+ },
+ "10.1016/j.trc.2015.09.011": {
+  "ok": true,
+  "title": "Real-time motion planning methods for autonomous on-road driving: State-of-the-art and future research directions",
+  "authors": [
+   "Christos Katrakazas",
+   "Mohammed Quddus",
+   "Wen-Hua Chen",
+   "Lipika Deka"
+  ],
+  "editors": [],
+  "year": 2015,
+  "container": "Transportation Research Part C: Emerging Technologies",
+  "volume": "60",
+  "issue": null,
+  "page": "416-442",
+  "type": "journal-article",
+  "publisher": "Elsevier BV",
+  "url": "https://doi.org/10.1016/j.trc.2015.09.011",
+  "isbn": null
+ },
+ "10.1109/IVS.2017.7995971": {
+  "ok": true,
+  "title": "The future of parking: A survey on automated valet parking with an outlook on high density parking",
+  "authors": [
+   "Holger Banzhaf",
+   "Dennis Nienhuser",
+   "Steffen Knoop",
+   "J. Marius Zollner"
+  ],
+  "editors": [],
+  "year": 2017,
+  "container": "2017 IEEE Intelligent Vehicles Symposium (IV)",
+  "volume": null,
+  "issue": null,
+  "page": "1827-1834",
+  "type": "proceedings-article",
+  "publisher": "IEEE",
+  "url": "https://doi.org/10.1109/ivs.2017.7995971",
+  "isbn": null
+ },
+ "10.1109/70.954762": {
+  "ok": true,
+  "title": "Smooth motion planning for car-like vehicles",
+  "authors": [
+   "F. Lamiraux",
+   "J.-P. Lammond"
+  ],
+  "editors": [],
+  "year": 2001,
+  "container": "IEEE Transactions on Robotics and Automation",
+  "volume": "17",
+  "issue": "4",
+  "page": "498-501",
+  "type": "journal-article",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "url": "https://doi.org/10.1109/70.954762",
+  "isbn": null
+ },
+ "10.1109/ROBOT.2010.5509799": {
+  "ok": true,
+  "title": "Optimal trajectory generation for dynamic street scenarios in a Fren&amp;#x00E9;t Frame",
+  "authors": [
+   "Moritz Werling",
+   "Julius Ziegler",
+   "Sören Kammel",
+   "Sebastian Thrun"
+  ],
+  "editors": [],
+  "year": 2010,
+  "container": "2010 IEEE International Conference on Robotics and Automation",
+  "volume": null,
+  "issue": null,
+  "page": "987-993",
+  "type": "proceedings-article",
+  "publisher": "IEEE",
+  "url": "https://doi.org/10.1109/robot.2010.5509799",
+  "isbn": null
+ },
+ "10.1007/978-1-4615-4022-9": {
+  "ok": true,
+  "title": "Robot Motion Planning",
+  "authors": [
+   "Jean-Claude Latombe"
+  ],
+  "editors": [],
+  "year": 1991,
+  "container": "",
+  "volume": null,
+  "issue": null,
+  "page": null,
+  "type": "book",
+  "publisher": "Springer US",
+  "url": "https://doi.org/10.1007/978-1-4615-4022-9",
+  "isbn": [
+   "9780792392064",
+   "9781461540229"
+  ]
+ },
+ "10.1007/BFb0036069": {
+  "ok": true,
+  "title": "Robot Motion Planning and Control",
+  "authors": [],
+  "editors": [
+   "J. -P. Laumond"
+  ],
+  "year": 1998,
+  "container": "Lecture Notes in Control and Information Sciences",
+  "volume": null,
+  "issue": null,
+  "page": null,
+  "type": "book",
+  "publisher": "Springer Berlin Heidelberg",
+  "url": "https://doi.org/10.1007/bfb0036069",
+  "isbn": [
+   "9783540762195",
+   "9783540409175"
+  ]
+ },
+ "10.1016/C2010-0-68548-8": {
+  "ok": true,
+  "title": "Tire and Vehicle Dynamics",
+  "authors": [],
+  "editors": [],
+  "year": 2012,
+  "container": "",
+  "volume": null,
+  "issue": null,
+  "page": null,
+  "type": "edited-book",
+  "publisher": "Elsevier",
+  "url": "https://doi.org/10.1016/c2010-0-68548-8",
+  "isbn": [
+   "9780080970165"
+  ]
+ },
+ "10.1002/rob.21977": {
+  "ok": true,
+  "title": "AMZ Driverless: The full autonomous racing system",
+  "authors": [
+   "Juraj Kabzan",
+   "Miguel I. Valls",
+   "Victor J. F. Reijgwart",
+   "Hubertus F. C. Hendrikx",
+   "Claas Ehmke",
+   "Manish Prajapat",
+   "Andreas Bühler",
+   "Nikhil Gosala",
+   "Mehak Gupta",
+   "Ramya Sivanesan",
+   "Ankit Dhall",
+   "Eugenio Chisari",
+   "Napat Karnchanachari",
+   "Sonja Brits",
+   "Manuel Dangel",
+   "Inkyu Sa",
+   "Renaud Dubé",
+   "Abel Gawel",
+   "Mark Pfeiffer",
+   "Alexander Liniger",
+   "John Lygeros",
+   "Roland Siegwart"
+  ],
+  "editors": [],
+  "year": 2020,
+  "container": "Journal of Field Robotics",
+  "volume": "37",
+  "issue": "7",
+  "page": "1267-1294",
+  "type": "journal-article",
+  "publisher": "Wiley",
+  "url": "https://doi.org/10.1002/rob.21977",
+  "isbn": null
+ }
+}
