@@ -11,6 +11,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from ..geometry import dubins
 from ..geometry import reeds_shepp as rs
 from ..geometry.angles import wrap_to_pi
 from ..geometry.path import integrate_arc
@@ -36,6 +37,7 @@ class HybridAStarConfig:
     # "forward": start->goal, "reverse": goal->start (escape from the slot, then
     # time-reverse the path), "auto": reverse first, forward with the remaining budget
     direction: str = "auto"
+    allow_reverse: bool = True      # False: forward-only car (Dubins analytic expansion)
 
 
 @dataclass
@@ -58,7 +60,7 @@ class HybridAStar:
         pre = precheck(pb, self.name)
         if pre:
             return pre
-        d = self.cfg.direction
+        d = self.cfg.direction if self.cfg.allow_reverse else "forward"
         if d == "forward":
             return self._search(pb, pb.start, pb.goal, pb.time_limit, "forward")
         if d == "reverse":
@@ -89,7 +91,7 @@ class HybridAStar:
         prims, prim_local = [], []
         steps = [c.step] + ([c.short_step] if c.short_step else [])
         for step in steps:
-            for gear in (1, -1):
+            for gear in ((1, -1) if c.allow_reverse else (1,)):
                 for kap, st in zip(kappas, steers):
                     xs, ys, ths = integrate_arc(0.0, 0.0, 0.0, kap, gear * step, step / n_samp)
                     prims.append((gear, kap, st, step))
@@ -103,7 +105,12 @@ class HybridAStar:
             return (int(round(p[0] / c.xy_res)), int(round(p[1] / c.xy_res)),
                     int(round(p[2] / yaw_res)) % n_yaw)
 
+        curve = rs if c.allow_reverse else dubins
+
         def h(p):
+            if not c.allow_reverse:
+                dp = dubins.shortest_path(p, goal, radius)
+                return max(dp.length if dp else np.inf, hol(p[0], p[1]))
             return max(rs_distance_fast(p, goal, radius), hol(p[0], p[1]))
 
         start = tuple(float(a) for a in s0)
@@ -130,7 +137,7 @@ class HybridAStar:
             expanded += 1
             # analytic expansion
             if expanded % c.analytic_every == 0 or expanded == 1:
-                for cand in rs.all_paths(node.pose, goal, radius)[: c.analytic_tries]:
+                for cand in curve.all_paths(node.pose, goal, radius)[: c.analytic_tries]:
                     smp = cand.sample(node.pose, 0.1)
                     if not pb.checker.in_collision(smp.poses, pb.margin).any():
                         arcs = self._backtrack(nodes, ni) + rs_arcs(cand)

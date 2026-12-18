@@ -1,5 +1,5 @@
 name: S09b_compact
-description: Aynı paralel boşluk (7.4 m) küçük araç (compact) ile.
-layout: {type: parallel, gap_length: 7.4, lane_width: 5.0}
+description: Aynı paralel boşluk (7.36 m = S01 ile aynı) küçük araç (compact) ile.
+layout: {type: parallel, gap_length: 7.36, lane_width: 5.0}
 vehicle: compact
 seed: 9

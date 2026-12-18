@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import copy
 
+import matplotlib
+
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.widgets import Button, RadioButtons, Slider
@@ -159,7 +161,8 @@ class ParkingApp:
         self.plant = "dynamic" if self.r_plant.value_selected.startswith("Dinamik") else "kinematic"
         self.info.set_text("Planlanıyor ...")
         self.fig.canvas.draw_idle()
-        plt.pause(0.01)
+        if matplotlib.get_backend().lower() != "agg":
+            plt.pause(0.01)
         prev_plan = self.result.plan if (keep_frame and self.result is not None) else None
         self.result = run_case(sc, self.planner, self.controller, self.plant, seed=sc.seed,
                                margin=float(self.sliders["margin"].val), plan=prev_plan,
