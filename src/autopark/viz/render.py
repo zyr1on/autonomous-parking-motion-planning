@@ -45,6 +45,17 @@ def render_case(case, out: str | FsPath, fps: int = 10, stride_s: float = 0.2, d
             if t >= e["t"]:
                 ax.fill(*np.asarray(e["polygon"]).T, color=EVENT_COLOR, zorder=5)
         ax.plot(L["x"][: i + 1], L["y"][: i + 1], color=EXEC_COLOR, lw=1.2, zorder=8)
+        cur = [s_ for s_ in getattr(ex, "scans", []) if s_["t"] <= t]
+        if cur and cur[-1]["points"]:
+            pts = np.asarray(cur[-1]["points"])
+            o = cur[-1]["origin"]
+            for p_ in pts[::6]:
+                ax.plot([o[0], p_[0]], [o[1], p_[1]], color="#6a4ce2", lw=0.3, alpha=0.35, zorder=7)
+            ax.scatter(pts[:, 0], pts[:, 1], s=3, color="#6a4ce2", zorder=9)
+        for e in ex.events:
+            if e["type"] == "obstacle_detected" and t >= e["t"]:
+                p_ = np.asarray(e["polygon"])
+                ax.plot(*np.vstack([p_, p_[:1]]).T, color=EVENT_COLOR, ls="--", lw=1.2, zorder=9)
         failed = i == len(L["t"]) - 1 and not ex.success
         for a in car_patches(sc.vehicle, [L["x"][i], L["y"][i], L["yaw"][i]], L["delta"][i],
                              color="#d62728" if failed else "#2ca02c", margin=case.margin):

@@ -52,6 +52,7 @@ class Scenario:
     expect: dict = field(default_factory=dict)
     labels: list[dict] = field(default_factory=list)   # painted slot outlines (visual only)
     start_jitter: dict = field(default_factory=dict)
+    perception: str = "oracle"          # oracle | lidar (how world changes become known)
 
     def to_dict(self) -> dict:
         return {"name": self.name, "description": self.description, "layout": self.layout,
@@ -140,7 +141,8 @@ def build_scenario(cfg: dict) -> Scenario:
                     tolerance=cfg.get("tolerance", {"pos": 0.25, "yaw_deg": 5.0}),
                     seed=int(cfg.get("seed", 0)), planner=cfg.get("planner", {}),
                     expect=cfg.get("expect", {}), labels=geo.get("labels", []),
-                    start_jitter=cfg.get("start_jitter", {}))
+                    start_jitter=cfg.get("start_jitter", {}),
+                    perception=cfg.get("perception", "oracle"))
 
 
 def load_scenario(name_or_path: str, **overrides) -> Scenario:

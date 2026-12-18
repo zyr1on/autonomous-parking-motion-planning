@@ -115,12 +115,20 @@ def d6_cost_direction(quick=False):
 
 
 def d7_replanning(quick=False):
+    """Unexpected obstacle (S07): oracle knowledge vs. detection by the 2D lidar
+    (several ranges), with and without replanning."""
     tasks = []
     fracs = [0.3, 0.5, 0.7] if not quick else [0.5]
     for f in fracs:
         ev = [{"type": "obstacle_on_path", "time": 2.0, "path_fraction": f, "size": 0.5, "lateral": 0.0}]
-        ex = _execs(["lqr", "mpc"], PLANTS) + [dict(controller="lqr", plant="kinematic",
-                                                     exec_over={"replan": False}, tag="no_replan")]
+        ex = []
+        for perc in ("oracle", "lidar"):
+            ex += [dict(controller=c, plant=p, exec_over={"perception": perc}, tag=perc)
+                   for c in ("lqr", "mpc") for p in PLANTS]
+        ex += [dict(controller="lqr", plant=p, exec_over={"perception": "lidar", "lidar_range": r},
+                    tag=f"lidar_{r:g}m") for r in (1.5, 2.5, 4.0, 8.0) for p in PLANTS]
+        ex += [dict(controller="lqr", plant="kinematic", exec_over={"replan": False, "perception": "lidar"},
+                    tag="no_replan")]
         tasks += _planner_tasks("D7", "S07", ex, overrides={"events": ev}, rrt_seeds=[0, 1, 2],
                                 extra={"event_fraction": f}, keep_trace=(f == 0.5))
     return tasks

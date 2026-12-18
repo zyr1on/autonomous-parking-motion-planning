@@ -428,17 +428,40 @@ def d6(d: pd.DataFrame):
 # ---------------------------------------------------------------- D7
 def d7(d: pd.DataFrame):
     e = d[(d.controller.fillna("") != "")].copy()
-    e["mode"] = np.where(e.tag == "no_replan", "yeniden planlama kapalı",
-                         e.plant.map({"dynamic": "dinamik", "kinematic": "kinematik"}))
-    t = e.groupby(["planner", "mode", "controller"]).agg(
+    e["plant_tr"] = e.plant.map({"dynamic": "dinamik", "kinematic": "kinematik"})
+    # main comparison: oracle vs lidar (12 m), replanning on
+    main = e[e.tag.isin(["oracle", "lidar"])]
+    t = main.groupby(["planner", "tag", "plant_tr", "controller"]).agg(
         success=("success", "mean"), replans=("replans", "mean"), replan_time_s=("replan_time_s", "mean"),
-        n=("success", "size")).reset_index()
+        n=("success", "size")).reset_index().rename(columns={"tag": "perception", "plant_tr": "mode"})
     write_table(t, "D7_replanning")
-    oc = e.groupby(["mode", "outcome"]).size().rename("count").reset_index()
+    oc = e.assign(mode=np.where(e.tag == "no_replan", "yeniden planlama kapalı",
+                                e.tag + " / " + e.plant_tr)).groupby(["mode", "outcome"]).size() \
+        .rename("count").reset_index()
     write_table(oc, "D7_outcomes")
+    # lidar range sweep (LQR)
+    rs = e[e.tag.str.startswith("lidar") & (e.controller == "lqr")].copy()   # same controller for every range
+    rs["range"] = rs.lidar_range
+    sweep = rs.groupby(["range", "plant_tr"]).agg(
+        success=("success", "mean"), detected=("detection_distance_m", lambda x: float(np.mean(~x.isna()))),
+        detection_delay_s=("detection_delay_s", "mean"), detection_distance_m=("detection_distance_m", "mean"),
+        n=("success", "size")).reset_index()
+    sweep = sweep[sweep.n > 0]
+    write_table(sweep, "D7_lidar_range")
+    fig, axs = plt.subplots(1, 2, figsize=(12, 4))
+    for k, (pm, col) in enumerate([("kinematik", SLOTS[0]), ("dinamik", SLOTS[1])]):
+        x = sweep[sweep.plant_tr == pm].sort_values("range")
+        axs[0].plot(x["range"], x.detected, marker="o", color=col, label=pm)
+        axs[1].plot(x["range"], x.success, marker="s", color=col, label=pm)
+    axs[0].set_xlabel("lidar menzili (m)"); axs[0].set_ylabel("engelin algılandığı koşu oranı")
+    axs[1].set_xlabel("lidar menzili (m)"); axs[1].set_ylabel("park başarısı (LQR)")
+    axs[0].legend(fontsize=8); axs[1].legend(fontsize=8)
+    fig.suptitle("S07: beklenmedik engelin lidar ile algılanması — menzil ↔ algılama ↔ güvenli kurtarma")
+    fig.tight_layout()
+    save(fig, "F14_lidar_range.png")
     tr = traces("D7")
     t0 = next((t for t in tr if t["planner"] == "hybrid_astar" and t["controller"] == "lqr" and t["plant"] == "kinematic"
-               and t.get("tag", "") != "no_replan"), None)
+               and t.get("tag", "") == "lidar"), None)
     if t0:
         sc = load_scenario("S07")
         fig, ax = plt.subplots(figsize=(8, 5.5))
@@ -446,8 +469,7 @@ def d7(d: pd.DataFrame):
         from ..geometry.path import Path as GPath
         draw_path(ax, GPath.from_dict(t0["plan"]), lw=1.2, alpha=0.4, cusps=False)
         ax.plot(t0["exec"]["x"], t0["exec"]["y"], color="#191919", lw=1.4, label="gerçekleşen iz (yeniden planlama sonrası)")
-        ev = pd.read_csv(RES / "D7" / "runs.csv")
-        ax.set_title("S07: yürütme sırasında eklenen engel → plan geçersiz → dur → yeniden planla", fontsize=10)
+        ax.set_title("S07: lidar ile algılanan engel → plan geçersiz → dur → yeniden planla", fontsize=10)
         ax.legend(fontsize=8); ax.grid(False)
         save(fig, "F12_replanning.png")
 

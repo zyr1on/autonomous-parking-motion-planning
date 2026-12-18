@@ -2,7 +2,28 @@
 
 Otonom Sürüş ve Optimal Kontrol kapsamında, nonholonomic kısıtlı bir aracın dar park alanlarında çarpışmasız planlanması ve fiziksel araç modeliyle izlenmesi projesi.
 
-## Proje Tanımı (birebir)
+> **Ders şablonu eşlemesi:** Bu README, ders tarafından istenen 10 maddeyi (01–10) sırasıyla izler. Klasörlerin şablondaki karşılıkları [11. bölümde](#11-klasör-yapısı-ve-şablon-eşlemesi) verilmiştir.
+
+## 01 Proje Adı, Konu Numarası ve Grup Üyeleri
+
+| Alan | Bilgi |
+|---|---|
+| Proje adı | **Autonomous Parking with Nonholonomic Motion Planning** (Nonholonomic Hareket Planlama ile Otonom Park) |
+| Proje alanı | Autonomous Driving & Optimal Control |
+| Ders | Robot Tasarım Projesi |
+| Konu numarası | *Ders listesindeki numara eklenecek. Bu numara depoda ve proje belgelerinde bulunamadığı için tahmin edilerek yazılmamıştır.* |
+
+**Grup üyeleri**
+
+| Ad Soyad | Öğrenci No |
+|----------|-----------|
+| Semih Özdemir | 032390072 |
+| Muhsin Yılmaz | 032390035 |
+| Mustafa Ozan Aydın | 032390049 |
+| Eren Boylu | 032390068 |
+| Arda Berat Kosor | 032390048 |
+
+### Proje tanımı (birebir)
 
 Aşağıdaki dört blok ders tarafından verilen proje tanımıdır ve değiştirilmeden aktarılmıştır (kaynak: [docs/proje_tanimi.md](docs/proje_tanimi.md)).
 
@@ -16,7 +37,9 @@ EXPECTED WORKING SIMILATION: Sanal park alanında aracın başlangıç konumunda
 
 THEORECTIAL REPORT: Configuration Space, Nonholonomic Constraints, Kinematic Bicycle Model, Motion Primitives, State Lattice, Hybrid A*, Sampling-Based Motion Planning, Trajectory Optimization ve Feedback Control konularını araştırın. Planlayıcı ile izleme denetleyicisi arasındaki etkileşimi, hesaplama maliyeti ve geometrik uygulanabilirlik açısından sorgulayın. Başarı, konum/yönelim hatası, manevra karmaşıklığı ve güvenlik payı için anlamlı karşılaştırma tasarlayın. Farklı ortam geometrilerinin yöntemlerin güçlü ve zayıf yanlarını nasıl açığa çıkardığını analiz edin.
 
-## 1. Proje Amacı ve Problem Tanımı
+## 02 Amaç, Problem Tanımı ve Proje Kapsamı
+
+### Proje Amacı ve Problem Tanımı
 
 **Amaç:** Otonom bir aracın, park etmiş araçlar ve dar manevra alanları arasında kendisine ayrılan park boşluğuna güvenli biçimde yerleşmesini sağlayan bir planlama ve kontrol zinciri geliştirmek ve bunu sanal bir park alanında göstermektir.
 
@@ -42,11 +65,11 @@ Nonholonomic kısıt: `ẋ·sin θ − ẏ·cos θ = 0`. Bu kısıt hızlar üze
 - Planlayıcı ile izleme denetleyicisinin etkileşimi başarıyı nasıl etkiler?
 - Park alanı geometrisi değiştikçe manevralar ve başarı nasıl değişir?
 
-## 2. Kapsam ve İş Paketleri
+### Kapsam ve İş Paketleri
 
-**Kapsam içi:** 2B sanal park alanı; statik engeller ve yürütme sırasında beklenmedik biçimde eklenen engel; kinematik planlama modeli ve ayrı bir dinamik yürütme tesisi; ileri-geri manevralar; dört planlayıcı ve dört denetleyicinin karşılaştırılması; ölçüm gürültüsü, aktüatör gecikmesi, düşük sürtünme ve model hatası; etkileşimli 2B simülasyon ve 3B görüntüleyici; otomatik deney, şekil ve rapor üretimi.
+**Kapsam içi:** 2B sanal park alanı; statik engeller ve yürütme sırasında beklenmedik biçimde eklenen, 2B lidar ile algılanan engel; kinematik planlama modeli ve ayrı bir dinamik yürütme tesisi; ileri-geri manevralar; dört planlayıcı ve dört denetleyicinin karşılaştırılması; ölçüm gürültüsü, aktüatör gecikmesi, düşük sürtünme ve model hatası; etkileşimli 2B simülasyon ve 3B görüntüleyici; otomatik deney, şekil ve rapor üretimi.
 
-**Kapsam dışı:** ROS2/Gazebo (bilinçli olarak kullanılmadı; her şey saf Python ile çalışır), gerçek araç testi, algılama ve konum belirleme algoritmaları, hareketli engellerin öngörüsü ve 3B arazi.
+**Kapsam dışı:** ROS2/Gazebo (bilinçli olarak kullanılmadı; her şey saf Python ile çalışır), gerçek araç testi, konum belirleme (lokalizasyon) ve kamera tabanlı algılama, hareketli engellerin öngörüsü ve 3B arazi. Algılama yalnızca 2B lidar ile beklenmedik statik engellerin tespitini kapsar.
 
 **Varsayımlar:** Düz zemin; engeller dışbükey çokgendir; konum ölçümü (isteğe bağlı gürültüyle) doğrudan alınır; araç parametreleri temsili değerlerdir (bir üreticinin verisi değildir); park hızları 1–2 m/s düzeyindedir.
 
@@ -62,7 +85,7 @@ Nonholonomic kısıt: `ẋ·sin θ − ẏ·cos θ = 0`. Bu kısıt hızlar üze
 
 Gereksinimlerin bu çıktılarla nasıl eşleştiği [docs/PLAN.md](docs/PLAN.md) içindeki izlenebilirlik tablosunda, kanıtları ise [docs/izlenebilirlik_kanit.md](docs/izlenebilirlik_kanit.md) dosyasında verilmiştir.
 
-## 3. Kullanılan Yöntemler ve Algoritmalar
+## 03 Kullanılan Yöntemler ve Algoritmalar
 
 **Configuration Space:** Araç `C = ℝ² × S¹` uzayında `(x, y, θ)` ile temsil edilir. `C_obs`, aracın gövdesinin engelle kesiştiği konfigürasyonlardır. `θ` sabit tutularak alınan dilimler [F01](assets/figures/F01_cspace_slices.png) şeklinde gösterilmiştir.
 
@@ -90,12 +113,52 @@ Gereksinimlerin bu çıktılarla nasıl eşleştiği [docs/PLAN.md](docs/PLAN.md
 
 **Planlayıcı–denetleyici etkileşimi:** Plan; konum, yön, vites ve eğriliği içeren yoğun bir yörünge olarak izleyiciye verilir. Bir izleyici (monitor) çarpışmayı, izleme ıraksamasını ve dünyadaki değişiklikleri denetler. Kalan plan geçersizleşirse araç durur ve mevcut pozdan yeniden plan yapılır.
 
-## 4. Simülasyon Ortamı
+**Algılama (2B lidar):** Beklenmedik engeller önceden bilinmez. Araç bunları 180 ışınlı, gürültülü ve menzili sınırlı bir 2B lidar ile algılar. Bilinen haritada açıklanamayan dönüşler kümelenir ve dışbükey engeller olarak haritaya eklenir. İzleyici, kalan planı güncellenmiş haritaya göre denetler ve plan geçersizleşirse aracı durdurup yeniden planlatır (`src/autopark/sensors/lidar.py`).
+
+## 04 Yöntem Seçim Gerekçeleri ve Alternatifler
+
+| Karar | Seçilen | Gerekçe | Değerlendirilen alternatifler (neden seçilmedi) |
+|---|---|---|---|
+| Simülasyon ortamı | Saf Python (numpy/scipy/shapely) | Windows'ta `pip install` ile kurulur; tüm modeller açık ve test edilebilir | ROS2 + Gazebo (proje gereği kapsam dışı; Windows kurulumu ağır) |
+| Planlama modeli | Kinematik bisiklet (arka aks) | Düşük hızda yeterli doğruluk; kapalı formda yay integrasyonu; Reeds–Shepp ile uyumlu | Dinamik model ile planlama (v→0 tekilliği, maliyet) |
+| Ana arama planlayıcısı | Hybrid A\* + Reeds–Shepp | Sürekli pozlar, ileri/geri, analitik genişleme; park literatüründe yaygın | Saf A\* ızgara (nonholonomic değil), PRM (çok sorgulu; tek park sorgusu için gereksiz) |
+| Kafes planlayıcı | State Lattice (kübik spiral ilkeller) | Eğrilik sürekli ilkeller; tekrarlanabilirlik | Yalnızca yay ilkelleri (kafes noktalarına tam oturmaz) |
+| Örnekleme planlayıcı | RRT\* + Reeds–Shepp kenarları | Asimptotik optimallik, kinematik uygun kenarlar | Kinodinamik RRT (kontrol örneklemeli; yakınsama çok yavaş), Dubins kenarları (geri vites yok) |
+| Optimizasyon | CasADi + IPOPT, ayırıcı-doğru çarpışma kısıtı | Kesin çarpışma kısıtı, direksiyon hızı sınırı, Windows wheel | OBCA dual formülasyonu (daha fazla değişken), disk yaklaşımı (dar boşlukta aşırı muhafazakâr), scipy SLSQP (bu boyutta yavaş) |
+| Denetleyiciler | Pure Pursuit, Stanley, LQR, MPC | Geometrik → model tabanlı → kısıtlı optimal; karşılaştırma için geniş yelpaze | Yalnızca ikisi (görev en az ikisini istiyor; dördü ödünleşimi daha iyi gösterir) |
+| Yürütme modeli | Harmanlanmış kinematik/dinamik tek izli model + aktüatörler | Geri vites ve durma ile uyumlu; planlayıcıdan ayrı | Saf dinamik bisiklet (v→0'da tekil), tam araç modeli (kapsam dışı) |
+| Algılama | 2B lidar + basit engel haritalayıcı | Engelin “kendiliğinden bilinmesi” yerine algılanması; menzil etkisi ölçülebilir | Kamera/derin öğrenme (kapsam dışı), kusursuz bilgi (oracle; karşılaştırma tabanı olarak tutuldu) |
+| 2B görselleştirme | Matplotlib widget'ları | Ek bağımlılık yok, canlı parametre değişimi | pygame, Dear PyGui (ek bağımlılık, çizim katmanının yeniden yazılması) |
+| 3B görselleştirme | three.js (tek HTML) | Çevrimdışı, çift tıkla açılır, Python bağımlılığı yok | PyVista (VTK, ~100 MB), plotly 3D (rijit gövde animasyonu hantal), Open3D/Panda3D (ağır) |
+| Rapor | Markdown → pandoc → DOCX (OMML) + Typst PDF | Denklemler gerçek Word denklemi; tüm sayılar veriden | LaTeX (MiKTeX/TeX Live kurulumu gerekir) |
+
+## 05 Sistem Mimarisi ve Temel Çalışma Akışı
+
+![Sistem mimarisi](docs/diagrams/mimari.png)
+
+![Temel çalışma akışı](docs/diagrams/calisma_akisi.png)
+
+```
+scenario.yaml ─▶ Dünya (engeller, park yeri, hedef) ─▶ Planlayıcı (yalnızca kinematik model) ─▶ Yol [(x,y,θ,κ,vites)]
+                                                                                                  │
+                         ┌───── yeniden planla (plan geçersiz / dünya değişti) ◀──────────────────┤
+                         │                                                                        ▼
+                  İzleyici (monitor)  ◀── çapraz iz hatası, çarpışma ──  Denetleyici (PP / Stanley / LQR / MPC)
+                         ▲                                                + hız profili + geçiş yöneticisi
+                         │                                                                        │ (v_cmd, δ_cmd)
+                         └──── ölçüm (gürültülü) ◀── Fiziksel tesis (aktüatör + lastik + μ) ◀──────┘
+```
+
+Planlayıcı modülleri yürütme tesisini hiçbir zaman içe aktarmaz; bu ayrım bir birim testle korunur.
+
+## 06 Geliştirme Araçları / Simülasyon Ortamı
 
 - **Yazılım:** Python 3.11; numpy, scipy, shapely, pandas, CasADi (IPOPT, OSQP), matplotlib (2B GUI), three.js r158 (3B görüntüleyici, depoya gömülü), pandoc + Typst (rapor).
 - **Araç parametreleri (sedan):** `L = 2.7 m`, `δ_max ≈ 34.4°` (0.60 rad), boyutlar `4.6 × 1.85 m`, `ρ_min ≈ 3.95 m`, maks. park hızı `1.5 m/s`, direksiyon hız sınırı `0.5 rad/s`; `compact` ve `van` profilleri de vardır (`src/autopark/vehicle/params.py`).
 - **Zaman adımları:** denetleyici `0.05 s` (20 Hz), tesis entegrasyonu RK4 `0.005 s`.
 - **Belirsizlik:** ölçüm gürültüsü, direksiyon gecikmesi ve zaman sabiti, direksiyon hız sınırı, sürtünme `μ`, dingil mesafesi model hatası, durarak direksiyon çevirememe.
+
+- **Geliştirme araçları:** Python 3.11, pytest, git, CasADi (IPOPT/OSQP), shapely, matplotlib, pandoc (`pypandoc_binary`), Typst (`typst` paketi), three.js r158.
 
 ### Senaryo kataloğu
 
@@ -117,85 +180,9 @@ Gereksinimlerin bu çıktılarla nasıl eşleştiği [docs/PLAN.md](docs/PLAN.md
 
 Senaryolar parametriktir (`simulation/scenarios/*.yaml`); boşluk, koridor, açı ve hedef kayması GUI'deki kaydırıcılarla canlı olarak değiştirilebilir.
 
-## 5. Mimari
+## 07 Kurulum ve Projeyi Çalıştırma Adımları
 
-```
-scenario.yaml ─▶ Dünya (engeller, park yeri, hedef) ─▶ Planlayıcı (yalnızca kinematik model) ─▶ Yol [(x,y,θ,κ,vites)]
-                                                                                                  │
-                         ┌───── yeniden planla (plan geçersiz / dünya değişti) ◀──────────────────┤
-                         │                                                                        ▼
-                  İzleyici (monitor)  ◀── çapraz iz hatası, çarpışma ──  Denetleyici (PP / Stanley / LQR / MPC)
-                         ▲                                                + hız profili + geçiş yöneticisi
-                         │                                                                        │ (v_cmd, δ_cmd)
-                         └──── ölçüm (gürültülü) ◀── Fiziksel tesis (aktüatör + lastik + μ) ◀──────┘
-```
-
-Planlayıcı modülleri yürütme tesisini hiçbir zaman içe aktarmaz; bu ayrım bir birim testle korunur.
-
-## 6. Deneyler
-
-**Metrikler:**
-
-| Kategori | Metrik |
-|----------|--------|
-| Başarı | Çarpışmasız ve toleranslar içinde hedefe ulaşma oranı; başarısızlık nedeni |
-| Hedef doğruluğu | Son konum hatası (m), son yönelim hatası (°) |
-| Manevra karmaşıklığı | İleri-geri geçiş sayısı, yol uzunluğu, direksiyon eforu `Σ|Δδ|`, `∫δ² dt` |
-| Güvenlik payı | Plan ve yürütme boyunca minimum açıklık (shapely, kesin) |
-| İzlenebilirlik | Çapraz iz hatası (ortalama/maks.), direksiyon ve direksiyon hızı doyma oranı, “kinematikte başarılı / dinamikte başarısız” sınıfı |
-| Hesaplama | Planlama süresi, genişletilen düğüm / ağaç boyutu, yeniden planlama süresi |
-
-**Deney planı:**
-
-| Deney | Amaç |
-|-------|------|
-| D1 | Planlayıcı × denetleyici × yürütme modeli ana matrisi (12 senaryo; RRT* 5 tohum). D2 (denetleyici karşılaştırması) ve D8 (araç profilleri) bu matristen çıkarılır. |
-| D3 | Geometrik yol ile izlenebilir yol farkı: holonomik kestirme, yalnız ileri giden araç, direksiyon hız sınırı ve gecikme taramaları |
-| D4 | Park yeri geometrisi: paralel boşluk uzunluğu ve dik park koridor genişliği taramaları |
-| D5 | Sürtünme, gürültü (5 tohum), gecikme ve dingil mesafesi hatasının etkisi; S10 birleşik koşullar |
-| D6 | Hesaplama maliyeti ve arama yönü (ileri / ters / otomatik), çözümsüz düzenler |
-| D7 | Beklenmedik engel, plan geçersizleşmesi ve yeniden planlama |
-| D9 | Güvenlik payı taraması (planlanabilirlik ↔ izleme toleransı) |
-| D10 | Rastgele başlangıç pozları (20 tohum) |
-| T0 | Denetleyicilerin eşit bütçeli ayarı (yalnızca S01, S03, S04) |
-
-Rastgele olan her şey sabit tohumla üretilir; ortalamaların yanında koşu sayıları da tablolarda verilir.
-
-## 7. Sonuçlar
-
-Aşağıdaki özet tablo `python -m autopark.report build` ile deney verisinden otomatik olarak üretilir. Ayrıntılı analiz için [teorik raporun](docs/report/teorik_rapor.docx) 13. bölümüne, tüm şekiller için [assets/figures](assets/figures) klasörüne bakın.
-
-<!-- RESULTS:START -->
-**Planlayıcılar (D1, 12 senaryo; ortalamalar başarılı planlar üzerinden):**
-
-| Planlayıcı | Planlama başarısı (D1) | Medyan planlama süresi (s) | Ort. ileri-geri geçiş | Ort. plan açıklığı (m) | En iyi yürütme — ideal kinematik | En iyi yürütme — dinamik tesis |
-|---|---|---|---|---|---|---|
-| Hybrid A* | %83 | 0.24 | 2.0 | 0.15 | %90 (Stanley) | %50 (Pure Pursuit) |
-| State Lattice | %50 | 0.28 | 4.3 | 0.16 | %50 (Pure Pursuit) | %17 (Pure Pursuit) |
-| RRT* | %75 | 2.38 | 1.7 | 0.23 | %96 (Stanley) | %24 (Pure Pursuit) |
-| TrajOpt | %83 | 7.03 | 2.0 | 0.10 | %100 (Stanley) | %100 (Stanley) |
-
-**Denetleyiciler (D1 planları, dinamik tesiste yürütme başarısı):**
-
-| Denetleyici | Hybrid A* (dinamik) | State Lattice (dinamik) | RRT* (dinamik) | TrajOpt (dinamik) | Ort. son konum hatası, TrajOpt + dinamik (m) | Ort. son yönelim hatası, TrajOpt + dinamik (°) |
-|---|---|---|---|---|---|---|
-| Pure Pursuit | %50 | %17 | %24 | %80 | 0.838 | 9.19 |
-| Stanley | %0 | %0 | %7 | %100 | 0.040 | 0.86 |
-| LQR | %0 | %17 | %9 | %100 | 0.021 | 0.47 |
-| MPC | %10 | %17 | %4 | %70 | 2.493 | 36.80 |
-
-**Ana bulgu:** Aynı planlar ideal kinematik modelde ve fiziksel tesiste yürütüldüğünde 145 plan–denetleyici çifti “kinematikte başarılı / dinamikte başarısız” sınıfına düşmüştür. Bu çiftler ağırlıkla eğriliği süreksiz planlardan (Hybrid A*, RRT*, State Lattice) gelir. Direksiyon hızı sınırını planlamaya katan TrajOpt yolları fiziksel tesiste izlenebilir kalmıştır (ayrıntı: rapor §13.2). İmkânsız düzenlerde (S06, S06b) tüm planlayıcılar başarısız olmuş ve nedenleri kaydedilmiştir. S07'de beklenmedik engel planı geçersiz kılmış ve yeniden planlama tetiklenmiştir.
-
-Şekiller: [yürütme matrisi](assets/figures/F04_execution_matrix.png), [S11 izleri](assets/figures/F07_S11_traces.png), [geometri taramaları](assets/figures/F09_geometry_sweeps.png), [güvenlik payı](assets/figures/F13_margin_sweep.png).
-<!-- RESULTS:END -->
-
-## 8. Kaynaklar
-
-Tam ve doğrulanmış kaynak listesi (50 kaynak; konuya göre gruplu; her kaynağın önemi, doğrulama durumu ve açık erişim bağlantısı): [references/references.md](references/references.md). BibTeX: [references/references.bib](references/references.bib). Kaynak → rapor bölümü eşlemesi: [references/source_map.md](references/source_map.md).
-
-Başlıca kaynaklar: Reeds & Shepp (1990), Dubins (1957), LaValle (2006), Dolgov ve ark. (2010), Pivtoraiko, Knepper & Kelly (2009), Karaman & Frazzoli (2011), Zhang, Liniger & Borrelli (2021), Kong ve ark. (2015), Coulter (1992), Hoffmann ve ark. (2007), Rawlings, Mayne & Diehl (2017), Paden ve ark. (2016).
-
-## 9. Kurulum (Windows)
+### Kurulum (Windows)
 
 Gereken tek şey Python 3.11'dir (bu makinede `py` başlatıcısıyla erişilir). Derleme gerektiren veya Linux'a özgü bağımlılık yoktur. pandoc, `pypandoc_binary` paketiyle birlikte gelir.
 
@@ -206,7 +193,7 @@ pip install -r requirements.txt
 pytest
 ```
 
-## 10. Hızlı Başlangıç
+### Hızlı Başlangıç
 
 Etkileşimli 2B simülasyonu tek komutla açmak için:
 
@@ -238,28 +225,84 @@ Hazır gösterim kayıtları (`python simulation/make_media.py` ile üretilir):
 
 3B görünüm, tek dosyalık bir HTML'dir. Çift tıklayınca tarayıcıda açılır, internet gerektirmez. Üstten, takip ve serbest kamera seçenekleri ile zaman çubuğu vardır. Hazır örnekler [simulation/viewer3d](simulation/viewer3d) klasöründe, GIF'ler [assets/media](assets/media) klasöründedir.
 
-## 11. Klasör Yapısı
+## 08 Test, Deney, Metrik ve Örnek Çıktılar
 
-```
-├── src/autopark/        Python paketi
-│   ├── geometry/        açı yardımcıları, Path, Reeds–Shepp, Dubins
-│   ├── vehicle/         araç profilleri, kinematik model, dinamik tesis
-│   ├── collision/       SAT çarpışma denetimi, shapely mesafe, mesafe alanı
-│   ├── planners/        Hybrid A*, State Lattice (+ ilkel üretici), RRT*, TrajOpt
-│   ├── controllers/     referans/hız profili, Pure Pursuit, Stanley, LQR, MPC
-│   ├── sim/             senaryolar, yürütücü, plan→yürüt hattı, CLI
-│   ├── experiments/     deney tanımları, paralel koşucu, ayar, şekiller
-│   ├── viz/             2B GUI, GIF üretici, 3B HTML dışa aktarımı
-│   └── report/          kaynak doğrulama/derleme, rapor üretimi
-├── simulation/          senaryolar (YAML), sonuçlar (CSV/JSON), 3B görüntüleyici
-├── docs/                plan, izlenebilirlik kanıtları, üretilen rapor
-├── references/          references.md, .bib, kaynak→bölüm eşlemesi, pdf/ (git dışı)
-├── assets/              üretilen şekiller ve videolar
-├── tests/               pytest testleri
-└── cv/                  ekip CV'leri
+### Testler
+
+```powershell
+pytest
 ```
 
-## 12. Deneylerin Tekrarı
+Birim ve entegrasyon testleri (`tests/`) şunları doğrular:
+- model tutarlılığı ve nonholonomic kısıt,
+- çarpışma denetiminin shapely ile birebir uyumu,
+- Reeds–Shepp/Dubins doğruluğu (simetri, üçgen eşitsizliği, uç noktalar),
+- her planlayıcının basit senaryoyu çözmesi ve imkânsız düzeni doğru nedenle reddetmesi,
+- denetleyicilerin yakınsaması ve tesisin kinematik modele yakınsaması,
+- lidar ışın izleme ile engel algılama → yeniden planlama zinciri,
+- GUI ve dışa aktarımlar,
+- dört proje bloğunun birebir korunması.
+
+Son test çıktısı `results/tests/` klasöründedir. GUI ve 3B görüntüleyicinin uçtan uca el ile test kaydı [results/tests/gui_test_kaydi.md](results/tests/gui_test_kaydi.md) dosyasındadır.
+
+### Deneyler ve metrikler
+
+**Metrikler:**
+
+| Kategori | Metrik |
+|----------|--------|
+| Başarı | Çarpışmasız ve toleranslar içinde hedefe ulaşma oranı; başarısızlık nedeni |
+| Hedef doğruluğu | Son konum hatası (m), son yönelim hatası (°) |
+| Manevra karmaşıklığı | İleri-geri geçiş sayısı, yol uzunluğu, direksiyon eforu `Σ|Δδ|`, `∫δ² dt` |
+| Güvenlik payı | Plan ve yürütme boyunca minimum açıklık (shapely, kesin) |
+| İzlenebilirlik | Çapraz iz hatası (ortalama/maks.), direksiyon ve direksiyon hızı doyma oranı, “kinematikte başarılı / dinamikte başarısız” sınıfı |
+| Hesaplama | Planlama süresi, genişletilen düğüm / ağaç boyutu, yeniden planlama süresi |
+
+**Deney planı:**
+
+| Deney | Amaç |
+|-------|------|
+| D1 | Planlayıcı × denetleyici × yürütme modeli ana matrisi (12 senaryo; RRT* 5 tohum). D2 (denetleyici karşılaştırması) ve D8 (araç profilleri) bu matristen çıkarılır. |
+| D3 | Geometrik yol ile izlenebilir yol farkı: holonomik kestirme, yalnız ileri giden araç, direksiyon hız sınırı ve gecikme taramaları |
+| D4 | Park yeri geometrisi: paralel boşluk uzunluğu ve dik park koridor genişliği taramaları |
+| D5 | Sürtünme, gürültü (5 tohum), gecikme ve dingil mesafesi hatasının etkisi; S10 birleşik koşullar |
+| D6 | Hesaplama maliyeti ve arama yönü (ileri / ters / otomatik), çözümsüz düzenler |
+| D7 | Beklenmedik engel, plan geçersizleşmesi ve yeniden planlama |
+| D9 | Güvenlik payı taraması (planlanabilirlik ↔ izleme toleransı) |
+| D10 | Rastgele başlangıç pozları (20 tohum) |
+| T0 | Denetleyicilerin eşit bütçeli ayarı (yalnızca S01, S03, S04) |
+
+Rastgele olan her şey sabit tohumla üretilir; ortalamaların yanında koşu sayıları da tablolarda verilir.
+
+### Sonuçlar
+
+Aşağıdaki özet tablo `python -m autopark.report build` ile deney verisinden otomatik olarak üretilir. Ayrıntılı analiz için [teorik raporun](docs/report/teorik_rapor.docx) 13. bölümüne, tüm şekiller için [assets/figures](assets/figures) klasörüne bakın.
+
+<!-- RESULTS:START -->
+**Planlayıcılar (D1, 12 senaryo; ortalamalar başarılı planlar üzerinden):**
+
+| Planlayıcı | Planlama başarısı (D1) | Medyan planlama süresi (s) | Ort. ileri-geri geçiş | Ort. plan açıklığı (m) | En iyi yürütme — ideal kinematik | En iyi yürütme — dinamik tesis |
+|---|---|---|---|---|---|---|
+| Hybrid A* | %83 | 0.24 | 2.0 | 0.15 | %90 (Stanley) | %50 (Pure Pursuit) |
+| State Lattice | %50 | 0.28 | 4.3 | 0.16 | %50 (Pure Pursuit) | %17 (Pure Pursuit) |
+| RRT* | %75 | 2.38 | 1.7 | 0.23 | %96 (Stanley) | %24 (Pure Pursuit) |
+| TrajOpt | %83 | 7.03 | 2.0 | 0.10 | %100 (Stanley) | %100 (Stanley) |
+
+**Denetleyiciler (D1 planları, dinamik tesiste yürütme başarısı):**
+
+| Denetleyici | Hybrid A* (dinamik) | State Lattice (dinamik) | RRT* (dinamik) | TrajOpt (dinamik) | Ort. son konum hatası, TrajOpt + dinamik (m) | Ort. son yönelim hatası, TrajOpt + dinamik (°) |
+|---|---|---|---|---|---|---|
+| Pure Pursuit | %50 | %17 | %24 | %80 | 0.838 | 9.19 |
+| Stanley | %0 | %0 | %7 | %100 | 0.040 | 0.86 |
+| LQR | %0 | %17 | %9 | %100 | 0.021 | 0.47 |
+| MPC | %10 | %17 | %4 | %70 | 2.493 | 36.80 |
+
+**Ana bulgu:** Aynı planlar ideal kinematik modelde ve fiziksel tesiste yürütüldüğünde 145 plan–denetleyici çifti “kinematikte başarılı / dinamikte başarısız” sınıfına düşmüştür. Bu çiftler ağırlıkla eğriliği süreksiz planlardan (Hybrid A*, RRT*, State Lattice) gelir. Direksiyon hızı sınırını planlamaya katan TrajOpt yolları fiziksel tesiste izlenebilir kalmıştır (ayrıntı: rapor §13.2). İmkânsız düzenlerde (S06, S06b) tüm planlayıcılar başarısız olmuş ve nedenleri kaydedilmiştir. S07'de beklenmedik engel planı geçersiz kılmış ve yeniden planlama tetiklenmiştir.
+
+Şekiller: [yürütme matrisi](assets/figures/F04_execution_matrix.png), [S11 izleri](assets/figures/F07_S11_traces.png), [geometri taramaları](assets/figures/F09_geometry_sweeps.png), [güvenlik payı](assets/figures/F13_margin_sweep.png).
+<!-- RESULTS:END -->
+
+### Deneylerin Tekrarı
 
 ```powershell
 python -m autopark.experiments run --all      # tüm deneyler (paralel)
@@ -271,7 +314,62 @@ python -m autopark.report refs                # kaynakları Crossref ile yeniden
 
 Her deney `results/<deney>/runs.csv` (koşu başına bir satır) ve `meta.json` (git commit, tarih, platform) dosyalarını üretir. Rapor, tablo ve şekiller yalnızca bu dosyalardan türetilir.
 
-## 13. Sınırlılıklar
+## 09 Yol Haritası ve İlerleme Günlüğü
+
+Ayrıntılı ve tarihli günlük: [docs/ilerleme_gunlugu.md](docs/ilerleme_gunlugu.md). Proje planı ve gereksinim izlenebilirliği: [docs/PLAN.md](docs/PLAN.md), [docs/izlenebilirlik_kanit.md](docs/izlenebilirlik_kanit.md).
+
+| Tarih | Kilometre taşı |
+|---|---|
+| 2026-11-11 | Depo, README iskeleti, klasör yapısı, ekip CV'leri |
+| 2026-12-18 | Plan ve izlenebilirlik tablosu onaylandı; araç modeli, çarpışma, senaryolar |
+| 2026-12-18 | Reeds–Shepp/Dubins (PythonRobotics ile doğrulandı); dört planlayıcı |
+| 2026-12-18 | Fiziksel tesis, dört denetleyici, 2B GUI, 3B görüntüleyici |
+| 2026-12-18 | Deneyler D1–D10, denetleyici ayarı, teorik rapor, 50 doğrulanmış kaynak |
+| 2026-12-18 | Ders şablonuna uyum, lidar algılama, diyagramlar, GUI'nin uçtan uca testi |
+| Planlandı | Kaynak PDF'leriyle atıfların rafine edilmesi; ekip içi gözden geçirme ve sunum |
+
+## 10 Araştırma Kaynakları ve Referanslar
+
+Tam ve doğrulanmış kaynak listesi (50 kaynak; konuya göre gruplu; her kaynağın önemi, doğrulama durumu ve açık erişim bağlantısı): [references/references.md](references/references.md). BibTeX: [references/references.bib](references/references.bib). Kaynak → rapor bölümü eşlemesi: [references/source_map.md](references/source_map.md).
+
+Başlıca kaynaklar: Reeds & Shepp (1990), Dubins (1957), LaValle (2006), Dolgov ve ark. (2010), Pivtoraiko, Knepper & Kelly (2009), Karaman & Frazzoli (2011), Zhang, Liniger & Borrelli (2021), Kong ve ark. (2015), Coulter (1992), Hoffmann ve ark. (2007), Rawlings, Mayne & Diehl (2017), Paden ve ark. (2016).
+
+## 11 Klasör Yapısı ve Şablon Eşlemesi
+
+| Şablon | Bu depoda | İçerik |
+|---|---|---|
+| `README.md` | [README.md](README.md) | Proje tanıtımı ve takip (bu dosya) |
+| `src/` | [src/autopark/](src/autopark) | Kaynak kodlar |
+| `simulation/` | [simulation/](simulation) | Çalışan simülasyon: başlatıcı, senaryolar, 3B görüntüleyici, medya üretici |
+| `docs/` | [docs/](docs) | Plan, teorik rapor (docx/pdf), diyagramlar, izlenebilirlik, ilerleme günlüğü |
+| `results/` | [results/](results) | Deney çıktıları (CSV/JSON), özet tablolar, test çıktıları |
+| `cv/` | [cv/](cv) | Tüm grup üyelerinin CV'leri |
+| `requirements.*` | [requirements.txt](requirements.txt) | Yazılım bağımlılıkları (sabitlenmiş sürümler) |
+| `assets/` | [assets/](assets) | Görseller (şekiller) ve medya (GIF) |
+| `references/` | [references/](references) | Araştırma kaynakları, BibTeX, kaynak→bölüm eşlemesi |
+
+```
+├── src/autopark/        Python paketi
+│   ├── geometry/        açı yardımcıları, Path, Reeds–Shepp, Dubins
+│   ├── vehicle/         araç profilleri, kinematik model, dinamik tesis
+│   ├── collision/       SAT çarpışma denetimi, shapely mesafe, mesafe alanı
+│   ├── planners/        Hybrid A*, State Lattice (+ ilkel üretici), RRT*, TrajOpt
+│   ├── controllers/     referans/hız profili, Pure Pursuit, Stanley, LQR, MPC
+│   ├── sim/             senaryolar, yürütücü, plan→yürüt hattı, CLI
+│   ├── experiments/     deney tanımları, paralel koşucu, ayar, şekiller
+│   ├── sensors/         2B lidar ve engel haritalayıcı
+│   ├── viz/             2B GUI, GIF üretici, 3B HTML dışa aktarımı
+│   └── report/          kaynak doğrulama/derleme, diyagramlar, rapor üretimi
+├── simulation/          başlatıcı, senaryolar (YAML), 3B görüntüleyici, medya üretici
+├── results/             deney çıktıları (D1–D10, T0), özet tablolar, test çıktıları
+├── docs/                plan, izlenebilirlik, ilerleme günlüğü, diyagramlar, teorik rapor
+├── references/          references.md, .bib, kaynak→bölüm eşlemesi, pdf/ (git dışı)
+├── assets/              üretilen şekiller ve videolar
+├── tests/               pytest testleri
+└── cv/                  ekip CV'leri
+```
+
+## 12 Sınırlılıklar
 
 - Fiziksel tesis basitleştirilmiş bir tek izli modeldir (düz zemin, harmanlanmış kinematik/dinamik model, `tanh` doymalı lastik). Gerçek bir araçla doğrulanmamıştır.
 - Park hızlarında lastik kaymasının etkisi küçüktür. İzlenebilirlik farkı ağırlıkla aktüatör dinamiğinden (direksiyon hızı sınırı, gecikme) kaynaklanır; kayma etkisi ancak düşük sürtünme ve daha yüksek hızlarda belirginleşir.
@@ -279,18 +377,10 @@ Her deney `results/<deney>/runs.csv` (koşu başına bir satır) ve `meta.json` 
 - Planlayıcılar sabit zaman bütçeleriyle (30 s) ve tek bir parametre setiyle değerlendirilmiştir. Hybrid A* ağırlıklı A* (w = 2) kullanır. Süreler tek bir makinede ölçülmüştür.
 - Algılama, konum belirleme ve hareketli engeller kapsam dışıdır; engeller dışbükey çokgendir.
 
-## 14. Lisans ve Atıf
+- Algılama yalnızca 2B lidar ile engel tespitini kapsar; konum belirleme (lokalizasyon), nesne takibi ve hareketli engel öngörüsü yoktur. Lidar nesnenin yalnızca görünen yüzeyini görür; çıkarılan engel şekli yaklaşıktır.
+
+## 13 Lisans ve Atıf
 
 - Kod bu proje ekibine aittir. PythonRobotics (MIT lisansı) yalnızca Reeds–Shepp gerçeklemesini doğrulamak için karşılaştırma amaçlı kullanılmış, kodu kopyalanmamıştır ([references/references.md](references/references.md)).
 - three.js r158 MIT lisansıyla `simulation/viewer3d/vendor/` altında dağıtılır ([lisans](simulation/viewer3d/vendor/THREE_LICENSE)).
 - CasADi, IPOPT, OSQP, NumPy, SciPy, Shapely, Matplotlib, pandas ve pandoc kendi lisanslarıyla kullanılmıştır.
-
-## Proje Üyeleri
-
-| Ad Soyad | Öğrenci No |
-|----------|-----------|
-| Semih Özdemir | 032390072 |
-| Muhsin Yılmaz | 032390035 |
-| Mustafa Ozan Aydın | 032390049 |
-| Eren Boylu | 032390068 |
-| Arda Berat Kosor | 032390048 |

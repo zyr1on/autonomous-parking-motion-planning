@@ -22,6 +22,10 @@ from ..geometry.angles import wrap_to_pi
 from ..geometry.path import Path
 from ..planners.base import Failure, PlanningProblem
 from ..sim.scenario import Scenario, rect
+from shapely.geometry import Polygon as ShPolygon
+
+from ..collision.footprint import footprint_polygon
+from ..sensors.lidar import Lidar2D, LidarConfig, ObstacleMapper
 from ..vehicle.plant import DynamicPlant, KinematicPlant, PlantConfig
 
 
@@ -37,6 +41,10 @@ class ExecConfig:
     replan: bool = True
     replan_time_limit: float = 20.0
     log_clearance_every: int = 2
+    # "oracle": world changes are known instantly; "lidar": they must be detected by the
+    # simulated 2D lidar first. None -> scenario setting (default oracle).
+    perception: str | None = None
+    lidar_range: float | None = None
 
 
 @dataclass
@@ -61,7 +69,16 @@ def execute(sc: Scenario, path: Path, tracker: Tracker, cfg: ExecConfig | None =
     cfg = cfg or ExecConfig()
     rng = np.random.default_rng(sc.seed if seed is None else seed)
     v = sc.vehicle
+    # true world (physics, collisions, metrics) vs. known map (monitor + replanning)
     world = checker or CollisionChecker([o.copy() for o in sc.obstacles], sc.bounds, v)
+    known = CollisionChecker([o.copy() for o in sc.obstacles], sc.bounds, v)
+    perception = cfg.perception or getattr(sc, "perception", "oracle") or "oracle"
+    lidar = mapper = None
+    scans: list[dict] = []
+    if perception == "lidar":
+        lcfg = LidarConfig(**({"max_range": cfg.lidar_range} if cfg.lidar_range else {}))
+        lidar, mapper = Lidar2D(v, lcfg), ObstacleMapper(lcfg)
+        scan_every = max(int(round(1.0 / (lcfg.rate_hz * cfg.ctrl_dt))), 1)
     plant = _make_plant(sc, cfg, path.poses[0])
     speed_scale = float(sc.plant.get("speed_scale", 1.0)) if cfg.plant == "dynamic" else \
         float(sc.plant.get("speed_scale", 1.0))
@@ -97,16 +114,27 @@ def execute(sc: Scenario, path: Path, tracker: Tracker, cfg: ExecConfig | None =
         for e in events:
             if not e.get("_done") and t >= e["time"]:
                 e["_done"] = True
-                poly = _event_obstacle(e, segments, seg_i, pose_true)
+                poly = _event_obstacle(e, segments, seg_i, pose_true, v)
                 if poly is not None:
                     world.add_obstacle(poly)
                     ev_log.append({"t": round(t, 2), "type": "obstacle_added", "polygon": poly.tolist()})
-                    rem = _remaining_poses(segments, seg_i)
-                    hit, k = world.path_in_collision(rem, 0.0)
-                    if hit:
-                        ev_log.append({"t": round(t, 2), "type": Failure.PLAN_INVALIDATED.value,
-                                       "at": rem[k].tolist()})
-                        phase = "stop_for_replan"
+                    if perception == "oracle":
+                        known.add_obstacle(poly)
+                        if _check_plan(known, segments, seg_i, t, ev_log) and phase != "stop_for_replan":
+                            phase = "stop_for_replan"
+        # ------------------------------------------------ perception (lidar)
+        if lidar is not None and step % scan_every == 0:
+            _, pts = lidar.scan(pose_true, world.polygons, world.bounds, rng)
+            scans.append({"t": round(t, 2), "origin": lidar.origin(pose_true).tolist(),
+                          "points": np.round(pts, 3).tolist()})
+            new_polys = mapper.polygons(pts, known)
+            for poly in new_polys:
+                known.add_obstacle(poly)
+                dist = float(np.min(np.hypot(poly[:, 0] - pose_true[0], poly[:, 1] - pose_true[1])))
+                ev_log.append({"t": round(t, 2), "type": "obstacle_detected", "polygon": poly.tolist(),
+                               "distance_m": round(dist, 2)})
+            if new_polys and _check_plan(known, segments, seg_i, t, ev_log) and phase != "stop_for_replan":
+                phase = "stop_for_replan"
         # ------------------------------------------------ collision / safety
         if world.in_collision(pose_true, 0.0)[0]:
             reason = Failure.COLLISION_DURING_EXECUTION.value
@@ -155,7 +183,7 @@ def execute(sc: Scenario, path: Path, tracker: Tracker, cfg: ExecConfig | None =
                 if not (cfg.replan and planner is not None):
                     reason = Failure.PLAN_INVALIDATED.value
                     break
-                pb = PlanningProblem(world, v, plant.rear_pose, sc.goal, margin=margin,
+                pb = PlanningProblem(known, v, plant.rear_pose, sc.goal, margin=margin,
                                      time_limit=cfg.replan_time_limit, seed=int(rng.integers(1 << 30)))
                 r = planner.plan(pb)
                 replans += 1
@@ -193,7 +221,15 @@ def execute(sc: Scenario, path: Path, tracker: Tracker, cfg: ExecConfig | None =
     metrics = compute_metrics(log, v, pos_err, yaw_err, world, final)
     metrics.update(replans=replans, exec_wall_s=round(time.perf_counter() - wall0, 3),
                    outcome="SUCCESS" if reason is None else reason)
-    return ExecResult(reason is None, reason, log, metrics, ev_log, paths)
+    first_added = next((e["t"] for e in ev_log if e["type"] == "obstacle_added"), None)
+    first_det = next((e for e in ev_log if e["type"] == "obstacle_detected"), None)
+    metrics.update(perception=perception,
+                   lidar_range=(lidar.cfg.max_range if lidar is not None else np.nan),
+                   detection_delay_s=round(first_det["t"] - first_added, 2) if (first_det and first_added is not None) else np.nan,
+                   detection_distance_m=first_det["distance_m"] if first_det else np.nan)
+    res = ExecResult(reason is None, reason, log, metrics, ev_log, paths)
+    res.scans = scans
+    return res
 
 
 def compute_metrics(log, v, pos_err, yaw_err, world, final) -> dict:
@@ -233,6 +269,15 @@ def compute_metrics(log, v, pos_err, yaw_err, world, final) -> dict:
     }
 
 
+def _check_plan(known, segments, seg_i, t, ev_log) -> bool:
+    """True if the remaining plan collides with the known map (plan invalidated)."""
+    rem = _remaining_poses(segments, seg_i)
+    hit, k = known.path_in_collision(rem, 0.0)
+    if hit:
+        ev_log.append({"t": round(t, 2), "type": Failure.PLAN_INVALIDATED.value, "at": rem[k].tolist()})
+    return hit
+
+
 def _remaining_poses(segments, seg_i):
     out = []
     for k, s in enumerate(segments[seg_i:]):
@@ -241,15 +286,24 @@ def _remaining_poses(segments, seg_i):
     return np.vstack(out)
 
 
-def _event_obstacle(e, segments, seg_i, pose):
+def _event_obstacle(e, segments, seg_i, pose, vehicle=None, min_gap: float = 1.0):
+    """Place an obstacle on the remaining path at ``path_fraction`` of it. The
+    first candidate at/after that fraction whose obstacle keeps ``min_gap`` from
+    the vehicle's current footprint is used, so the obstacle never spawns on
+    top of (or touching) the car."""
     if e.get("type") != "obstacle_on_path":
         return np.asarray(e["polygon"], float) if "polygon" in e else None
     rem = _remaining_poses(segments, seg_i)
     if len(rem) < 10:
         return None
-    k = int(np.clip(e.get("path_fraction", 0.5) * len(rem), 0, len(rem) - 1))
-    x, y, yaw = rem[k]
-    lat = float(e.get("lateral", 0.0))
-    cx, cy = x - lat * np.sin(yaw), y + lat * np.cos(yaw)
     size = float(e.get("size", 0.5))
-    return rect(cx, cy, size, size, 0.0)
+    lat = float(e.get("lateral", 0.0))
+    k0 = int(np.clip(e.get("path_fraction", 0.5) * len(rem), 0, len(rem) - 1))
+    car = footprint_polygon(pose, vehicle) if vehicle is not None else None
+    for k in range(k0, len(rem)):
+        x, y, yaw = rem[k]
+        cx, cy = x - lat * np.sin(yaw), y + lat * np.cos(yaw)
+        poly = rect(cx, cy, size, size, 0.0)
+        if car is None or car.distance(ShPolygon(poly)) >= min_gap:
+            return poly
+    return None

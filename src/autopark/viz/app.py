@@ -239,6 +239,14 @@ class ParkingApp:
         self.ax_e.set_ylabel("e_y (m)"); self.ax_e.set_xlabel("t (s)"); self.ax_e.grid(alpha=.3)
         self.cursor = [a.axvline(0, color="g", lw=1) for a in (self.ax_d, self.ax_v, self.ax_e)]
         self.trace = ax.plot([], [], color=EXEC_COLOR, lw=1.2, zorder=8)[0]
+        self.lidar_pts = ax.scatter([], [], s=4, color="#6a4ce2", zorder=9, label="lidar")
+        self.detected = []
+        for e in ex.events:
+            if e["type"] == "obstacle_detected":
+                p = np.asarray(e["polygon"])
+                ln = ax.plot(*np.vstack([p, p[:1]]).T, color=EVENT_COLOR, ls="--", lw=1.2, zorder=9)[0]
+                ln.set_visible(False)
+                self.detected.append((e["t"], ln))
         self.car_artists = []
         self._update_frame()
 
@@ -258,6 +266,13 @@ class ParkingApp:
         for a in self.car_artists:
             self.ax.add_patch(a)
         self.trace.set_data(L["x"][: i + 1], L["y"][: i + 1])
+        t_now = L["t"][i]
+        scans = getattr(r.execution, "scans", [])
+        cur = [sc_ for sc_ in scans if sc_["t"] <= t_now]
+        pts = np.asarray(cur[-1]["points"]) if cur and cur[-1]["points"] else np.zeros((0, 2))
+        self.lidar_pts.set_offsets(pts)
+        for td, ln in self.detected:
+            ln.set_visible(t_now >= td)
         for c in self.cursor:
             c.set_xdata([L["t"][i], L["t"][i]])
         gear = "İLERİ" if L["gear"][i] > 0 else "GERİ"
@@ -271,7 +286,7 @@ class ParkingApp:
             f"t={L['t'][i]:5.1f} s  vites={gear:5s}  v={L['v'][i]:+.2f} m/s  "
             f"δ={np.rad2deg(L['delta'][i]):+5.1f}° (sınır ±{np.rad2deg(r.scenario.vehicle.max_steer):.1f}°)  "
             f"e_y={L['cte'][i]:+.3f} m  açıklık={clr:.2f} m  yeniden planlama={m['replans']}\n"
-            f"durum: {status}" + (f"   son konum hatası {m['pos_err']:.3f} m, yönelim hatası {m['yaw_err_deg']:.1f}°"
+            f"algılama: {'lidar' if m.get('perception') == 'lidar' else 'tam bilgi'}   durum: {status}" + (f"   son konum hatası {m['pos_err']:.3f} m, yönelim hatası {m['yaw_err_deg']:.1f}°"
                                    if i == n - 1 else ""))
         self.fig.canvas.draw_idle()
 

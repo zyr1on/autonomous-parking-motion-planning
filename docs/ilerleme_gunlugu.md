@@ -1,0 +1,47 @@
+# Yol Haritası ve İlerleme Günlüğü
+
+Tarihler git geçmişinden alınmıştır (`git log --date=short`). Her girdi, o tarihte depoya giren işi ve doğrulama biçimini özetler.
+
+## Yol haritası
+
+| Faz | İş paketi | Çıktı | Durum |
+|-----|-----------|-------|-------|
+| F0 | Proje iskeleti, klasör yapısı, ekip CV'leri | README iskeleti, `cv/` | ✔ 2026-11-11 / 2026-11-15 |
+| F0 | Altyapı ve bağımlılıklar | `requirements.txt`, `pyproject.toml`, `CLAUDE.md`, plan | ✔ 2026-12-18 |
+| F1 | Araç modeli, çarpışma denetimi, senaryo kataloğu | `vehicle/`, `collision/`, 16 senaryo | ✔ 2026-12-18 |
+| F2 | Literatür ve kaynak doğrulama | 50 doğrulanmış kaynak, `.bib`, kaynak→bölüm eşlemesi | ✔ 2026-12-18 |
+| F3 | Reeds–Shepp ve Dubins eğrileri | `geometry/`, PythonRobotics ile çapraz doğrulama | ✔ 2026-12-18 |
+| F4 | Planlayıcılar | Hybrid A*, State Lattice, RRT*, TrajOpt | ✔ 2026-12-18 |
+| F5 | Fiziksel tesis ve denetleyiciler | `plant.py`, Pure Pursuit, Stanley, LQR, MPC, yürütücü | ✔ 2026-12-18 |
+| F6 | Simülasyon ve görselleştirme | 2B GUI, GIF, 3B görüntüleyici | ✔ 2026-12-18 |
+| F7 | Deneyler | D1–D10, T0 ayarı, `results/` | ✔ 2026-12-18 |
+| F8 | Teorik rapor | `docs/report/teorik_rapor.docx` / `.pdf` | ✔ 2026-12-18 |
+| F9 | Ders şablonuna uyum, lidar algılama, diyagramlar | `results/`, `cv/`, `sensors/lidar.py`, `docs/diagrams/` | ✔ 2026-12-18 |
+| F10 | Kaynak PDF'leriyle atıfların rafine edilmesi | `references/pdf/` + `source_map.md` | ⏳ planlandı |
+| F11 | Ekip içi gözden geçirme ve sunum hazırlığı | sunum, demo videoları | ⏳ planlandı |
+
+**Sonraki adımlar**
+1. Kaynak PDF'leri `references/pdf/<anahtar>.pdf` adlarıyla eklenecek. `python -m autopark.report refs` komutu ve `source_map.md` dosyası ile her atıf PDF içeriğine göre yeniden kontrol edilecek.
+2. Ders konu numarası README'ye eklenecek: bu numara depo veya proje belgelerinde bulunamadığı için boş bırakılmıştır.
+3. Raporun 14. bölümündeki sınırlılıklar için olası genişletmeler: eğrilik sürekli Reeds–Shepp kenarlı RRT\*, daha zengin bir kafes ilkel kümesi, ayar ve değerlendirme senaryolarının ayrılması.
+
+## Günlük
+
+### 2026-11-11
+- Depo oluşturuldu. Proje README iskeleti eklendi: amaç, kapsam, iş paketleri, yöntem tablosu, deney planı, ilk kaynak listesi.
+- Klasör iskeleti eklendi: `src/`, `simulation/`, `docs/`, `assets/`, `references/`.
+- Ekip CV'leri yüklendi.
+
+### 2026-11-15
+- CV dosyalarından biri yeniden adlandırılarak güncellendi.
+
+### 2026-12-18
+- **Planlama.** Dört proje bloğu cümle cümle ayrıştırıldı ve gereksinim izlenebilirlik tablosu çıkarıldı (`docs/PLAN.md`). Teknoloji kararları, senaryo kataloğu, deney tasarımı ve faz planı yazıldı; plan onaylandı.
+- **F0–F1.** Windows'ta yalnızca pip ile kurulabilen bağımlılıklar seçildi ve doğrulandı. Pandoc, `pypandoc_binary` ile geldi; CasADi, IPOPT ve Typst sınandı. Kinematik bisiklet modeli, SAT tabanlı kesin çarpışma denetimi (shapely ile 3000 rastgele pozda karşılaştırıldı) ve 16 parametrik senaryo eklendi.
+- **F3.** Reeds–Shepp ve Dubins gerçeklendi. PythonRobotics ile 1000 sorguda yol uzunlukları aynı çıktı (en büyük fark ~1e-14 m).
+- **F4.** Planlayıcılar eklendi. Bulgu: dar paralel parkta ileri yönde arama başarısız olurken hedeften geriye arama çözdü. Arama yönü bir parametre ve deney (D6) hâline getirildi.
+- **F5.** Fiziksel tesis ve dört denetleyici eklendi. Hata ayıklama: Stanley'de ön aks yolunun teğeti düzeltildi ve geri vitese eğrilik ileri beslemesi eklendi. Geçiş noktalarındaki durma taşması orantılı bir hız profiliyle giderildi.
+- **F6.** Etkileşimli 2B GUI, GIF üretici ve çevrimdışı çalışan 3B görüntüleyici (three.js r158, depoya gömülü) eklendi.
+- **F7.** Deneyler koşuldu. Denetleyiciler eşit bütçeli bir ızgarayla ayarlandı (T0) ve deneyler ayarlı değerlerle yeniden koşuldu. Bellek taşması yaşandı: deney koşucusu ve ayar işi aynı anda çalıştırılınca bellek yetmedi; işler sıralı çalıştırılarak çözüldü.
+- **F2/F8.** 50 kaynak Crossref ve web üzerinden doğrulandı. Teorik rapor üretildi: 126 OMML denklem, 14 şekil. Rapordaki tüm sayılar veriden otomatik geliyor.
+- **F9.** Ders şablonuna uyum sağlandı: sonuçlar kök dizindeki `results/` klasörüne taşındı, `CV/` klasörü `cv/` oldu, README 10 maddelik şablona göre düzenlendi. 2B lidar algılaması eklendi: beklenmedik engel artık algılanınca öğreniliyor, D7'ye lidar menzil taraması eklendi. Mimari ve çalışma akışı diyagramları eklendi. GUI ve 3B görüntüleyici bilgisayar üzerinden uçtan uca test edildi (bkz. `results/tests/`).

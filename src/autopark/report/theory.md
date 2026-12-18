@@ -84,6 +84,14 @@ Boylamasına hareket, hız komutunu izleyen düşük seviyeli bir hız döngüs�
 
 Gecikmeler sıfıra, sürtünme büyük değerlere götürüldüğünde tesisin kinematik modele yakınsadığı (300 adımda < 5 cm) ve düşük sürtünmede yaw hızının azaldığı (yetersiz dönüş) birim testlerle doğrulanmıştır.
 
+## 4.3 Algılama (2B lidar)
+
+Beklenmedik engeller önceden bilinmez; araç onları simüle edilmiş bir 2B lidar ile algılar. Lidar, aracın geometrik merkezinden $n$=<<lidar_n>> ışın gönderir. Her ışın $o+t\,d_i$ ($\lVert d_i\rVert=1$) için engel ve harita kenarlarıyla ($p+u\,e$, $u\in[0,1]$) kesişim, $2\times2$'lik doğrusal sistemin çözümüyle bulunur:
+
+$$t_i=\min_{\text{kenarlar}}\left\{t>0\;:\;o+t\,d_i=p+u\,e,\;0\le u\le 1\right\},\qquad r_i=t_i+\varepsilon_i,\quad \varepsilon_i\sim\mathcal N(0,\sigma_r^2),\quad r_i\le r_{max}.$$
+
+Bilinen haritadaki engellere ve sınıra $\tau$'dan daha uzak olan dönüş noktaları “açıklanamayan” noktalardır. Bu noktalar mesafeye göre kümelenir ve her küme (en az <<lidar_minpts>> nokta), dışbükey zarfının <<lidar_inflate>> m büyütülmüşü olarak haritaya eklenir. Lidar nesnenin yalnızca görünen yüzeyini gördüğünden, çıkarılan şekil yaklaşıktır. Bu basit model konum belirleme (lokalizasyon) ve nesne takibi içermez. Amacı, planın geçerliliğinin algılamaya bağlı olduğunu ölçülebilir kılmaktır (Bölüm 13.6).
+
 # 5. Motion Primitives ve State Lattice
 
 Motion primitive, aracın kinematiğine uygun kısa ve sabit bir hareket parçasıdır. **State lattice** ise durum uzayını düzenli bir kafes olarak örnekler ve kafes durumlarını yalnızca birbirine tam oturan ilkellerle bağlar. Böylece süreklilik ve kinematik uygunluk aramanın kendisinde garanti edilir [@pivtoraiko2009differentially; @pivtoraiko2005generating; @lavalle2006planning].
@@ -171,7 +179,7 @@ Planlayıcı ile denetleyici arasındaki arayüz, yoğun örneklenmiş bir pozla
 1. **Eğrilik sürekliliği.** Hybrid A\*, RRT\* ve Reeds–Shepp tabanlı yollarda eğrilik anlık sıçrar. Sınırlı $\dot\delta$ ile bu sıçrama ancak $\Delta\delta/\dot\delta_{max}$ sürede izlenebilir. Bu sürede araç $v\,\Delta\delta/\dot\delta_{max}$ kadar yol alır ve yoldan sapar. TrajOpt yolları bu kısıtı planlama aşamasında içerir.
 2. **Geçiş noktaları.** Her ileri-geri geçişte araç durur; tekerleklerin yeniden yönlendirilmesi ve boylamasına taşma, geçiş noktasının çevresinde ek bir güvenlik payı ister.
 3. **Güvenlik payı – izleme hatası ilişkisi.** Plan, engellere $d_{safe}$ mesafesini korur. Yürütmede çarpışmama koşulu yaklaşık olarak $\max_t|e_{\perp}(t)|<d_{safe}$'dir; burada $e_\perp$, gövdenin engele dik yöndeki sapmasıdır. Pay büyüdükçe plan bulmak zorlaşır, küçüldükçe izleme hatası tolere edilemez (Deney D9).
-4. **Yeniden planlama.** Bir izleyici (monitor), dünya değiştiğinde kalan planı yeniden çarpışma denetiminden geçirir. Plan geçersizleşirse araç durdurulur ve aynı planlayıcı mevcut pozdan yeniden çağrılır (Deney D7).
+4. **Algılama ve yeniden planlama.** İzleyici (monitor), bilinen harita değiştiğinde kalan planı yeniden çarpışma denetiminden geçirir. Harita, lidar ile algılanan engellerle güncellenir. Plan geçersizleşirse araç durdurulur ve aynı planlayıcı mevcut pozdan yeniden çağrılır. Algılamanın gecikmesi, yeniden planlama için kalan mesafeyi azaltır (Deney D7).
 
 # 11. Hesaplama Maliyeti ve Geometrik Uygulanabilirlik
 

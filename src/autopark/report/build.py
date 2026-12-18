@@ -106,6 +106,7 @@ def code_values(doc: Doc) -> dict:
     from ..planners.hybrid_astar import HybridAStarConfig
     from ..planners.lattice_primitives import load_or_generate
     from ..planners.state_lattice import StateLatticeConfig
+    from ..sensors.lidar import LidarConfig
     from ..sim.executor import ExecConfig
     from ..sim.scenario import load_scenario
     from ..vehicle.params import PROFILES
@@ -143,6 +144,8 @@ def code_values(doc: Doc) -> dict:
         "ctrl_hz": int(round(1 / ExecConfig().ctrl_dt)),
         "lat_res": StateLatticeConfig().res,
         "lat_nprims": len(load_or_generate(StateLatticeConfig().res, v.max_curvature)),
+        "lidar_n": LidarConfig().n_beams, "lidar_minpts": LidarConfig().min_points,
+        "lidar_inflate": LidarConfig().inflate,
         "ha_nsteer": ha.n_steer, "ha_step": ha.step, "ha_short": ha.short_step, "ha_w": ha.heuristic_weight,
         "table:vehicles": doc.table("vehicles", "Araç profilleri (modelleme varsayımları).", md_table(pd.DataFrame(vrows))),
         "table:plant": doc.table("plant", "Yürütme tesisinin varsayılan parametreleri (`PlantConfig`).", md_table(prow)),

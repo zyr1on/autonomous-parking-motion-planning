@@ -327,35 +327,62 @@ Hybrid A\\* ileri yönde {", ".join(fwd_fail) if fwd_fail else "hiçbir"} senary
 def sub_replan(doc):
     t = s("D7_replanning")
     oc = s("D7_outcomes")
+    lr = s("D7_lidar_range")
     rows = []
-    for r in t.itertuples():
-        rows.append({"Planlayıcı": PL.get(r.planner, r.planner), "Mod": r.mode, "Denetleyici": CT[r.controller],
-                     "Başarı": pct(r.success), "Ort. yeniden planlama": f2(r.replans, 1),
-                     "Ort. yeniden planlama süresi (s)": f2(r.replan_time_s), "n": int(r.n)})
+    for pl in PLANNERS:
+        r = {"Planlayıcı": PL[pl]}
+        for perc, plab in (("oracle", "tam bilgi"), ("lidar", "lidar 12 m")):
+            for mode in ("kinematik", "dinamik"):
+                x = t[(t.planner == pl) & (t.perception == perc) & (t["mode"] == mode)]
+                r[f"{plab}, {mode}"] = pct((x.success * x.n).sum() / x.n.sum()) if len(x) else "–"
+        rows.append(r)
+    lrows = []
+    for rg in sorted(lr["range"].unique()):
+        r = {"Lidar menzili (m)": f"{rg:g}"}
+        for mode in ("kinematik", "dinamik"):
+            x = lr[(lr["range"] == rg) & (lr.plant_tr == mode)]
+            if len(x):
+                r[f"Algılanan ({mode})"] = pct(x.detected.iloc[0])
+                r[f"Başarı ({mode})"] = pct(x.success.iloc[0])
+        x = lr[lr["range"] == rg]
+        r["Ort. algılama gecikmesi (s)"] = f2(x.detection_delay_s.mean())
+        r["Ort. algılama mesafesi (m)"] = f2(x.detection_distance_m.mean())
+        lrows.append(r)
     nr = oc[oc["mode"] == "yeniden planlama kapalı"]
     nr_txt = ", ".join(f"`{r.outcome}` ({r.count})" for r in nr.itertuples())
+    nr_ok = int(nr[nr.outcome == "SUCCESS"]["count"].sum())
+    rmin, rmax = lr["range"].min(), lr["range"].max()
+    det_min = lr[lr["range"] == rmin].detected.mean()
+    det_max = lr[lr["range"] == rmax].detected.mean()
+    ok_min = lr[lr["range"] == rmin].success.mean()
+    ok_max = lr[lr["range"] == rmax].success.mean()
+    ora = t[t.perception == "oracle"]
+    lid = t[t.perception == "lidar"]
+    ora_k = (ora[ora["mode"] == "kinematik"].success * ora[ora["mode"] == "kinematik"].n).sum() / ora[ora["mode"] == "kinematik"].n.sum()
+    lid_k = (lid[lid["mode"] == "kinematik"].success * lid[lid["mode"] == "kinematik"].n).sum() / lid[lid["mode"] == "kinematik"].n.sum()
+    ora_d = (ora[ora["mode"] == "dinamik"].success * ora[ora["mode"] == "dinamik"].n).sum() / ora[ora["mode"] == "dinamik"].n.sum()
+    lid_d = (lid[lid["mode"] == "dinamik"].success * lid[lid["mode"] == "dinamik"].n).sum() / lid[lid["mode"] == "dinamik"].n.sum()
+    return f"""## 13.6 Beklenmedik engel, algılama ve yeniden planlama (D7)
 
-    def mode_txt(mode):
-        x = oc[oc["mode"] == mode]
-        n = int(x["count"].sum())
-        ok = int(x[x.outcome == "SUCCESS"]["count"].sum())
-        inv = int(x[x.outcome == "PLAN_INVALIDATED"]["count"].sum())
-        col = int(x[x.outcome == "COLLISION_DURING_EXECUTION"]["count"].sum())
-        return n, ok, inv, col
+S07'de araç hareket ederken (t = 2 s), kalan yolun %30, %50 veya %70'ine denk gelen noktaya 0.5 m'lik bir engel (koni) konur. Engel, aracın o anki gövdesinden en az 1 m uzakta olacak şekilde yerleştirilir. Engelin araç tarafından nasıl öğrenildiği iki biçimde modellenmiştir:
 
-    kn, kok, kinv, kcol = mode_txt("kinematik")
-    dn, dok, dinv, dcol = mode_txt("dinamik")
-    return f"""## 13.6 Planın geçersizleşmesi ve yeniden planlama (D7)
+- **Tam bilgi (oracle):** Engel, eklendiği anda bilinen haritaya da eklenir. Bu, algılamanın kusursuz olduğu üst sınırdır.
+- **Lidar:** Engel yalnızca gerçek dünyaya eklenir. Araç onu 2B lidar dönüşlerinden algılayıp haritasına ekler (Bölüm 4.3).
 
-S07'de araç hareket ederken (t = 2 s), kalan yolun %30, %50 veya %70'ine denk gelen noktaya 0.5 m'lik bir engel eklenir. İzleyici, kalan planın çarpışacağını saptadığında (`PLAN_INVALIDATED` olayı) aracı durdurur ve mevcut pozdan yeniden plan ister (Tablo <<tab:d7>>, Şekil <<fig:F12_replanning>>). TrajOpt'ta yeniden planlama, hız gerekçesiyle Hybrid A\\* ile yapılır. Yeniden planlama da başarısız olursa koşu `PLAN_INVALIDATED` sonucuyla biter.
+İki modda da izleyici, kalan planı bilinen haritaya göre denetler. Plan geçersizleşirse (`PLAN_INVALIDATED`) araç durur ve aynı planlayıcı mevcut pozdan yeniden çağrılır (TrajOpt'ta hız gerekçesiyle Hybrid A\\*). Yeniden planlama da başarısız olursa koşu `PLAN_INVALIDATED` ile biter.
 
-{doc.table("d7", "Yeniden planlama sonuçları (S07; üç engel konumu, RRT*: 3 tohum).", table(pd.DataFrame(rows)))}
+{doc.table("d7", "Yeniden planlama başarısı (S07; üç engel konumu × LQR/MPC; RRT*: 3 tohum).", table(pd.DataFrame(rows)))}
 
-<<figure:F12_replanning.png|S07: ilk plan (soluk), eklenen engel sonrası yeniden planlanan manevra ve gerçekleşen iz.>>
+{doc.table("d7lidar", "Lidar menzilinin etkisi (yalnızca LQR; tüm planlayıcılar ve engel konumları üzerinden).", table(pd.DataFrame(lrows)))}
 
-- Yeniden planlama kapalıyken hiçbir koşu başarılı olmamıştır: {nr_txt}. Plan geçersizleşmesi her koşuda saptanmış ve kaydedilmiştir.
-- Yeniden planlama açıkken ideal kinematik yürütmede {kn} koşudan {kok}'i başarılıdır. {kinv} koşuda araç durduktan sonra yeni bir plan bulunamamış, {kcol} koşuda ise yeni plan izlenirken çarpışma olmuştur. Dinamik tesiste {dn} koşudan yalnızca {dok}'ü başarılıdır.
-- Yeniden planlamanın başarısı sınırlıdır, çünkü araç elverişsiz bir pozda (çoğu zaman koridorun ortasında, eğik) durur ve engel, park yerine giden en doğal yolu kapatır. Yeni plan bulunsa bile 13.2'deki izlenebilirlik sorunu yeni plan için de geçerlidir. Dinamik tesisteki düşük oran bundan kaynaklanır. Bu sonuç, yeniden planlamanın, planın izlenebilirliği güvence altına alınmadıkça tek başına yeterli bir güvenlik mekanizması olmadığını gösterir."""
+<<figure:F14_lidar_range.png|Lidar menziline göre engelin algılandığı koşu oranı (solda) ve park başarısı (sağda).>>
+
+<<figure:F12_replanning.png|S07: ilk plan (soluk), lidar ile algılanan engel sonrası yeniden planlanan manevra ve gerçekleşen iz.>>
+
+- **Yeniden planlama zorunludur.** Yeniden planlama kapalıyken {nr_ok} koşu başarılı olmuştur; sonuçlar şöyledir: {nr_txt}.
+- **Lidar ile tam bilgi karşılaştırması.** Ortalama başarı ideal kinematik yürütmede tam bilgiyle {pct(ora_k)}, 12 m lidarla {pct(lid_k)}; dinamik tesiste sırasıyla {pct(ora_d)} ve {pct(lid_d)}'dir. Açık koridordaki bir engel 12 m menzilli lidarla neredeyse anında görülür. Bu nedenle bu senaryoda yeterli menzilli bir lidar, tam bilgiye yakın sonuç verir.
+- **Menzil.** Menzil {rmin:g} m'ye indiğinde engelin algılandığı koşu oranı {pct(det_min)}'e, park başarısı {pct(ok_min)}'e düşer ({rmax:g} m'de sırasıyla {pct(det_max)} ve {pct(ok_max)}). Algılama gecikirse araç engele yaklaşmış olur: ya duramadan çarpar ya da elverişsiz bir pozda durup yeni plan bulamaz. Çevresel belirsizliğin planlamayı nasıl etkilediğini doğrudan gösteren sonuç budur: planın geçerliliği, algılamanın ne kadar erken ve doğru olduğuna bağlıdır.
+- **Sınırlı kurtarma.** Yeni plan bulunsa bile 13.2'deki izlenebilirlik sorunu yeni plan için de geçerlidir. Dinamik tesisteki düşük oranlar bundan kaynaklanır. Yeniden planlama, planın izlenebilirliği güvence altına alınmadıkça tek başına yeterli bir güvenlik mekanizması değildir."""
 
 
 def sub_margin(doc):

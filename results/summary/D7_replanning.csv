@@ -1,21 +1,33 @@
-planner,mode,controller,success,replans,replan_time_s,n
-hybrid_astar,dinamik,lqr,0.0,0.6666666666666666,6.690999999999999,3
-hybrid_astar,dinamik,mpc,0.0,0.6666666666666666,6.691,3
-hybrid_astar,kinematik,lqr,0.3333333333333333,0.6666666666666666,0.04566666666666667,3
-hybrid_astar,kinematik,mpc,0.0,0.6666666666666666,0.059,3
-hybrid_astar,yeniden planlama kapalı,lqr,0.0,0.0,0.0,3
-rrt_star,dinamik,lqr,0.0,0.7777777777777778,6.6933333333333325,9
-rrt_star,dinamik,mpc,0.0,0.7777777777777778,6.876333333333333,9
-rrt_star,kinematik,lqr,0.4444444444444444,0.7777777777777778,6.061222222222223,9
-rrt_star,kinematik,mpc,0.0,0.7777777777777778,6.876,9
-rrt_star,yeniden planlama kapalı,lqr,0.0,0.0,0.0,9
-state_lattice,dinamik,lqr,0.6666666666666666,1.0,9.347333333333333,3
-state_lattice,dinamik,mpc,0.3333333333333333,1.0,10.568333333333333,3
-state_lattice,kinematik,lqr,0.3333333333333333,1.0,15.478666666666667,3
-state_lattice,kinematik,mpc,0.3333333333333333,1.0,15.513,3
-state_lattice,yeniden planlama kapalı,lqr,0.0,0.0,0.0,3
-trajopt,dinamik,lqr,0.0,1.0,13.35266666666667,3
-trajopt,dinamik,mpc,0.0,1.0,13.380666666666668,3
-trajopt,kinematik,lqr,0.3333333333333333,1.0,13.774666666666667,3
-trajopt,kinematik,mpc,0.0,1.0,13.970999999999998,3
-trajopt,yeniden planlama kapalı,lqr,0.0,0.0,0.0,3
+planner,perception,mode,controller,success,replans,replan_time_s,n
+hybrid_astar,lidar,dinamik,lqr,0.0,1.0,13.474333333333334,3
+hybrid_astar,lidar,dinamik,mpc,0.0,1.0,13.457666666666668,3
+hybrid_astar,lidar,kinematik,lqr,0.6666666666666666,1.0,0.255,3
+hybrid_astar,lidar,kinematik,mpc,0.0,1.0,0.14533333333333334,3
+hybrid_astar,oracle,dinamik,lqr,0.0,1.0,13.357,3
+hybrid_astar,oracle,dinamik,mpc,0.0,1.0,13.371333333333332,3
+hybrid_astar,oracle,kinematik,lqr,0.6666666666666666,1.0,0.08333333333333333,3
+hybrid_astar,oracle,kinematik,mpc,0.0,1.0,0.13766666666666666,3
+rrt_star,lidar,dinamik,lqr,0.0,1.0,8.374555555555554,9
+rrt_star,lidar,dinamik,mpc,0.0,1.2222222222222223,8.685555555555556,9
+rrt_star,lidar,kinematik,lqr,0.6666666666666666,1.0,5.039888888888888,9
+rrt_star,lidar,kinematik,mpc,0.0,1.0,5.081333333333333,9
+rrt_star,oracle,dinamik,lqr,0.0,1.0,9.419666666666666,9
+rrt_star,oracle,dinamik,mpc,0.0,1.0,9.609,9
+rrt_star,oracle,kinematik,lqr,0.6666666666666666,1.0,4.5553333333333335,9
+rrt_star,oracle,kinematik,mpc,0.0,1.0,5.158888888888889,9
+state_lattice,lidar,dinamik,lqr,0.3333333333333333,1.3333333333333333,15.591999999999999,3
+state_lattice,lidar,dinamik,mpc,0.0,1.0,14.972666666666669,3
+state_lattice,lidar,kinematik,lqr,0.0,1.3333333333333333,21.512333333333334,3
+state_lattice,lidar,kinematik,mpc,0.0,1.0,20.007,3
+state_lattice,oracle,dinamik,lqr,0.6666666666666666,1.0,9.347333333333333,3
+state_lattice,oracle,dinamik,mpc,0.3333333333333333,1.0,10.530666666666667,3
+state_lattice,oracle,kinematik,lqr,0.3333333333333333,1.0,15.482666666666667,3
+state_lattice,oracle,kinematik,mpc,0.3333333333333333,1.0,15.491,3
+trajopt,lidar,dinamik,lqr,0.0,1.0,13.368333333333334,3
+trajopt,lidar,dinamik,mpc,0.0,1.0,13.380666666666665,3
+trajopt,lidar,kinematik,lqr,0.6666666666666666,1.0,7.464333333333333,3
+trajopt,lidar,kinematik,mpc,0.0,1.0,7.4126666666666665,3
+trajopt,oracle,dinamik,lqr,0.0,1.0,13.371,3
+trajopt,oracle,dinamik,mpc,0.0,1.0,13.368666666666668,3
+trajopt,oracle,kinematik,lqr,0.6666666666666666,1.0,7.728333333333333,3
+trajopt,oracle,kinematik,mpc,0.0,1.0,7.677,3

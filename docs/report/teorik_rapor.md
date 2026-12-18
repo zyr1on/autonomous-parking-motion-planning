@@ -6,7 +6,7 @@ author: Semih Özdemir (032390072) · Muhsin Yılmaz (032390035) · Mustafa Ozan
 lang: tr-TR
 ---
 
-> Bu rapor `python -m autopark.report build` ile üretilmiştir. Rapordaki tüm sayısal sonuçlar, tablolar ve şekiller `simulation/results/` altındaki deney verisinden otomatik olarak türetilmiştir.
+> Bu rapor `python -m autopark.report build` ile üretilmiştir. Rapordaki tüm sayısal sonuçlar, tablolar ve şekiller `results/` altındaki deney verisinden otomatik olarak türetilmiştir.
 
 # 1. Giriş ve Problem Tanımı
 
@@ -115,6 +115,14 @@ Boylamasına hareket, hız komutunu izleyen düşük seviyeli bir hız döngüs�
 
 Gecikmeler sıfıra, sürtünme büyük değerlere götürüldüğünde tesisin kinematik modele yakınsadığı (300 adımda < 5 cm) ve düşük sürtünmede yaw hızının azaldığı (yetersiz dönüş) birim testlerle doğrulanmıştır.
 
+## 4.3 Algılama (2B lidar)
+
+Beklenmedik engeller önceden bilinmez; araç onları simüle edilmiş bir 2B lidar ile algılar. Lidar, aracın geometrik merkezinden $n$=180 ışın gönderir. Her ışın $o+t\,d_i$ ($\lVert d_i\rVert=1$) için engel ve harita kenarlarıyla ($p+u\,e$, $u\in[0,1]$) kesişim, $2\times2$'lik doğrusal sistemin çözümüyle bulunur:
+
+$$t_i=\min_{\text{kenarlar}}\left\{t>0\;:\;o+t\,d_i=p+u\,e,\;0\le u\le 1\right\},\qquad r_i=t_i+\varepsilon_i,\quad \varepsilon_i\sim\mathcal N(0,\sigma_r^2),\quad r_i\le r_{max}.$$
+
+Bilinen haritadaki engellere ve sınıra $\tau$'dan daha uzak olan dönüş noktaları “açıklanamayan” noktalardır. Bu noktalar mesafeye göre kümelenir ve her küme (en az 3 nokta), dışbükey zarfının 0.15 m büyütülmüşü olarak haritaya eklenir. Lidar nesnenin yalnızca görünen yüzeyini gördüğünden, çıkarılan şekil yaklaşıktır. Bu basit model konum belirleme (lokalizasyon) ve nesne takibi içermez. Amacı, planın geçerliliğinin algılamaya bağlı olduğunu ölçülebilir kılmaktır (Bölüm 13.6).
+
 # 5. Motion Primitives ve State Lattice
 
 Motion primitive, aracın kinematiğine uygun kısa ve sabit bir hareket parçasıdır. **State lattice** ise durum uzayını düzenli bir kafes olarak örnekler ve kafes durumlarını yalnızca birbirine tam oturan ilkellerle bağlar. Böylece süreklilik ve kinematik uygunluk aramanın kendisinde garanti edilir [23, 24, 25].
@@ -210,7 +218,7 @@ Planlayıcı ile denetleyici arasındaki arayüz, yoğun örneklenmiş bir pozla
 1. **Eğrilik sürekliliği.** Hybrid A\*, RRT\* ve Reeds–Shepp tabanlı yollarda eğrilik anlık sıçrar. Sınırlı $\dot\delta$ ile bu sıçrama ancak $\Delta\delta/\dot\delta_{max}$ sürede izlenebilir. Bu sürede araç $v\,\Delta\delta/\dot\delta_{max}$ kadar yol alır ve yoldan sapar. TrajOpt yolları bu kısıtı planlama aşamasında içerir.
 2. **Geçiş noktaları.** Her ileri-geri geçişte araç durur; tekerleklerin yeniden yönlendirilmesi ve boylamasına taşma, geçiş noktasının çevresinde ek bir güvenlik payı ister.
 3. **Güvenlik payı – izleme hatası ilişkisi.** Plan, engellere $d_{safe}$ mesafesini korur. Yürütmede çarpışmama koşulu yaklaşık olarak $\max_t|e_{\perp}(t)|<d_{safe}$'dir; burada $e_\perp$, gövdenin engele dik yöndeki sapmasıdır. Pay büyüdükçe plan bulmak zorlaşır, küçüldükçe izleme hatası tolere edilemez (Deney D9).
-4. **Yeniden planlama.** Bir izleyici (monitor), dünya değiştiğinde kalan planı yeniden çarpışma denetiminden geçirir. Plan geçersizleşirse araç durdurulur ve aynı planlayıcı mevcut pozdan yeniden çağrılır (Deney D7).
+4. **Algılama ve yeniden planlama.** İzleyici (monitor), bilinen harita değiştiğinde kalan planı yeniden çarpışma denetiminden geçirir. Harita, lidar ile algılanan engellerle güncellenir. Plan geçersizleşirse araç durdurulur ve aynı planlayıcı mevcut pozdan yeniden çağrılır. Algılamanın gecikmesi, yeniden planlama için kalan mesafeyi azaltır (Deney D7).
 
 # 11. Hesaplama Maliyeti ve Geometrik Uygulanabilirlik
 
@@ -225,7 +233,7 @@ Planlayıcıların maliyeti farklı kaynaklardan gelir. Hybrid A\*'ta maliyeti g
 
 **Geometrik geçerlilik ile izlenebilirliğin ayrılması.** Aynı plan iki kez yürütülür: (a) komutları anında ve tam uygulayan ideal kinematik modelde, (b) Bölüm 4.2'deki fiziksel tesiste. (a)'da başarılı olup (b)'de başarısız olan koşu “geometrik olarak geçerli fakat izlenemez” olarak sınıflandırılır.
 
-**Tekrarlanabilirlik.** Rastgele olan her öğe (RRT\* örneklemesi, başlangıç pozu oynatması, ölçüm gürültüsü) sabit tohumlarla tanımlıdır. Sonuçlar koşu başına bir satır olarak CSV'ye yazılır. Bu raporda toplam 2696 koşu satırı kullanılmıştır. Deney verisinin üretildiği kod sürümü: df156e5. Deneyler 8 paralel işçiyle tek bir makinede yürütülmüştür. Bu nedenle süreler, donanıma bağlı mutlak değerler olarak değil, göreli olarak yorumlanmalıdır.
+**Tekrarlanabilirlik.** Rastgele olan her öğe (RRT\* örneklemesi, başlangıç pozu oynatması, ölçüm gürültüsü) sabit tohumlarla tanımlıdır. Sonuçlar koşu başına bir satır olarak CSV'ye yazılır. Bu raporda toplam 2912 koşu satırı kullanılmıştır. Deney verisinin üretildiği kod sürümü: a876b31, df156e5. Deneyler 8 paralel işçiyle tek bir makinede yürütülmüştür. Bu nedenle süreler, donanıma bağlı mutlak değerler olarak değil, göreli olarak yorumlanmalıdır.
 
 **Tablo 4.** Deneyler ve üretilen veri satırı sayıları.
 
@@ -236,7 +244,7 @@ Planlayıcıların maliyeti farklı kaynaklardan gelir. Hybrid A\*'ta maliyeti g
 | D4 | paralel boşluk (4.9–8.3 m) ve dik park koridoru (3.5–8 m) taramaları | 417 |
 | D5 | μ, konum gürültüsü (5 tohum), gecikme, dingil mesafesi hatası; S10 | 856 |
 | D6 | arama yönü: ileri / ters / otomatik | 105 |
-| D7 | beklenmedik engel ve yeniden planlama (S07) | 90 |
+| D7 | beklenmedik engel ve yeniden planlama (S07) | 306 |
 | D9 | güvenlik payı 0.05–0.3 m | 110 |
 | D10 | 20 rastgele başlangıç pozu (S08) | 251 |
 
@@ -399,48 +407,52 @@ Bölüm 6'daki zaman tersinirlik argümanı deneysel olarak sınanmıştır. Her
 
 Hybrid A\* ileri yönde S02, S03b, S06b senaryosunda 30 s içinde çözüm bulamamış; ters yönde ise S01, S02, S03, S03b, S05, S09 senaryolarını çözmüştür. RRT\* için ileri yönde ortalama başarı %52, ters yönde %71 olmuştur. State Lattice'te ise ters arama, hedefin kafese güvenli bir bağlantısı bulunamadığında hemen başarısız olmuştur (bkz. 13.1). Dar park boşluğunda aramanın darboğazı, aracın boşluğa son girişidir. Ters arama bu kısıtlı kısmı aramanın başına alır; analitik Reeds–Shepp genişlemesi de açık şerit tarafında kolayca başarılı olur. Hesaplama maliyeti açısından D1'deki medyan süreler şöyledir: Hybrid A\* 0.24 s, State Lattice 0.28 s, RRT\* 2.38 s, TrajOpt (sıcak başlangıç dahil) 7.03 s. TrajOpt'un ek maliyeti, izlenebilirlik kazancıyla birlikte değerlendirilmelidir (13.2).
 
-## 13.6 Planın geçersizleşmesi ve yeniden planlama (D7)
+## 13.6 Beklenmedik engel, algılama ve yeniden planlama (D7)
 
-S07'de araç hareket ederken (t = 2 s), kalan yolun %30, %50 veya %70'ine denk gelen noktaya 0.5 m'lik bir engel eklenir. İzleyici, kalan planın çarpışacağını saptadığında (`PLAN_INVALIDATED` olayı) aracı durdurur ve mevcut pozdan yeniden plan ister (Tablo 11, Şekil 13). TrajOpt'ta yeniden planlama, hız gerekçesiyle Hybrid A\* ile yapılır. Yeniden planlama da başarısız olursa koşu `PLAN_INVALIDATED` sonucuyla biter.
+S07'de araç hareket ederken (t = 2 s), kalan yolun %30, %50 veya %70'ine denk gelen noktaya 0.5 m'lik bir engel (koni) konur. Engel, aracın o anki gövdesinden en az 1 m uzakta olacak şekilde yerleştirilir. Engelin araç tarafından nasıl öğrenildiği iki biçimde modellenmiştir:
 
-**Tablo 11.** Yeniden planlama sonuçları (S07; üç engel konumu, RRT*: 3 tohum).
+- **Tam bilgi (oracle):** Engel, eklendiği anda bilinen haritaya da eklenir. Bu, algılamanın kusursuz olduğu üst sınırdır.
+- **Lidar:** Engel yalnızca gerçek dünyaya eklenir. Araç onu 2B lidar dönüşlerinden algılayıp haritasına ekler (Bölüm 4.3).
 
-| Planlayıcı | Mod | Denetleyici | Başarı | Ort. yeniden planlama | Ort. yeniden planlama süresi (s) | n |
+İki modda da izleyici, kalan planı bilinen haritaya göre denetler. Plan geçersizleşirse (`PLAN_INVALIDATED`) araç durur ve aynı planlayıcı mevcut pozdan yeniden çağrılır (TrajOpt'ta hız gerekçesiyle Hybrid A\*). Yeniden planlama da başarısız olursa koşu `PLAN_INVALIDATED` ile biter.
+
+**Tablo 11.** Yeniden planlama başarısı (S07; üç engel konumu × LQR/MPC; RRT*: 3 tohum).
+
+| Planlayıcı | tam bilgi, kinematik | tam bilgi, dinamik | lidar 12 m, kinematik | lidar 12 m, dinamik |
+|---|---|---|---|---|
+| Hybrid A* | %33 | %0 | %33 | %0 |
+| State Lattice | %33 | %50 | %0 | %17 |
+| RRT* | %33 | %0 | %33 | %0 |
+| TrajOpt | %33 | %0 | %33 | %0 |
+
+
+**Tablo 12.** Lidar menzilinin etkisi (yalnızca LQR; tüm planlayıcılar ve engel konumları üzerinden).
+
+| Lidar menzili (m) | Algılanan (kinematik) | Başarı (kinematik) | Algılanan (dinamik) | Başarı (dinamik) | Ort. algılama gecikmesi (s) | Ort. algılama mesafesi (m) |
 |---|---|---|---|---|---|---|
-| Hybrid A* | dinamik | LQR | %0 | 0.7 | 6.69 | 3 |
-| Hybrid A* | dinamik | MPC | %0 | 0.7 | 6.69 | 3 |
-| Hybrid A* | kinematik | LQR | %33 | 0.7 | 0.05 | 3 |
-| Hybrid A* | kinematik | MPC | %0 | 0.7 | 0.06 | 3 |
-| Hybrid A* | yeniden planlama kapalı | LQR | %0 | 0.0 | 0.00 | 3 |
-| RRT* | dinamik | LQR | %0 | 0.8 | 6.69 | 9 |
-| RRT* | dinamik | MPC | %0 | 0.8 | 6.88 | 9 |
-| RRT* | kinematik | LQR | %44 | 0.8 | 6.06 | 9 |
-| RRT* | kinematik | MPC | %0 | 0.8 | 6.88 | 9 |
-| RRT* | yeniden planlama kapalı | LQR | %0 | 0.0 | 0.00 | 9 |
-| State Lattice | dinamik | LQR | %67 | 1.0 | 9.35 | 3 |
-| State Lattice | dinamik | MPC | %33 | 1.0 | 10.57 | 3 |
-| State Lattice | kinematik | LQR | %33 | 1.0 | 15.48 | 3 |
-| State Lattice | kinematik | MPC | %33 | 1.0 | 15.51 | 3 |
-| State Lattice | yeniden planlama kapalı | LQR | %0 | 0.0 | 0.00 | 3 |
-| TrajOpt | dinamik | LQR | %0 | 1.0 | 13.35 | 3 |
-| TrajOpt | dinamik | MPC | %0 | 1.0 | 13.38 | 3 |
-| TrajOpt | kinematik | LQR | %33 | 1.0 | 13.77 | 3 |
-| TrajOpt | kinematik | MPC | %0 | 1.0 | 13.97 | 3 |
-| TrajOpt | yeniden planlama kapalı | LQR | %0 | 0.0 | 0.00 | 3 |
+| 1.5 | %0 | %0 | %0 | %0 | – | – |
+| 2.5 | %94 | %22 | %78 | %0 | 3.20 | 3.52 |
+| 4 | %100 | %56 | %100 | %6 | 1.28 | 4.85 |
+| 8 | %100 | %56 | %100 | %6 | 0.07 | 5.49 |
+| 12 | %100 | %56 | %100 | %6 | 0.07 | 5.49 |
 
 
-![Şekil 13. S07: ilk plan (soluk), eklenen engel sonrası yeniden planlanan manevra ve gerçekleşen iz.](../../assets/figures/F12_replanning.png){width=100%}
+![Şekil 13. Lidar menziline göre engelin algılandığı koşu oranı (solda) ve park başarısı (sağda).](../../assets/figures/F14_lidar_range.png){width=100%}
 
 
-- Yeniden planlama kapalıyken hiçbir koşu başarılı olmamıştır: `COLLISION_DURING_EXECUTION` (3), `PLAN_INVALIDATED` (15). Plan geçersizleşmesi her koşuda saptanmış ve kaydedilmiştir.
-- Yeniden planlama açıkken ideal kinematik yürütmede 36 koşudan 8'i başarılıdır. 14 koşuda araç durduktan sonra yeni bir plan bulunamamış, 13 koşuda ise yeni plan izlenirken çarpışma olmuştur. Dinamik tesiste 36 koşudan yalnızca 3'ü başarılıdır.
-- Yeniden planlamanın başarısı sınırlıdır, çünkü araç elverişsiz bir pozda (çoğu zaman koridorun ortasında, eğik) durur ve engel, park yerine giden en doğal yolu kapatır. Yeni plan bulunsa bile 13.2'deki izlenebilirlik sorunu yeni plan için de geçerlidir. Dinamik tesisteki düşük oran bundan kaynaklanır. Bu sonuç, yeniden planlamanın, planın izlenebilirliği güvence altına alınmadıkça tek başına yeterli bir güvenlik mekanizması olmadığını gösterir.
+![Şekil 14. S07: ilk plan (soluk), lidar ile algılanan engel sonrası yeniden planlanan manevra ve gerçekleşen iz.](../../assets/figures/F12_replanning.png){width=100%}
+
+
+- **Yeniden planlama zorunludur.** Yeniden planlama kapalıyken 0 koşu başarılı olmuştur; sonuçlar şöyledir: `PLAN_INVALIDATED` (18).
+- **Lidar ile tam bilgi karşılaştırması.** Ortalama başarı ideal kinematik yürütmede tam bilgiyle %33, 12 m lidarla %28; dinamik tesiste sırasıyla %8 ve %3'dir. Açık koridordaki bir engel 12 m menzilli lidarla neredeyse anında görülür. Bu nedenle bu senaryoda yeterli menzilli bir lidar, tam bilgiye yakın sonuç verir.
+- **Menzil.** Menzil 1.5 m'ye indiğinde engelin algılandığı koşu oranı %0'e, park başarısı %0'e düşer (12 m'de sırasıyla %100 ve %31). Algılama gecikirse araç engele yaklaşmış olur: ya duramadan çarpar ya da elverişsiz bir pozda durup yeni plan bulamaz. Çevresel belirsizliğin planlamayı nasıl etkilediğini doğrudan gösteren sonuç budur: planın geçerliliği, algılamanın ne kadar erken ve doğru olduğuna bağlıdır.
+- **Sınırlı kurtarma.** Yeni plan bulunsa bile 13.2'deki izlenebilirlik sorunu yeni plan için de geçerlidir. Dinamik tesisteki düşük oranlar bundan kaynaklanır. Yeniden planlama, planın izlenebilirliği güvence altına alınmadıkça tek başına yeterli bir güvenlik mekanizması değildir.
 
 ## 13.7 Güvenlik payı: planlanabilirlik ile izleme toleransı (D9)
 
-Planlama güvenlik payı 0.05–0.30 m arasında değiştirilmiştir (Tablo 12, Şekil 14). Yürütme başarısı, planın bulunamadığı koşuları başarısız sayar.
+Planlama güvenlik payı 0.05–0.30 m arasında değiştirilmiştir (Tablo 13, Şekil 15). Yürütme başarısı, planın bulunamadığı koşuları başarısız sayar.
 
-**Tablo 12.** Güvenlik payı taraması (S01, S03, S04, S05; dinamik tesis).
+**Tablo 13.** Güvenlik payı taraması (S01, S03, S04, S05; dinamik tesis).
 
 | Güvenlik payı (m) | Hybrid A* plan | Hybrid A*+LQR yürütme | Hybrid A*+MPC yürütme | TrajOpt plan | TrajOpt+LQR yürütme | TrajOpt+MPC yürütme |
 |---|---|---|---|---|---|---|
@@ -450,7 +462,7 @@ Planlama güvenlik payı 0.05–0.30 m arasında değiştirilmiştir (Tablo 12, 
 | 0.3 | %50 | %0 | %50 | %50 | %100 | %100 |
 
 
-![Şekil 14. Güvenlik payının planlama başarısına (solda) ve dinamik yürütme başarısına (sağda) etkisi.](../../assets/figures/F13_margin_sweep.png){width=100%}
+![Şekil 15. Güvenlik payının planlama başarısına (solda) ve dinamik yürütme başarısına (sağda) etkisi.](../../assets/figures/F13_margin_sweep.png){width=100%}
 
 
 Bölüm 10'daki ödünleşim burada nicel olarak görülür. Pay arttıkça dar senaryolarda plan bulmak zorlaşır. Pay azaldıkça plan bulunur, ancak izleme hatasını tolere edecek boşluk kalmaz. Uygun pay, beklenen izleme hatasıyla birlikte seçilmelidir. İzleme hatası ise planın eğrilik sürekliliğine bağlıdır (13.2).
@@ -459,7 +471,7 @@ Bölüm 10'daki ödünleşim burada nicel olarak görülür. Pay arttıkça dar 
 
 S08'de başlangıç pozu sabit tohumlarla rastgele oynatılmıştır (20 tohum; konum σ = 0.8 m, yönelim σ = 8°). Yürütme oranları yalnızca planın bulunduğu koşular üzerinden hesaplanmıştır.
 
-**Tablo 13.** Rastgele başlangıç pozları (S08).
+**Tablo 14.** Rastgele başlangıç pozları (S08).
 
 | Planlayıcı | Planlama başarısı | n | Medyan süre (s) | Ort. geçiş | LQR din. yürütme | MPC din. yürütme |
 |---|---|---|---|---|---|---|
@@ -473,9 +485,9 @@ Başlangıç pozu değiştiğinde planlayıcıların çözülebilirlik sıralama
 
 ## 13.9 Geometriye göre güçlü ve zayıf yanlar
 
-Tablo 14, D1 verisini geometri türlerine göre gruplayarak yöntemlerin güçlü ve zayıf yanlarını özetler. Her hücrede iki değer vardır: planlama başarısı ve en iyi denetleyiciyle dinamik tesiste yürütme başarısı. Yürütme başarısı yalnızca bulunan planlar üzerinden hesaplanmıştır.
+Tablo 15, D1 verisini geometri türlerine göre gruplayarak yöntemlerin güçlü ve zayıf yanlarını özetler. Her hücrede iki değer vardır: planlama başarısı ve en iyi denetleyiciyle dinamik tesiste yürütme başarısı. Yürütme başarısı yalnızca bulunan planlar üzerinden hesaplanmıştır.
 
-**Tablo 14.** Geometri türüne göre planlama başarısı / en iyi dinamik yürütme başarısı (D1).
+**Tablo 15.** Geometri türüne göre planlama başarısı / en iyi dinamik yürütme başarısı (D1).
 
 | Geometri | Hybrid A* | State Lattice | RRT* | TrajOpt |
 |---|---|---|---|---|
