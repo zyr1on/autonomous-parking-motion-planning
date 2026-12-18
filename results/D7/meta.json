@@ -3,10 +3,10 @@
   "quick": false,
   "n_tasks": 18,
   "n_rows": 306,
-  "wall_time_s": 424.1,
-  "git_commit": "a876b31",
-  "date": "2026-12-18T16:06:02",
+  "wall_time_s": 318.6,
+  "git_commit": "a9e8643",
+  "date": "2026-12-18T20:59:03",
   "python": "3.11.9",
   "platform": "Windows-10-10.0.19045-SP0",
-  "workers": 8
+  "workers": 11
 }

@@ -1,7 +1,7 @@
 planner,controller,plant,exec_success
 hybrid_astar,lqr,dynamic,0.0
 hybrid_astar,lqr,kinematic,1.0
-hybrid_astar,mpc,dynamic,0.0
+hybrid_astar,mpc,dynamic,0.10526315789473684
 hybrid_astar,mpc,kinematic,0.9473684210526315
 rrt_star,lqr,dynamic,0.0
 rrt_star,lqr,kinematic,1.0
@@ -9,5 +9,5 @@ rrt_star,mpc,dynamic,0.0
 rrt_star,mpc,kinematic,0.21052631578947367
 trajopt,lqr,dynamic,0.9473684210526315
 trajopt,lqr,kinematic,1.0
-trajopt,mpc,dynamic,0.8421052631578947
+trajopt,mpc,dynamic,0.9473684210526315
 trajopt,mpc,kinematic,1.0

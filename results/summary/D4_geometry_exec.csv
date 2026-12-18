@@ -25,7 +25,7 @@ parallel_gap,7.0,rrt_star,dynamic,0.0
 parallel_gap,7.0,rrt_star,kinematic,0.6666666666666666
 parallel_gap,7.0,trajopt,dynamic,1.0
 parallel_gap,7.0,trajopt,kinematic,1.0
-parallel_gap,7.3,hybrid_astar,dynamic,0.0
+parallel_gap,7.3,hybrid_astar,dynamic,0.5
 parallel_gap,7.3,hybrid_astar,kinematic,1.0
 parallel_gap,7.3,rrt_star,dynamic,0.0
 parallel_gap,7.3,rrt_star,kinematic,0.6666666666666666
@@ -41,7 +41,7 @@ parallel_gap,7.6,state_lattice,dynamic,1.0
 parallel_gap,7.6,state_lattice,kinematic,1.0
 parallel_gap,7.6,trajopt,dynamic,1.0
 parallel_gap,7.6,trajopt,kinematic,1.0
-parallel_gap,7.9,hybrid_astar,dynamic,0.0
+parallel_gap,7.9,hybrid_astar,dynamic,0.5
 parallel_gap,7.9,hybrid_astar,kinematic,1.0
 parallel_gap,7.9,rrt_star,dynamic,0.0
 parallel_gap,7.9,rrt_star,kinematic,0.6666666666666666
@@ -49,9 +49,9 @@ parallel_gap,7.9,state_lattice,dynamic,1.0
 parallel_gap,7.9,state_lattice,kinematic,1.0
 parallel_gap,7.9,trajopt,dynamic,1.0
 parallel_gap,7.9,trajopt,kinematic,1.0
-parallel_gap,8.2,hybrid_astar,dynamic,0.0
+parallel_gap,8.2,hybrid_astar,dynamic,0.5
 parallel_gap,8.2,hybrid_astar,kinematic,1.0
-parallel_gap,8.2,rrt_star,dynamic,0.0
+parallel_gap,8.2,rrt_star,dynamic,0.3333333333333333
 parallel_gap,8.2,rrt_star,kinematic,1.0
 parallel_gap,8.2,state_lattice,dynamic,1.0
 parallel_gap,8.2,state_lattice,kinematic,1.0
@@ -63,7 +63,7 @@ perpendicular_aisle,4.5,hybrid_astar,dynamic,0.0
 perpendicular_aisle,4.5,hybrid_astar,kinematic,0.5
 perpendicular_aisle,4.5,rrt_star,dynamic,0.0
 perpendicular_aisle,4.5,rrt_star,kinematic,0.5
-perpendicular_aisle,4.5,state_lattice,dynamic,0.5
+perpendicular_aisle,4.5,state_lattice,dynamic,1.0
 perpendicular_aisle,4.5,state_lattice,kinematic,1.0
 perpendicular_aisle,4.5,trajopt,dynamic,1.0
 perpendicular_aisle,4.5,trajopt,kinematic,1.0
@@ -79,9 +79,9 @@ perpendicular_aisle,5.5,hybrid_astar,dynamic,0.0
 perpendicular_aisle,5.5,hybrid_astar,kinematic,0.5
 perpendicular_aisle,5.5,rrt_star,dynamic,0.0
 perpendicular_aisle,5.5,rrt_star,kinematic,0.5
-perpendicular_aisle,5.5,state_lattice,dynamic,0.0
+perpendicular_aisle,5.5,state_lattice,dynamic,0.5
 perpendicular_aisle,5.5,state_lattice,kinematic,1.0
-perpendicular_aisle,5.5,trajopt,dynamic,0.5
+perpendicular_aisle,5.5,trajopt,dynamic,1.0
 perpendicular_aisle,5.5,trajopt,kinematic,1.0
 perpendicular_aisle,6.0,hybrid_astar,dynamic,0.0
 perpendicular_aisle,6.0,hybrid_astar,kinematic,0.5
@@ -89,13 +89,13 @@ perpendicular_aisle,6.0,rrt_star,dynamic,0.0
 perpendicular_aisle,6.0,rrt_star,kinematic,0.3333333333333333
 perpendicular_aisle,6.0,state_lattice,dynamic,0.0
 perpendicular_aisle,6.0,state_lattice,kinematic,1.0
-perpendicular_aisle,6.0,trajopt,dynamic,0.5
+perpendicular_aisle,6.0,trajopt,dynamic,1.0
 perpendicular_aisle,6.0,trajopt,kinematic,1.0
 perpendicular_aisle,6.5,hybrid_astar,dynamic,0.0
 perpendicular_aisle,6.5,hybrid_astar,kinematic,0.5
 perpendicular_aisle,6.5,rrt_star,dynamic,0.0
 perpendicular_aisle,6.5,rrt_star,kinematic,0.3333333333333333
-perpendicular_aisle,6.5,state_lattice,dynamic,0.0
+perpendicular_aisle,6.5,state_lattice,dynamic,0.5
 perpendicular_aisle,6.5,state_lattice,kinematic,1.0
 perpendicular_aisle,6.5,trajopt,dynamic,1.0
 perpendicular_aisle,6.5,trajopt,kinematic,1.0
@@ -103,7 +103,7 @@ perpendicular_aisle,7.0,hybrid_astar,dynamic,0.0
 perpendicular_aisle,7.0,hybrid_astar,kinematic,0.0
 perpendicular_aisle,7.0,rrt_star,dynamic,0.0
 perpendicular_aisle,7.0,rrt_star,kinematic,0.6666666666666666
-perpendicular_aisle,7.0,state_lattice,dynamic,0.5
+perpendicular_aisle,7.0,state_lattice,dynamic,1.0
 perpendicular_aisle,7.0,state_lattice,kinematic,1.0
 perpendicular_aisle,7.0,trajopt,dynamic,1.0
 perpendicular_aisle,7.0,trajopt,kinematic,1.0
@@ -111,7 +111,7 @@ perpendicular_aisle,7.5,hybrid_astar,dynamic,0.0
 perpendicular_aisle,7.5,hybrid_astar,kinematic,0.5
 perpendicular_aisle,7.5,rrt_star,dynamic,0.0
 perpendicular_aisle,7.5,rrt_star,kinematic,0.5
-perpendicular_aisle,7.5,state_lattice,dynamic,0.5
+perpendicular_aisle,7.5,state_lattice,dynamic,1.0
 perpendicular_aisle,7.5,state_lattice,kinematic,1.0
 perpendicular_aisle,7.5,trajopt,dynamic,1.0
 perpendicular_aisle,7.5,trajopt,kinematic,1.0
@@ -119,7 +119,7 @@ perpendicular_aisle,8.0,hybrid_astar,dynamic,0.0
 perpendicular_aisle,8.0,hybrid_astar,kinematic,0.5
 perpendicular_aisle,8.0,rrt_star,dynamic,0.16666666666666666
 perpendicular_aisle,8.0,rrt_star,kinematic,0.5
-perpendicular_aisle,8.0,state_lattice,dynamic,0.5
+perpendicular_aisle,8.0,state_lattice,dynamic,1.0
 perpendicular_aisle,8.0,state_lattice,kinematic,1.0
 perpendicular_aisle,8.0,trajopt,dynamic,1.0
 perpendicular_aisle,8.0,trajopt,kinematic,1.0
