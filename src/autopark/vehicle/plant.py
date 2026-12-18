@@ -3,7 +3,9 @@
 ``DynamicPlant`` is the "physical" vehicle used to execute plans:
 * steering actuator: transport delay, first-order lag, rate limit |d delta/dt| <= rate_max,
   angle limit, optional inability to steer at standstill;
-* longitudinal: speed loop with first-order acceleration lag and accel/brake limits;
+* longitudinal: speed loop with first-order acceleration lag; acceleration that
+  opposes the current motion is limited by ``max_brake``, acceleration away from
+  standstill by ``max_accel`` (symmetric for forward and reverse gear);
 * chassis: blended kinematic / dynamic single-track (bicycle) model. Below
   ``v_blend_low`` the no-slip kinematic constraint holds (the dynamic model is
   singular as v -> 0); above ``v_blend_high`` lateral dynamics with saturating
@@ -109,7 +111,11 @@ class DynamicPlant:
             ddelta = 0.0
         if (de >= self.p.max_steer and ddelta > 0) or (de <= -self.p.max_steer and ddelta < 0):
             ddelta = 0.0
-        a_tgt = np.clip(c.speed_gain * (v_cmd - vx), -c.max_brake, self.p.max_accel)
+        a_tgt = c.speed_gain * (v_cmd - vx)
+        # braking (acceleration opposing the current motion) is limited by max_brake,
+        # speeding up by max_accel - in both gears
+        a_lim = c.max_brake if a_tgt * vx < 0 else self.p.max_accel
+        a_tgt = float(np.clip(a_tgt, -a_lim, a_lim))
         da = (a_tgt - a) / c.accel_tau
         # kinematic part (no-slip constraint enforced by fast relaxation)
         tan_d = np.tan(de)

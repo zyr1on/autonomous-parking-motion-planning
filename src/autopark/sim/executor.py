@@ -86,8 +86,7 @@ def execute(sc: Scenario, path: Path, tracker: Tracker, cfg: ExecConfig | None =
         lidar, mapper = Lidar2D(v, lcfg), ObstacleMapper(lcfg)
         scan_every = max(int(round(1.0 / (lcfg.rate_hz * cfg.ctrl_dt))), 1)
     plant = _make_plant(sc, cfg, path.poses[0])
-    speed_scale = float(sc.plant.get("speed_scale", 1.0)) if cfg.plant == "dynamic" else \
-        float(sc.plant.get("speed_scale", 1.0))
+    speed_scale = float(sc.plant.get("speed_scale", 1.0))
     profile = SpeedProfile(cruise=cfg.cruise * speed_scale)
     noise_pos = float(sc.noise.get("pos_std", 0.0))
     noise_yaw = np.deg2rad(float(sc.noise.get("yaw_std_deg", 0.0)))

@@ -85,3 +85,21 @@ def test_execution_kinematic_succeeds_and_dynamic_is_logged():
     assert ex2.metrics["outcome"] in ("SUCCESS", "COLLISION_DURING_EXECUTION", "GOAL_TOLERANCE_NOT_MET",
                                       "TRACKING_DIVERGED")
     assert len(ex2.log["t"]) > 10
+
+
+def test_plant_braking_is_symmetric_in_both_gears():
+    """Stopping from the same speed takes the same distance forward and in reverse
+    (braking is limited by max_brake in both gears, not by max_accel)."""
+    from autopark.vehicle.params import VehicleParams
+    from autopark.vehicle.plant import DynamicPlant, PlantConfig
+    dist = {}
+    for sign in (1, -1):
+        p = DynamicPlant(VehicleParams(), [0, 0, 0], PlantConfig())
+        for _ in range(100):
+            p.step(sign * 1.0, 0.0, 0.05)
+        x0 = p.rear_pose[0]
+        for _ in range(100):
+            p.step(0.0, 0.0, 0.05)
+        assert abs(p.v) < 0.02
+        dist[sign] = abs(p.rear_pose[0] - x0)
+    assert abs(dist[1] - dist[-1]) < 0.02
