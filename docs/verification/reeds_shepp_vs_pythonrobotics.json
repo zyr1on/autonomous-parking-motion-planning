@@ -1,0 +1,11 @@
+{
+  "n_queries": 1000,
+  "radius_m": 4.0,
+  "seed": 2026,
+  "compared": 1000,
+  "pythonrobotics_no_path": 0,
+  "max_abs_length_diff_m": 1.0658141036401503e-14,
+  "mean_abs_length_diff_m": 1.390443316040546e-15,
+  "ours_shorter_count": 0,
+  "theirs_shorter_count": 0
+}
