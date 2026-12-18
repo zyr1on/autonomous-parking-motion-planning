@@ -215,10 +215,15 @@ class TrajOpt:
             sol = opti.solve()
             ok, status = True, sol.stats()["return_status"]
             Xs, Ts, Us = sol.value(X), np.atleast_1d(sol.value(T)), sol.value(U)
-        except RuntimeError:
-            st = opti.stats()
-            ok, status = False, st.get("return_status", "failed")
-            Xs, Ts, Us = opti.debug.value(X), np.atleast_1d(opti.debug.value(T)), opti.debug.value(U)
+        except RuntimeError as exc:
+            ok = False
+            try:
+                status = opti.stats().get("return_status", "failed")
+                Xs, Ts, Us = opti.debug.value(X), np.atleast_1d(opti.debug.value(T)), opti.debug.value(U)
+            except RuntimeError:          # solver could not even be initialised (e.g. out of memory)
+                status = f"solver_exception: {str(exc).splitlines()[-1][:120]}"
+                Xs = np.vstack([ref[:, 0:3].T, np.zeros((2, N + 1))])
+                Ts, Us = np.atleast_1d(T0), np.zeros((2, N))
         # dense path from knots: piecewise-linear in pose, curvature from delta
         gear_knot = np.empty(N + 1, int)
         for k in range(N):
