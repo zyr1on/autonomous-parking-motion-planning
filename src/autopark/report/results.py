@@ -338,6 +338,14 @@ Hybrid A\\* ileri yönde {", ".join(fwd_fail) if fwd_fail else "hiçbir"} senary
 
 def sub_replan(doc):
     t = s("D7_replanning")
+
+    def dyn_rate(pl):
+        x = t[(t.planner == pl) & (t["mode"] == "dinamik")]
+        return (x.success * x.n).sum() / x.n.sum() if len(x) else float("nan")
+
+    def rt_mean(pl):
+        x = t[t.planner == pl]
+        return (x.replan_time_s * x.n).sum() / x.n.sum() if len(x) else float("nan")
     oc = s("D7_outcomes")
     lr = s("D7_lidar_range")
     rows = []
@@ -381,7 +389,7 @@ S07'de araç hareket ederken (t = 2 s), kalan yolun %30, %50 veya %70'ine denk g
 - **Tam bilgi (oracle):** Engel, eklendiği anda bilinen haritaya da eklenir. Bu, algılamanın kusursuz olduğu üst sınırdır.
 - **Lidar:** Engel yalnızca gerçek dünyaya eklenir. Araç onu 2B lidar dönüşlerinden algılayıp haritasına ekler (Bölüm 4.3).
 
-İki modda da izleyici, kalan planı bilinen haritaya göre denetler. Plan geçersizleşirse (`PLAN_INVALIDATED`) araç durur ve aynı planlayıcı mevcut pozdan yeniden çağrılır (TrajOpt'ta hız gerekçesiyle Hybrid A\\*). Yeniden planlama da başarısız olursa koşu `PLAN_INVALIDATED` ile biter.
+İki modda da izleyici, kalan planı bilinen haritaya göre denetler. Plan geçersizleşirse (`PLAN_INVALIDATED`) araç durur ve aynı planlayıcı mevcut pozdan yeniden çağrılır (TrajOpt'ta da TrajOpt; bu, Hybrid A\\* sıcak başlangıcı dahil tam bir optimizasyondur ve 20 s bütçeyle sınırlıdır). Yeniden planlama da başarısız olursa koşu `PLAN_INVALIDATED` ile biter.
 
 {doc.table("d7", "Yeniden planlama başarısı (S07; üç engel konumu × LQR/MPC; RRT*: 3 tohum).", table(pd.DataFrame(rows)))}
 
@@ -394,7 +402,7 @@ S07'de araç hareket ederken (t = 2 s), kalan yolun %30, %50 veya %70'ine denk g
 - **Yeniden planlama zorunludur.** Yeniden planlama kapalıyken {nr_ok} koşu başarılı olmuştur; sonuçlar şöyledir: {nr_txt}.
 - **Lidar ile tam bilgi karşılaştırması.** Ortalama başarı ideal kinematik yürütmede tam bilgiyle {pct(ora_k)}, 12 m lidarla {pct(lid_k)}; dinamik tesiste sırasıyla {pct(ora_d)} ve {pct(lid_d)}'dir. Açık koridordaki bir engel 12 m menzilli lidarla neredeyse anında görülür. Bu nedenle bu senaryoda yeterli menzilli bir lidar, tam bilgiye yakın sonuç verir.
 - **Menzil.** Menzil {rmin:g} m'ye indiğinde engelin algılandığı koşu oranı {pct(det_min)}'e, park başarısı {pct(ok_min)}'e düşer ({rmax:g} m'de sırasıyla {pct(det_max)} ve {pct(ok_max)}). Algılama gecikirse araç engele yaklaşmış olur: ya duramadan çarpar ya da elverişsiz bir pozda durup yeni plan bulamaz. Çevresel belirsizliğin planlamayı nasıl etkilediğini doğrudan gösteren sonuç budur: planın geçerliliği, algılamanın ne kadar erken ve doğru olduğuna bağlıdır.
-- **Sınırlı kurtarma.** Yeni plan bulunsa bile 13.2'deki izlenebilirlik sorunu yeni plan için de geçerlidir. Dinamik tesisteki düşük oranlar bundan kaynaklanır. Yeniden planlama, planın izlenebilirliği güvence altına alınmadıkça tek başına yeterli bir güvenlik mekanizması değildir."""
+- **Sınırlı kurtarma.** Yeni plan bulunsa bile 13.2'deki izlenebilirlik sorunu yeni plan için de geçerlidir. Dinamik tesiste yeniden planlanan koşuların başarısı Hybrid A\\* ile {pct(dyn_rate('hybrid_astar'))}, RRT\\* ile {pct(dyn_rate('rrt_star'))}, TrajOpt ile {pct(dyn_rate('trajopt'))} olmuştur. TrajOpt'un yeni yolu da izlenebilir olduğu için kurtarma dinamik tesiste de mümkündür; bedeli, yeniden planlamanın ortalama {f2(rt_mean('trajopt'), 1)} s (Hybrid A\\*: {f2(rt_mean('hybrid_astar'), 2)} s) sürmesi ve bazı engel konumlarında 20 s bütçe içinde çözüm bulunamamasıdır. Yeniden planlama, planın izlenebilirliği güvence altına alınmadıkça tek başına yeterli bir güvenlik mekanizması değildir."""
 
 
 def sub_margin(doc):

@@ -1,5 +1,5 @@
 planner,iki modelde başarılı,iki modelde başarısız,kinematikte başarılı / dinamikte başarısız,kinematikte başarısız / dinamikte başarılı
 hybrid_astar,8,11,20,1
-state_lattice,3,12,8,1
-rrt_star,21,51,103,5
-trajopt,37,1,1,1
+state_lattice,4,12,7,1
+rrt_star,21,52,102,5
+trajopt,38,1,0,1

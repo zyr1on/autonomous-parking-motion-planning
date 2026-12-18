@@ -3,7 +3,7 @@ margin_sweep,planner,plan_success
 0.05,trajopt,1.0
 0.1,hybrid_astar,1.0
 0.1,trajopt,1.0
-0.2,hybrid_astar,1.0
+0.2,hybrid_astar,0.75
 0.2,trajopt,1.0
 0.3,hybrid_astar,0.75
 0.3,trajopt,0.75

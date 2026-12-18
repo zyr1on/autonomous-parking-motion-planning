@@ -20,7 +20,7 @@ S01_parallel_easy,rrt_star,3,mpc,0,0,iki modelde başarısız
 S01_parallel_easy,rrt_star,3,pure_pursuit,0,0,iki modelde başarısız
 S01_parallel_easy,rrt_star,3,stanley,1,0,kinematikte başarılı / dinamikte başarısız
 S01_parallel_easy,rrt_star,4,lqr,1,0,kinematikte başarılı / dinamikte başarısız
-S01_parallel_easy,rrt_star,4,mpc,1,0,kinematikte başarılı / dinamikte başarısız
+S01_parallel_easy,rrt_star,4,mpc,0,0,iki modelde başarısız
 S01_parallel_easy,rrt_star,4,pure_pursuit,0,0,iki modelde başarısız
 S01_parallel_easy,rrt_star,4,stanley,1,0,kinematikte başarılı / dinamikte başarısız
 S01_parallel_easy,state_lattice,0,lqr,1,1,iki modelde başarılı
@@ -64,7 +64,7 @@ S03_perpendicular_reverse,rrt_star,4,mpc,1,0,kinematikte başarılı / dinamikte
 S03_perpendicular_reverse,rrt_star,4,pure_pursuit,1,1,iki modelde başarılı
 S03_perpendicular_reverse,rrt_star,4,stanley,1,0,kinematikte başarılı / dinamikte başarısız
 S03_perpendicular_reverse,state_lattice,0,lqr,1,0,kinematikte başarılı / dinamikte başarısız
-S03_perpendicular_reverse,state_lattice,0,mpc,1,0,kinematikte başarılı / dinamikte başarısız
+S03_perpendicular_reverse,state_lattice,0,mpc,1,1,iki modelde başarılı
 S03_perpendicular_reverse,state_lattice,0,pure_pursuit,1,0,kinematikte başarılı / dinamikte başarısız
 S03_perpendicular_reverse,state_lattice,0,stanley,1,0,kinematikte başarılı / dinamikte başarısız
 S03_perpendicular_reverse,trajopt,0,lqr,1,1,iki modelde başarılı
@@ -281,5 +281,5 @@ S12_goal_shift,state_lattice,0,pure_pursuit,1,0,kinematikte başarılı / dinami
 S12_goal_shift,state_lattice,0,stanley,1,0,kinematikte başarılı / dinamikte başarısız
 S12_goal_shift,trajopt,0,lqr,1,1,iki modelde başarılı
 S12_goal_shift,trajopt,0,mpc,1,1,iki modelde başarılı
-S12_goal_shift,trajopt,0,pure_pursuit,1,0,kinematikte başarılı / dinamikte başarısız
+S12_goal_shift,trajopt,0,pure_pursuit,1,1,iki modelde başarılı
 S12_goal_shift,trajopt,0,stanley,1,1,iki modelde başarılı

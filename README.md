@@ -296,20 +296,20 @@ Aşağıdaki özet tablo `python -m autopark.report build` ile deney verisinden 
 | Planlayıcı | Planlama başarısı (D1) | Medyan planlama süresi (s) | Ort. ileri-geri geçiş | Ort. plan açıklığı (m) | En iyi yürütme — ideal kinematik | En iyi yürütme — dinamik tesis |
 |---|---|---|---|---|---|---|
 | Hybrid A* | %83 | 0.18 | 2.0 | 0.15 | %90 (Stanley) | %50 (Pure Pursuit) |
-| State Lattice | %50 | 0.21 | 4.3 | 0.16 | %50 (Pure Pursuit) | %17 (Pure Pursuit) |
-| RRT* | %75 | 1.65 | 1.7 | 0.23 | %96 (Stanley) | %24 (Pure Pursuit) |
-| TrajOpt | %83 | 5.02 | 2.0 | 0.10 | %100 (Stanley) | %100 (Stanley) |
+| State Lattice | %50 | 0.21 | 4.3 | 0.16 | %50 (Pure Pursuit) | %33 (MPC) |
+| RRT* | %75 | 1.82 | 1.7 | 0.23 | %96 (Stanley) | %24 (Pure Pursuit) |
+| TrajOpt | %83 | 5.52 | 2.0 | 0.10 | %100 (Stanley) | %100 (Stanley) |
 
 **Denetleyiciler (D1 planları, dinamik tesiste yürütme başarısı):**
 
 | Denetleyici | Hybrid A* (dinamik) | State Lattice (dinamik) | RRT* (dinamik) | TrajOpt (dinamik) | Ort. son konum hatası, TrajOpt + dinamik (m) | Ort. son yönelim hatası, TrajOpt + dinamik (°) |
 |---|---|---|---|---|---|---|
-| Pure Pursuit | %50 | %17 | %24 | %80 | 0.845 | 9.27 |
-| Stanley | %0 | %17 | %7 | %100 | 0.040 | 0.88 |
-| LQR | %0 | %17 | %9 | %100 | 0.021 | 0.46 |
-| MPC | %40 | %17 | %18 | %100 | 0.029 | 0.48 |
+| Pure Pursuit | %50 | %17 | %24 | %90 | 0.013 | 2.40 |
+| Stanley | %0 | %17 | %7 | %100 | 0.039 | 0.74 |
+| LQR | %0 | %17 | %9 | %100 | 0.021 | 0.41 |
+| MPC | %40 | %33 | %18 | %100 | 0.023 | 0.55 |
 
-**Ana bulgu:** Aynı planlar ideal kinematik modelde ve fiziksel tesiste yürütüldüğünde 132 plan–denetleyici çifti “kinematikte başarılı / dinamikte başarısız” sınıfına düşmüştür. Bu çiftler ağırlıkla eğriliği süreksiz planlardan (Hybrid A*, RRT*, State Lattice) gelir. Direksiyon hızı sınırını planlamaya katan TrajOpt yolları fiziksel tesiste izlenebilir kalmıştır (ayrıntı: rapor §13.2). İmkânsız düzenlerde (S06, S06b) tüm planlayıcılar başarısız olmuş ve nedenleri kaydedilmiştir. S07'de beklenmedik engel planı geçersiz kılmış ve yeniden planlama tetiklenmiştir.
+**Ana bulgu:** Aynı planlar ideal kinematik modelde ve fiziksel tesiste yürütüldüğünde 129 plan–denetleyici çifti “kinematikte başarılı / dinamikte başarısız” sınıfına düşmüştür. Bu çiftler ağırlıkla eğriliği süreksiz planlardan (Hybrid A*, RRT*, State Lattice) gelir. Direksiyon hızı sınırını planlamaya katan TrajOpt yolları fiziksel tesiste izlenebilir kalmıştır (ayrıntı: rapor §13.2). İmkânsız düzenlerde (S06, S06b) tüm planlayıcılar başarısız olmuş ve nedenleri kaydedilmiştir. S07'de beklenmedik engel planı geçersiz kılmış ve yeniden planlama tetiklenmiştir.
 
 Şekiller: [yürütme matrisi](assets/figures/F04_execution_matrix.png), [S11 izleri](assets/figures/F07_S11_traces.png), [geometri taramaları](assets/figures/F09_geometry_sweeps.png), [güvenlik payı](assets/figures/F13_margin_sweep.png).
 <!-- RESULTS:END -->

@@ -73,7 +73,7 @@ El ile kontrol (2026-12-18; 2B gerçek TkAgg penceresi, 3B tarayıcı paneli; ek
 | **Planla + Yürüt** sonrası önce arama ağacı büyür (Hybrid A\*: genişletilen düğümler ve denenen Reeds–Shepp eğrileri; arama yönü yazılır), TrajOpt'ta ara çözümler (2B kahverengi, 3B pembe) ve kesikli Hybrid A\* başlangıç yolu gösterilir, sonra yol başlangıçtan hedefe çizilir; araç bu sırada bekler | ✔ |
 | Yürütme gerçek zamanlıdır (S07: 3.5 s gösterim + 9 s duvar saati → t = 6.5 s yürütme) | ✔ |
 | Yeniden planlanan yol ve beklenmedik engel ancak oluştukları anda görünür; zaman grafikleri imleçle birlikte ilerler | ✔ |
-| Aracın önü: 2B sarı ok; 3B farlar, ön cam, tavanda sarı ok; tavanda mor lidar sensörü, lidar noktaları ve ışınları | ✔ |
+| Aracın önü: 2B'de kabin, koyu mavi ön cam, sarı farlar, kırmızı stop lambaları ve kaputta sarı ok (açılışta ve plan bulunamadığında da), harita başlığında açıklama; 3B'de farlar, ön cam, tavanda sarı ok; tavanda mor lidar sensörü, lidar noktaları ve ışınları | ✔ |
 
 **Testte bulunan ve düzeltilen sorunlar:** 3B'de bulunan yol ve TrajOpt ara çözümü 1 piksellik WebGL çizgileri olduğu için arama ağacının içinde kayboluyordu; kalın şerit olarak çiziliyor ve yol çizilirken arama soluklaşıyor. Koyu zeminde kahverengi ve gri seçilmiyordu; 3B'de pembe ve açık gri kullanılıyor. Üstten kamerada harita panellerin altında kalıyordu; görüntü kaydırıldı, lejant açılır kapanır yapıldı. RRT\* kaydında sıfır uzunluklu kenar bir hataya yol açıyordu; düzeltildi.
 
