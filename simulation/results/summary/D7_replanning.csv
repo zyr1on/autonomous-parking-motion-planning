@@ -1,0 +1,21 @@
+planner,mode,controller,success,replans,replan_time_s,n
+hybrid_astar,dinamik,lqr,0.0,0.6666666666666666,6.690999999999999,3
+hybrid_astar,dinamik,mpc,0.0,0.6666666666666666,6.691,3
+hybrid_astar,kinematik,lqr,0.3333333333333333,0.6666666666666666,0.04566666666666667,3
+hybrid_astar,kinematik,mpc,0.0,0.6666666666666666,0.059,3
+hybrid_astar,yeniden planlama kapalı,lqr,0.0,0.0,0.0,3
+rrt_star,dinamik,lqr,0.0,0.7777777777777778,6.6933333333333325,9
+rrt_star,dinamik,mpc,0.0,0.7777777777777778,6.876333333333333,9
+rrt_star,kinematik,lqr,0.4444444444444444,0.7777777777777778,6.061222222222223,9
+rrt_star,kinematik,mpc,0.0,0.7777777777777778,6.876,9
+rrt_star,yeniden planlama kapalı,lqr,0.0,0.0,0.0,9
+state_lattice,dinamik,lqr,0.6666666666666666,1.0,9.347333333333333,3
+state_lattice,dinamik,mpc,0.3333333333333333,1.0,10.568333333333333,3
+state_lattice,kinematik,lqr,0.3333333333333333,1.0,15.478666666666667,3
+state_lattice,kinematik,mpc,0.3333333333333333,1.0,15.513,3
+state_lattice,yeniden planlama kapalı,lqr,0.0,0.0,0.0,3
+trajopt,dinamik,lqr,0.0,1.0,13.35266666666667,3
+trajopt,dinamik,mpc,0.0,1.0,13.380666666666668,3
+trajopt,kinematik,lqr,0.3333333333333333,1.0,13.774666666666667,3
+trajopt,kinematik,mpc,0.0,1.0,13.970999999999998,3
+trajopt,yeniden planlama kapalı,lqr,0.0,0.0,0.0,3

@@ -16,7 +16,7 @@ Toplam 50 kaynak; doğrulanamayan kaynak: 0.
   *Neden önemli:* Planlama algoritmaları ders kitabı: C-space, örnekleme tabanlı planlama, diferansiyel kısıtlar; ücretsiz çevrimiçi sürüm mevcut.  
   *Durum:* doğrulandı (web: yayıncı/kurum sayfası) — Açık erişim/PDF: <https://lavalle.pl/planning/>  
   *Raporda:* R2 (Configuration Space), R3 (Nonholonomic kısıtlar), R5 (Motion primitives ve state lattice), R7 (Örnekleme tabanlı planlama)
-- **[lozano1983spatial]** T. Lozano-P{\'e}rez, “Spatial Planning: A Configuration Space Approach,” *IEEE Transactions on Computers*, vol. C-32, no. 2, pp. 108-120, 1983. DOI: [10.1109/TC.1983.1676196](https://doi.org/10.1109/TC.1983.1676196)  
+- **[lozano1983spatial]** T. Lozano-Pérez, “Spatial Planning: A Configuration Space Approach,” *IEEE Transactions on Computers*, vol. C-32, no. 2, pp. 108-120, 1983. DOI: [10.1109/TC.1983.1676196](https://doi.org/10.1109/TC.1983.1676196)  
   *Neden önemli:* Configuration Space kavramını robot planlamasına kazandıran temel çalışma.  
   *Durum:* doğrulandı (Crossref DOI kaydı)  
   *Raporda:* R2 (Configuration Space)

@@ -428,7 +428,8 @@ def d6(d: pd.DataFrame):
 # ---------------------------------------------------------------- D7
 def d7(d: pd.DataFrame):
     e = d[(d.controller.fillna("") != "")].copy()
-    e["mode"] = np.where(e.tag == "no_replan", "yeniden planlama kapalı", e.plant)
+    e["mode"] = np.where(e.tag == "no_replan", "yeniden planlama kapalı",
+                         e.plant.map({"dynamic": "dinamik", "kinematic": "kinematik"}))
     t = e.groupby(["planner", "mode", "controller"]).agg(
         success=("success", "mean"), replans=("replans", "mean"), replan_time_s=("replan_time_s", "mean"),
         n=("success", "size")).reset_index()

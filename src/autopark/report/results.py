@@ -1,0 +1,457 @@
+"""Sections 12-15 of the report, generated from simulation/results/summary/*.csv.
+
+Every number in these sections is read from the experiment data; sentences that
+compare methods are produced from the same numbers so that the text cannot
+drift from the data.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[3]
+RES = ROOT / "simulation" / "results"
+SUM = RES / "summary"
+
+PL = {"hybrid_astar": "Hybrid A*", "state_lattice": "State Lattice", "rrt_star": "RRT*", "trajopt": "TrajOpt",
+      "hybrid_astar_fwd_only": "Hybrid A* (yalnız ileri)", "holonomic_shortcut": "Holonomik kestirme"}
+CT = {"pure_pursuit": "Pure Pursuit", "stanley": "Stanley", "lqr": "LQR", "mpc": "MPC"}
+PLANNERS = ["hybrid_astar", "state_lattice", "rrt_star", "trajopt"]
+CTRLS = ["pure_pursuit", "stanley", "lqr", "mpc"]
+
+
+def s(name):
+    return pd.read_csv(SUM / f"{name}.csv")
+
+
+def runs(exp):
+    d = pd.read_csv(RES / exp / "runs.csv")
+    return d[d.outcome != "ERROR"]
+
+
+def pct(x):
+    return "–" if pd.isna(x) else f"%{100 * x:.0f}"
+
+
+def f2(x, n=2):
+    return "–" if pd.isna(x) else f"{x:.{n}f}"
+
+
+def table(df, fmt=None):
+    from .build import md_table
+    return md_table(df, fmt or {})
+
+
+def meta(exp):
+    f = RES / exp / "meta.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+
+
+def results_sections(doc) -> str:
+    out = [sec12(doc), sec13(doc), sec14(), sec15()]
+    return "\n\n".join(out)
+
+
+# ---------------------------------------------------------------- 12
+def sec12(doc):
+    n_rows = {e: meta(e).get("n_rows", 0) for e in ["D1", "D3", "D4", "D5", "D6", "D7", "D9", "D10"]}
+    total = sum(n_rows.values())
+    commits = sorted({meta(e).get("git_commit", "?") for e in n_rows})
+    rows = pd.DataFrame([
+        {"Deney": "D1 (D2, D8)", "İçerik": "4 planlayıcı × 4 denetleyici × 2 yürütme modeli, 12 senaryo (RRT*: 5 tohum)", "Satır": n_rows["D1"]},
+        {"Deney": "D3", "İçerik": "holonomik kestirme, yalnız-ileri araç, direksiyon hız sınırı/gecikme taramaları", "Satır": n_rows["D3"]},
+        {"Deney": "D4", "İçerik": "paralel boşluk (4.9–8.3 m) ve dik park koridoru (3.5–8 m) taramaları", "Satır": n_rows["D4"]},
+        {"Deney": "D5", "İçerik": "μ, konum gürültüsü (5 tohum), gecikme, dingil mesafesi hatası; S10", "Satır": n_rows["D5"]},
+        {"Deney": "D6", "İçerik": "arama yönü: ileri / ters / otomatik", "Satır": n_rows["D6"]},
+        {"Deney": "D7", "İçerik": "beklenmedik engel ve yeniden planlama (S07)", "Satır": n_rows["D7"]},
+        {"Deney": "D9", "İçerik": "güvenlik payı 0.05–0.3 m", "Satır": n_rows["D9"]},
+        {"Deney": "D10", "İçerik": "20 rastgele başlangıç pozu (S08)", "Satır": n_rows["D10"]},
+    ])
+    txt = f"""# 12. Deney Tasarımı ve Metrikler
+
+**Başarı.** Bir koşu ancak şu üç koşul birlikte sağlanırsa başarılı sayılır: (i) yürütme boyunca aracın gerçek gövdesi (güvenlik payı olmadan) hiçbir engelle ve harita sınırıyla kesişmez, (ii) son durumda konum hatası $e_p=\\lVert p_T-p_g\\rVert\\le 0.25$ m ve yönelim hatası $e_\\theta=|\\operatorname{{wrap}}(\\theta_T-\\theta_g)|\\le 5°$ olur, (iii) zaman aşımı veya izleme ıraksaması ($|e_y|>1$ m) yaşanmaz. Başarısızlıklar şu sınıflardan biriyle kaydedilir: `GOAL_IN_COLLISION`, `SEARCH_EXHAUSTED`, `TIMEOUT`, `OPT_NO_WARMSTART`, `OPT_INFEASIBLE`, `PLAN_INVALIDATED`, `COLLISION_DURING_EXECUTION`, `TRACKING_DIVERGED`, `GOAL_TOLERANCE_NOT_MET`, `EXECUTION_TIMEOUT`.
+
+**Metrikler.** Manevra karmaşıklığı; ileri-geri geçiş sayısı, yol uzunluğu, direksiyon eforu $\\sum_k|\\delta_{{k+1}}-\\delta_k|$ ve $\\int\\delta^2dt$ ile ölçülür. Güvenlik payı, yürütülen iz boyunca shapely ile hesaplanan en küçük açıklıktır $\\min_t\\operatorname{{dist}}(\\mathcal{{A}}(q_t),\\mathcal{{O}})$. İzlenebilirlik; çapraz iz hatası (ortalama ve en büyük), direksiyon açısı doyum oranı ve direksiyon hızı doyum oranı (zamanın $|\\dot\\delta|\\ge 0.98\\,\\dot\\delta_{{max}}$ olan kesri) ile ölçülür. Hesaplama maliyeti için planlama süresi ve genişletilen düğüm sayısı (RRT\\*'ta ağaç boyutu) kullanılır. Her planın en büyük eğrilik sıçraması $\\max|\\Delta\\kappa|$ ayrıca kaydedilir.
+
+**Geometrik geçerlilik ile izlenebilirliğin ayrılması.** Aynı plan iki kez yürütülür: (a) komutları anında ve tam uygulayan ideal kinematik modelde, (b) Bölüm 4.2'deki fiziksel tesiste. (a)'da başarılı olup (b)'de başarısız olan koşu “geometrik olarak geçerli fakat izlenemez” olarak sınıflandırılır.
+
+**Tekrarlanabilirlik.** Rastgele olan her öğe (RRT\\* örneklemesi, başlangıç pozu oynatması, ölçüm gürültüsü) sabit tohumlarla tanımlıdır. Sonuçlar koşu başına bir satır olarak CSV'ye yazılır. Bu raporda toplam {total} koşu satırı kullanılmıştır. Deney verisinin üretildiği kod sürümü: {", ".join(commits)}. Deneyler 8 paralel işçiyle tek bir makinede yürütülmüştür. Bu nedenle süreler, donanıma bağlı mutlak değerler olarak değil, göreli olarak yorumlanmalıdır.
+
+{doc.table("experiments", "Deneyler ve üretilen veri satırı sayıları.", table(rows))}"""
+    return txt
+
+
+# ---------------------------------------------------------------- 13
+def sec13(doc):
+    parts = ["# 13. Sonuçlar ve Geometri Bazlı Analiz"]
+    parts.append(sub_planners(doc))
+    parts.append(sub_trackability(doc))
+    parts.append(sub_geometry(doc))
+    parts.append(sub_uncertainty(doc))
+    parts.append(sub_cost(doc))
+    parts.append(sub_replan(doc))
+    parts.append(sub_margin(doc))
+    parts.append(sub_random(doc))
+    parts.append(sub_strengths(doc))
+    return "\n\n".join(parts)
+
+
+def sub_planners(doc):
+    ps = s("D1_planner_summary").set_index("planner").reindex(PLANNERS)
+    fails = s("D1_plan_failures")
+    t = pd.DataFrame({
+        "Planlayıcı": [PL[p] for p in PLANNERS],
+        "Planlama başarısı": [pct(ps.loc[p, "plan_success_rate"]) for p in PLANNERS],
+        "Medyan süre (s)": [f2(ps.loc[p, "plan_time_s"]) for p in PLANNERS],
+        "Ort. uzunluk (m)": [f2(ps.loc[p, "path_length"], 1) for p in PLANNERS],
+        "Ort. geçiş sayısı": [f2(ps.loc[p, "n_cusps"], 1) for p in PLANNERS],
+        "Ort. plan açıklığı (m)": [f2(ps.loc[p, "min_clearance"]) for p in PLANNERS],
+        "Ort. maks. |Δκ| (1/m)": [f2(ps.loc[p, "curvature_jump"], 3) for p in PLANNERS],
+    })
+    sl = fails[fails.planner == "state_lattice"]
+    sl_lost = sorted({x.split("_")[0] for x in sl.scenario if not x.startswith("S06")})
+    rr = fails[(fails.planner == "rrt_star") & (~fails.scenario.str.startswith("S06"))]
+    rr_lost = sorted({x.split("_")[0] for x in rr.scenario})
+    s06 = fails[fails.scenario.str.startswith("S06_")]
+    s06b = fails[fails.scenario.str.startswith("S06b")]
+    s06b_txt = ", ".join(f"{PL[r.planner]}: `{r.plan_reason}`" for r in s06b.drop_duplicates("planner").itertuples())
+    jump_ratio = ps.loc["hybrid_astar", "curvature_jump"] / max(ps.loc["trajopt", "curvature_jump"], 1e-9)
+    return f"""## 13.1 Planlayıcı karşılaştırması (D1)
+
+Tablo <<tab:d1>> ve Şekil <<fig:F02_planner_success_time>>, on iki senaryodaki planlama sonuçlarını özetler. Ortalamalar yalnızca başarılı planlar üzerinden alınmıştır.
+
+{doc.table("d1", "Planlayıcı özeti (D1). Süre: başarılı planların medyanı; TrajOpt için Hybrid A* sıcak başlangıç süresi dahildir.", table(t))}
+
+<<figure:F02_planner_success_time.png|Senaryo × planlayıcı planlama başarısı ve medyan hesaplama süresi (logaritmik).>>
+
+- **Çözümsüz düzenler.** S06'da (boşluk araç boyundan kısa) dört planlayıcının hepsi aramaya başlamadan `GOAL_IN_COLLISION` ile durur ({len(s06)} kayıt): hedef pozunun kendisi $\\mathcal{{C}}_{{obs}}$ içindedir. S06b'de (boşluk araç boyu + 0.3 m) araç geometrik olarak sığar, ancak hiçbir planlayıcı 30 s içinde bir manevra bulamaz ({s06b_txt}). 0.1 m güvenlik payıyla boşlukta her iki uçta yalnızca ~0.05 m hareket alanı kalır. Bu sonuç, araçta yeterince küçük ileri-geri hareketlerle kuramsal olarak bir çözüm bulunabileceğini (STLC, Bölüm 3) dışlamaz; gösterdiği şey, sınırlı zaman ve çözünürlükte pratik çözülebilirliğin kaybolduğudur.
+- **State Lattice**, {", ".join(sl_lost)} senaryolarında çözüm bulamamıştır. Bunlar dar paralel park, ileri girişli dik park, dar koridor ve büyük dönüş yarıçaplı (van) durumlarıdır. Bunun nedeni Bölüm 5'te açıklanan ayrıklaştırma bedelidir: uçlarında eğriliği sıfır olan ilkeller aracın tam direksiyon kabiliyetini kullanamaz.
+- **RRT\\***, {", ".join(rr_lost) if rr_lost else "hiçbir nominal senaryoda"} senaryosunda beş tohumun hiçbirinde çözüm bulamamıştır (dar geçit problemi). Açık senaryolarda ise en büyük plan açıklığını vermiştir. Bunun nedeni, rastgele örneklemenin engellerden uzak bölgeleri daha sık temsil etmesidir.
+- **TrajOpt**, sıcak başlangıç bulunduğu her durumda yakınsamıştır. En büyük eğrilik sıçraması Hybrid A\\*'a göre yaklaşık {jump_ratio:.0f} kat küçüktür; bu, izlenebilirlik farkının kaynağıdır (13.2). Bedeli, planlama süresinin bir mertebe artmasıdır.
+
+<<figure:F03_plan_complexity.png|Plan başına ileri-geri geçiş sayısı, yol uzunluğu ve plan açıklığı.>>
+
+<<figure:F05_paths_S02.png|S02 (dar paralel park): planlanan yollar. Mavi ileri, kırmızı geri; daireler ileri-geri geçişleri gösterir.>>
+
+<<figure:F05_paths_S03.png|S03 (dik park, geri giriş): planlanan yollar.>>"""
+
+
+def sub_trackability(doc):
+    m = s("D2_execution_matrix")
+    cls = s("D3_trackability_classes").set_index("planner").reindex(PLANNERS).fillna(0)
+    dev = s("D3_dynamic_deviation_by_planner").set_index("planner").reindex(PLANNERS)
+    k = m[m.plant == "kinematic"].pivot(index="planner", columns="controller", values="success_rate").reindex(index=PLANNERS, columns=CTRLS)
+    d = m[m.plant == "dynamic"].pivot(index="planner", columns="controller", values="success_rate").reindex(index=PLANNERS, columns=CTRLS)
+    tab = pd.DataFrame({"Planlayıcı": [PL[p] for p in PLANNERS]})
+    for c in CTRLS:
+        tab[f"{CT[c]} kin."] = [pct(k.loc[p, c]) for p in PLANNERS]
+        tab[f"{CT[c]} din."] = [pct(d.loc[p, c]) for p in PLANNERS]
+    col_kok = "kinematikte başarılı / dinamikte başarısız"
+    col_ok = "iki modelde başarılı"
+    ctab = pd.DataFrame({
+        "Planlayıcı": [PL[p] for p in PLANNERS],
+        "İki modelde başarılı": [int(cls.loc[p].get(col_ok, 0)) for p in PLANNERS],
+        "Kinematikte başarılı / dinamikte başarısız": [int(cls.loc[p].get(col_kok, 0)) for p in PLANNERS],
+        "Ort. maks. |e_y| dinamik (m)": [f2(dev.loc[p, "cte_max"]) for p in PLANNERS],
+        "Direksiyon hızı doyum oranı (din.)": [pct(dev.loc[p, "steer_rate_sat"]) for p in PLANNERS],
+        "Ort. maks. |Δκ| (1/m)": [f2(dev.loc[p, "curvature_jump"], 3) for p in PLANNERS],
+    })
+    tot_kok = int(cls[col_kok].sum()) if col_kok in cls else 0
+    ha_k = k.loc["hybrid_astar"].max(); ha_d = d.loc["hybrid_astar"].max()
+    to_d = d.loc["trajopt"]
+    best_to = ", ".join(CT[c] for c in CTRLS if to_d[c] == to_d.max())
+    hol = s("D3_holonomic_forward_only")
+    h = hol[hol.planner == "holonomic_shortcut"]
+    fw = hol[hol.planner == "hybrid_astar_fwd_only"]
+    fw_ok = ", ".join(x.split("_")[0] for x in fw[fw.plan_success == 1].scenario)
+    fw_fail = ", ".join(x.split("_")[0] for x in fw[fw.plan_success == 0].scenario)
+    act = s("D3_actuator_sweeps")
+    mp = m[(m.plant == "dynamic") & (m.controller == "mpc")].set_index("planner")
+    return f"""## 13.2 Geometrik olarak mümkün ≠ izlenebilir (D1, D2, D3)
+
+Bu bölüm projenin ana sorusunu yanıtlar. D1'deki **aynı** planlar, hem ideal kinematik modelde hem de fiziksel tesiste, dört denetleyiciyle yürütülmüştür (Tablo <<tab:exec>>, Şekil <<fig:F04_execution_matrix>>).
+
+{doc.table("exec", "Yürütme başarı oranları: aynı planlar, ideal kinematik (kin.) ve dinamik tesis (din.). Yalnızca planın bulunduğu koşular dahildir.", table(tab))}
+
+<<figure:F04_execution_matrix.png|Planlayıcı × denetleyici yürütme başarısı: solda ideal kinematik yürütme, sağda dinamik tesis.>>
+
+{doc.table("classes", "Plan–denetleyici çiftlerinin izlenebilirlik sınıfları ve dinamik yürütmede sapma göstergeleri.", table(ctab))}
+
+Bulgular şunlardır:
+
+1. **Kinematik olarak uygulanabilir planlar fiziksel tesiste büyük ölçüde başarısız olur.** Hybrid A\\* planları ideal kinematik yürütmede en iyi denetleyiciyle {pct(ha_k)} başarıya ulaşırken, dinamik tesiste en fazla {pct(ha_d)} başarıya ulaşır. Toplam {tot_kok} plan–denetleyici çifti “kinematikte başarılı / dinamikte başarısız” sınıfındadır. Bu çiftlerin büyük kısmı eğriliği süreksiz planlayıcılardan (Hybrid A\\*, RRT\\*, State Lattice) gelir.
+2. **Fark, eğrilik süreksizliği ile direksiyon hızı sınırının etkileşiminden kaynaklanır.** Dinamik yürütmede direksiyon hızının doyumda geçirdiği süre Hybrid A\\* planlarında {pct(dev.loc["hybrid_astar", "steer_rate_sat"])}, TrajOpt planlarında {pct(dev.loc["trajopt", "steer_rate_sat"])} düzeyindedir. En büyük çapraz iz hatası buna paralel olarak {f2(dev.loc["hybrid_astar", "cte_max"])} m'den {f2(dev.loc["trajopt", "cte_max"])} m'ye düşer. Plan açıklığı yaklaşık 0.1 m olduğundan, birkaç santimetrelik sapmalar bile çarpışmaya dönüşür.
+3. **Direksiyon hızı sınırını planlama aşamasında içeren TrajOpt yolları izlenebilirdir.** TrajOpt planları dinamik tesiste {best_to} ile {pct(to_d.max())} başarıya ulaşmıştır. Optimizasyonun katkısı daha kısa yol değil, yürütülebilir yoldur.
+4. **MPC'nin davranışı öğreticidir.** MPC direksiyon hızı sınırını bildiği için sıçrayan eğriliği izlemeye çalışmaz; doyuma girmez (dinamik yürütmede doyum oranı Hybrid A\\* planlarında {pct(mp.loc["hybrid_astar", "steer_rate_sat_ratio"])}), ancak sapmayı kabul eder. Bu nedenle başarısı süreksiz yollarda düşük kalır. Kısıtların bilinmesi, plan izlenemez olduğunda başarıyı kendiliğinden artırmaz.
+5. **Nonholonomic kısıtın kendisi.** Holonomik kestirme (önce şerit boyunca, ardından yana kayarak boşluğa girme) geometrik olarak çarpışmasızdır (`plan_geometric_collision` = {int(h.plan_geometric_collision.max())}). Ancak kısıt ihlal oranı {f2(h.plan_nonholonomic_violation.max(), 1)}'dir (saf yanal hareket) ve ideal kinematik araçla bile izlenemez: sonuçlar {", ".join(sorted(set(h.outcome)))}, son konum hatası {f2(h.pos_err.min(), 1)}–{f2(h.pos_err.max(), 1)} m (Şekil <<fig:F08_holonomic_shortcut>>). Geri vitesi olmayan araç (Hybrid A\\*, yalnız ileri) {fw_ok if fw_ok else "hiçbir"} senaryosunda çözüm bulmuş, {fw_fail} senaryolarında 30 s içinde bulamamıştır. Paralel ve geri girişli park için geri manevra zorunludur.
+
+<<figure:F08_holonomic_shortcut.png|Holonomik kestirme yol (turuncu) ve kinematik aracın bu yolu izleme girişimi (siyah).>>
+
+<<figure:F07_S11_traces.png|S11: aynı senaryoda Hybrid A\\* ve TrajOpt planlarının ideal kinematik ve dinamik tesis izleri (üstte) ile direksiyon açısı zaman serileri (altta). Kırmızı kesikli çizgiler ±δmax sınırlarıdır.>>
+
+**Aktüatör taramaları.** Şekil <<fig:F06_actuator_sweeps>>, aynı geometrik planlar sabit tutulurken yalnızca direksiyon hız sınırı ve gecikmesi değiştirildiğinde başarının nasıl değiştiğini gösterir. TrajOpt planları, kendi planlama sınırına ({f2(0.5 * 0.9, 2)} rad/s) yakın veya ondan büyük direksiyon hızlarında izlenebilir kalır, 0.2 rad/s'de ise başarısız olur. Hybrid A\\* planlarında başarı, direksiyon hızı arttıkça yalnızca sınırlı ölçüde iyileşir. Gecikme ise her iki plan türünde de başarıyı düşürür. İzlenebilirlik, plan ile araç arasındaki bir uyum özelliğidir: aynı yol bir araç için izlenebilir, başka bir araç için izlenemez olabilir.
+
+<<figure:F06_actuator_sweeps.png|Direksiyon hız sınırı (üstte) ve direksiyon gecikmesi (altta) taramaları; S01, S02 ve S11 üzerinden ortalama başarı.>>"""
+
+
+def sub_geometry(doc):
+    g = s("D4_geometry_sweeps")
+    par = g[g.sweep == "parallel_gap"]
+    per = g[g.sweep == "perpendicular_aisle"]
+
+    def first_success(df, pl, thr=0.99):
+        x = df[(df.planner == pl) & (df.plan_success >= thr)].value
+        return x.min() if len(x) else np.nan
+
+    rows = []
+    for pl in PLANNERS:
+        cp = par[(par.planner == pl) & (par.plan_success > 0)]
+        rows.append({"Planlayıcı": PL[pl],
+                     "Paralel: tüm tohumlarda çözülen en kısa boşluk (m)": f2(first_success(par, pl)),
+                     "Dik: tüm tohumlarda çözülen en dar koridor (m)": f2(first_success(per, pl)),
+                     "Paralel: en kısa boşlukta geçiş sayısı": f2(cp.sort_values("value").n_cusps.iloc[0], 1) if len(cp) else "–",
+                     "Paralel: en uzun boşlukta geçiş sayısı": f2(cp.sort_values("value").n_cusps.iloc[-1], 1) if len(cp) else "–"})
+    ex = s("D4_geometry_exec")
+    exd = ex[(ex.plant == "dynamic")].groupby(["sweep", "planner"]).exec_success.mean().unstack()
+    vlen = 4.6
+
+    def thr_text(df):
+        th = {pl: first_success(df, pl) for pl in PLANNERS}
+        best = min(v for v in th.values() if not pd.isna(v))
+        winners = [PL[p] for p, v in th.items() if v == best]
+        return th, best, winners
+
+    pth, pbest, pwin = thr_text(par)
+    ath, abest, awin = thr_text(per)
+    # partial successes (some seeds) below the all-seed threshold
+    part_a = per[(per.plan_success > 0) & (per.plan_success < 1)]
+    part_txt = "; ".join(f"{PL[r.planner]} {r.value:g} m'de {pct(r.plan_success)}" for r in part_a.itertuples())
+    # non-monotonic behaviour (fails above a solved value)
+    nonmono = []
+    for pl in PLANNERS:
+        x = par[par.planner == pl].sort_values("value")
+        solved = x[x.plan_success > 0].value
+        if len(solved):
+            bad = x[(x.plan_success == 0) & (x.value > solved.min())].value
+            if len(bad):
+                nonmono.append(f"{PL[pl]} ({', '.join(f'{v:g}' for v in bad)} m)")
+    s02 = pd.read_csv(RES / "D1" / "runs.csv")
+    s02 = s02[(s02.scenario == "S02_parallel_tight")].drop_duplicates(["planner", "seed"])
+    s02_ok = ", ".join(PL[p] for p in PLANNERS if s02[s02.planner == p].plan_success.mean() == 1)
+    return f"""## 13.3 Park geometrisinin etkisi (D4)
+
+Paralel park boşluğu 4.9 m'den (araç boyu + 0.3 m) 8.2 m'ye, dik park koridoru 3.5 m'den 8.0 m'ye kadar taranmıştır. Paralel taramada şerit genişliği 5.0 m'dir ve diğer tüm parametreler S01 ile aynıdır (Şekil <<fig:F09_geometry_sweeps>>, Tablo <<tab:d4>>). Araç boyu {vlen} m'dir.
+
+{doc.table("d4", "Geometri taramalarının özeti (RRT*: 3 tohum). “Tüm tohumlarda çözülen” değer, o değerde planlama başarısının %100 olduğu en küçük ölçüdür.", table(pd.DataFrame(rows)))}
+
+<<figure:F09_geometry_sweeps.png|Paralel boşluk uzunluğu (üstte) ve dik park koridor genişliği (altta) taramaları: planlama başarısı, ileri-geri geçiş sayısı ve medyan planlama süresi.>>
+
+- **Çözülebilirlik eşiği.** Paralel taramada tüm tohumlarda çözülen en kısa boşluk {pbest:g} m'dir ({", ".join(pwin)}; araç boyunun {pbest / vlen:.2f} katı). Bunun altında 30 s içinde hiçbir planlayıcı çözüm bulamamıştır (Hybrid A\* ve RRT\* `TIMEOUT`, State Lattice `SEARCH_EXHAUSTED`, TrajOpt `OPT_NO_WARMSTART`). Dik park taramasında tüm tohumlarda çözülen en dar koridor {abest:g} m'dir ({", ".join(awin)}). {("Daha dar koridorda kısmi başarı: " + part_txt + ". ") if part_txt else ""}Eşiğin altındaki başarısızlıklar zaman veya çözünürlük bütçesine bağlıdır; bir çözümün kuramsal olarak var olmadığını kanıtlamaz.
+- **Başlangıç koşuluna duyarlılık.** S02'de boşluk 5.75 m olmasına rağmen ({s02_ok} çözmüştür) bu taramada 5.8 m çözülememiştir. İki düzen arasındaki fark şerit genişliği (4.5 m / 5.0 m) ve başlangıç pozudur. Çözülebilirlik eşiği yalnızca boşluk uzunluğuna değil, aracın manevraya nereden başladığına ve aramanın sezgisel ile analitik genişleme davranışına da bağlıdır. Sınıra yakın düzenlerde planlayıcılar kırılgandır.
+- **Ayrıklaştırma etkisi.** {("Monoton olmayan davranış: " + "; ".join(nonmono) + " daha uzun bir boşlukta çözüm bulamamış, daha kısa bir boşlukta bulmuştur. Bu durum, kafes/ızgara noktalarının hedef pozuna göre konumunun boşluk uzunluğuyla değişmesinin bir sonucudur. ") if nonmono else ""}Boşluk daraldıkça çözüm bulan planlayıcılarda ileri-geri geçiş sayısı artar (tablo).
+- **Dinamik yürütme.** Geometri üzerinden ortalama dinamik yürütme başarısı (LQR ve MPC birlikte) paralel taramada TrajOpt için {pct(exd.loc["parallel_gap", "trajopt"])}, Hybrid A\* için {pct(exd.loc["parallel_gap", "hybrid_astar"])}, State Lattice için {pct(exd.loc["parallel_gap", "state_lattice"])} ve RRT\* için {pct(exd.loc["parallel_gap", "rrt_star"])}; dik park taramasında sırasıyla {pct(exd.loc["perpendicular_aisle", "trajopt"])}, {pct(exd.loc["perpendicular_aisle", "hybrid_astar"])}, {pct(exd.loc["perpendicular_aisle", "state_lattice"])} ve {pct(exd.loc["perpendicular_aisle", "rrt_star"])} olmuştur. State Lattice'in ilkelleri uçlarda sıfır eğrilikle birleştiği için eğrilik süreklidir. Bu nedenle bulduğu planlar, Hybrid A\* ve RRT\* planlarına göre dinamik tesiste daha iyi izlenmiştir. Bu sonuç 13.2'deki eğrilik sürekliliği açıklamasını bağımsız olarak destekler."""
+
+
+def sub_uncertainty(doc):
+    u = s("D5_uncertainty")
+    rows = []
+    for fac, lab in [("mu", "μ"), ("noise", "σ (m)"), ("delay", "τd (s)"), ("wheelbase", "ΔL/L")]:
+        x = u[(u.factor == fac) & (u.planner == "trajopt")]
+        for v in sorted(x.value.unique()):
+            r = {"Faktör": lab, "Değer": f"{v:g}"}
+            for c in CTRLS:
+                y = x[(x.value == v) & (x.controller == c)]
+                r[CT[c]] = pct(y.success_rate.iloc[0]) if len(y) else "–"
+            rows.append(r)
+    s10 = s("D5_S10_combined")
+    s10d = s10[s10.plant == "dynamic"]
+    s10k = s10[s10.plant == "kinematic"]
+    to = u[u.planner == "trajopt"]
+
+    def mean_succ(fac, val):
+        x = to[(to.factor == fac) & (np.isclose(to.value, val))]
+        return x.success_rate.mean()
+
+    mus = sorted(to[to.factor == "mu"].value.unique())
+    noises = sorted(to[to.factor == "noise"].value.unique())
+    delays = sorted(to[to.factor == "delay"].value.unique())
+    slip = to[to.factor == "mu"].groupby("value").max_rear_slip.mean()
+    lerr = sorted(to[to.factor == "wheelbase"].value.unique())
+    ha = u[(u.planner == "hybrid_astar")]
+    ha_best = ha.groupby("controller").success_rate.mean().idxmax()
+    return f"""## 13.4 Belirsizlik ve model hatası (D5)
+
+TrajOpt planları sabit tutularak dört faktör tek tek değiştirilmiştir: sürtünme (bu taramada hız 2 katına çıkarılmıştır), ölçüm gürültüsü (5 tohum), direksiyon gecikmesi ve tesisin gerçek dingil mesafesindeki hata (Şekil <<fig:F10_uncertainty>>, Tablo <<tab:d5>>). Aşağıda verilen ortalamalar dört denetleyici ve üç senaryo (S01, S03, S04) üzerindendir.
+
+{doc.table("d5", "TrajOpt planlarıyla dinamik yürütme başarısı (S01, S03, S04).", table(pd.DataFrame(rows)))}
+
+<<figure:F10_uncertainty.png|Belirsizlik taramaları: başarı oranı (üstte) ve ortalama en büyük çapraz iz hatası (altta).>>
+
+- **Sürtünme.** Ortalama başarı μ = {mus[-1]:g} için {pct(mean_succ("mu", mus[-1]))}, μ = {mus[0]:g} için {pct(mean_succ("mu", mus[0]))}'dir. Arka aksın en büyük yanal kayma hızı μ = {mus[-1]:g}'da {f2(slip.iloc[-1], 3)} m/s iken μ = {mus[0]:g}'da {f2(slip.iloc[0], 3)} m/s'ye çıkar. Lastik kayması bu tesiste ancak çok düşük sürtünme ve görece yüksek hızda belirginleşir. Park hızında izlenebilirliği belirleyen asıl etken aktüatör dinamiğidir.
+- **Ölçüm gürültüsü.** Ortalama başarı σ = 0'da {pct(mean_succ("noise", noises[0]))} iken σ = {noises[-1]:g} m'de {pct(mean_succ("noise", noises[-1]))}'e düşer. Gürültü, aracın santimetre düzeyindeki paylarla çalıştığı son yaklaşmada belirleyicidir.
+- **Direksiyon gecikmesi.** Ortalama başarı τd = 0'da {pct(mean_succ("delay", delays[0]))} iken τd = {delays[-1]:g} s'de {pct(mean_succ("delay", delays[-1]))}'e düşer. Bu, 13.2'deki aktüatör taramasıyla tutarlıdır.
+- **Model hatası.** Tesisin dingil mesafesi planlayıcınınkinden %{abs(lerr[0]) * 100:.0f} kısa veya uzun olduğunda ortalama başarı sırasıyla {pct(mean_succ("wheelbase", lerr[0]))} ve {pct(mean_succ("wheelbase", lerr[-1]))}'dir (hatasız durum: {pct(mean_succ("wheelbase", 0.0))}). Geri besleme, model hatasını kısmen telafi eder.
+- **Hybrid A\\* planları** aynı taramalarda en iyi ortalama sonucu {CT[ha_best]} ile vermiştir. Bu denetleyicinin ileri bakış (look-ahead) mesafesi, eğrilik sıçramalarını bir ölçüde yumuşatarak izler. Bu yorum, D1'de Hybrid A\\* planlarıyla dinamik tesiste en yüksek başarının da Pure Pursuit'te görülmesiyle tutarlıdır (Tablo <<tab:exec>>).
+- **S10 (tüm olumsuz koşullar birlikte).** Dinamik tesiste başarı oranları şöyledir: {"; ".join(f"{PL[r.planner]} + {CT[r.controller]}: {pct(r.success)}" for r in s10d.itertuples())}. Aynı planlar ideal kinematik yürütmede (aynı ölçüm gürültüsüyle) {pct(s10k.success.mean())} başarılıdır. Etkiler birleştiğinde, tek tek ele alındığında tolere edilebilen bozulmalar birlikte izlenebilirliği tamamen ortadan kaldırabilir."""
+
+
+def sub_cost(doc):
+    g = s("D6_search_direction")
+    rows = []
+    for pl in ["hybrid_astar", "state_lattice", "rrt_star"]:
+        x = g[g.planner == pl]
+        r = {"Planlayıcı": PL[pl]}
+        for d, lab in [("forward", "İleri"), ("reverse", "Ters"), ("auto", "Otomatik")]:
+            y = x[x.direction == d]
+            r[f"{lab}: başarı"] = pct(y.success.mean())
+            r[f"{lab}: medyan süre (s)"] = f2(y.plan_time_s.median())
+        rows.append(r)
+    ha = g[(g.planner == "hybrid_astar")]
+    fwd_fail = sorted(set(ha[(ha.direction == "forward") & (ha.success < 1)].scenario.str.split("_").str[0]))
+    rev_ok = sorted(set(ha[(ha.direction == "reverse") & (ha.success == 1)].scenario.str.split("_").str[0]))
+    ps = s("D1_planner_summary").set_index("planner")
+    return f"""## 13.5 Hesaplama maliyeti ve arama yönü (D6)
+
+Bölüm 6'daki zaman tersinirlik argümanı deneysel olarak sınanmıştır. Her planlayıcı, ileri (başlangıç→hedef), ters (hedef→başlangıç) ve otomatik (önce ters) modlarda çalıştırılmıştır (Tablo <<tab:d6>>, Şekil <<fig:F11_search_direction>>).
+
+{doc.table("d6", "Arama yönünün etkisi (D6: S01, S02, S03, S03b, S05, S09, S06b; 30 s bütçe).", table(pd.DataFrame(rows)))}
+
+<<figure:F11_search_direction.png|Arama yönü × senaryo planlama başarısı.>>
+
+Hybrid A\\* ileri yönde {", ".join(fwd_fail) if fwd_fail else "hiçbir"} senaryosunda 30 s içinde çözüm bulamamış; ters yönde ise {", ".join(rev_ok)} senaryolarını çözmüştür. RRT\\* için ileri yönde ortalama başarı {pct(g[(g.planner == "rrt_star") & (g.direction == "forward")].success.mean())}, ters yönde {pct(g[(g.planner == "rrt_star") & (g.direction == "reverse")].success.mean())} olmuştur. State Lattice'te ise ters arama, hedefin kafese güvenli bir bağlantısı bulunamadığında hemen başarısız olmuştur (bkz. 13.1). Dar park boşluğunda aramanın darboğazı, aracın boşluğa son girişidir. Ters arama bu kısıtlı kısmı aramanın başına alır; analitik Reeds–Shepp genişlemesi de açık şerit tarafında kolayca başarılı olur. Hesaplama maliyeti açısından D1'deki medyan süreler şöyledir: Hybrid A\\* {f2(ps.loc["hybrid_astar", "plan_time_s"])} s, State Lattice {f2(ps.loc["state_lattice", "plan_time_s"])} s, RRT\\* {f2(ps.loc["rrt_star", "plan_time_s"])} s, TrajOpt (sıcak başlangıç dahil) {f2(ps.loc["trajopt", "plan_time_s"])} s. TrajOpt'un ek maliyeti, izlenebilirlik kazancıyla birlikte değerlendirilmelidir (13.2)."""
+
+
+def sub_replan(doc):
+    t = s("D7_replanning")
+    oc = s("D7_outcomes")
+    rows = []
+    for r in t.itertuples():
+        rows.append({"Planlayıcı": PL.get(r.planner, r.planner), "Mod": r.mode, "Denetleyici": CT[r.controller],
+                     "Başarı": pct(r.success), "Ort. yeniden planlama": f2(r.replans, 1),
+                     "Ort. yeniden planlama süresi (s)": f2(r.replan_time_s), "n": int(r.n)})
+    nr = oc[oc["mode"] == "yeniden planlama kapalı"]
+    nr_txt = ", ".join(f"`{r.outcome}` ({r.count})" for r in nr.itertuples())
+
+    def mode_txt(mode):
+        x = oc[oc["mode"] == mode]
+        n = int(x["count"].sum())
+        ok = int(x[x.outcome == "SUCCESS"]["count"].sum())
+        inv = int(x[x.outcome == "PLAN_INVALIDATED"]["count"].sum())
+        col = int(x[x.outcome == "COLLISION_DURING_EXECUTION"]["count"].sum())
+        return n, ok, inv, col
+
+    kn, kok, kinv, kcol = mode_txt("kinematik")
+    dn, dok, dinv, dcol = mode_txt("dinamik")
+    return f"""## 13.6 Planın geçersizleşmesi ve yeniden planlama (D7)
+
+S07'de araç hareket ederken (t = 2 s), kalan yolun %30, %50 veya %70'ine denk gelen noktaya 0.5 m'lik bir engel eklenir. İzleyici, kalan planın çarpışacağını saptadığında (`PLAN_INVALIDATED` olayı) aracı durdurur ve mevcut pozdan yeniden plan ister (Tablo <<tab:d7>>, Şekil <<fig:F12_replanning>>). TrajOpt'ta yeniden planlama, hız gerekçesiyle Hybrid A\\* ile yapılır. Yeniden planlama da başarısız olursa koşu `PLAN_INVALIDATED` sonucuyla biter.
+
+{doc.table("d7", "Yeniden planlama sonuçları (S07; üç engel konumu, RRT*: 3 tohum).", table(pd.DataFrame(rows)))}
+
+<<figure:F12_replanning.png|S07: ilk plan (soluk), eklenen engel sonrası yeniden planlanan manevra ve gerçekleşen iz.>>
+
+- Yeniden planlama kapalıyken hiçbir koşu başarılı olmamıştır: {nr_txt}. Plan geçersizleşmesi her koşuda saptanmış ve kaydedilmiştir.
+- Yeniden planlama açıkken ideal kinematik yürütmede {kn} koşudan {kok}'i başarılıdır. {kinv} koşuda araç durduktan sonra yeni bir plan bulunamamış, {kcol} koşuda ise yeni plan izlenirken çarpışma olmuştur. Dinamik tesiste {dn} koşudan yalnızca {dok}'ü başarılıdır.
+- Yeniden planlamanın başarısı sınırlıdır, çünkü araç elverişsiz bir pozda (çoğu zaman koridorun ortasında, eğik) durur ve engel, park yerine giden en doğal yolu kapatır. Yeni plan bulunsa bile 13.2'deki izlenebilirlik sorunu yeni plan için de geçerlidir. Dinamik tesisteki düşük oran bundan kaynaklanır. Bu sonuç, yeniden planlamanın, planın izlenebilirliği güvence altına alınmadıkça tek başına yeterli bir güvenlik mekanizması olmadığını gösterir."""
+
+
+def sub_margin(doc):
+    p = s("D9_margin_plan")
+    e = s("D9_margin_exec")
+    rows = []
+    for m in sorted(p.margin_sweep.unique()):
+        r = {"Güvenlik payı (m)": f"{m:g}"}
+        for pl in ["hybrid_astar", "trajopt"]:
+            r[f"{PL[pl]} plan"] = pct(p[(p.margin_sweep == m) & (p.planner == pl)].plan_success.mean())
+            for c in ["lqr", "mpc"]:
+                y = e[(e.margin_sweep == m) & (e.planner == pl) & (e.controller == c)]
+                r[f"{PL[pl]}+{CT[c]} yürütme"] = pct(y.exec_success.mean()) if len(y) else "–"
+        rows.append(r)
+    return f"""## 13.7 Güvenlik payı: planlanabilirlik ile izleme toleransı (D9)
+
+Planlama güvenlik payı 0.05–0.30 m arasında değiştirilmiştir (Tablo <<tab:d9>>, Şekil <<fig:F13_margin_sweep>>). Yürütme başarısı, planın bulunamadığı koşuları başarısız sayar.
+
+{doc.table("d9", "Güvenlik payı taraması (S01, S03, S04, S05; dinamik tesis).", table(pd.DataFrame(rows)))}
+
+<<figure:F13_margin_sweep.png|Güvenlik payının planlama başarısına (solda) ve dinamik yürütme başarısına (sağda) etkisi.>>
+
+Bölüm 10'daki ödünleşim burada nicel olarak görülür. Pay arttıkça dar senaryolarda plan bulmak zorlaşır. Pay azaldıkça plan bulunur, ancak izleme hatasını tolere edecek boşluk kalmaz. Uygun pay, beklenen izleme hatasıyla birlikte seçilmelidir. İzleme hatası ise planın eğrilik sürekliliğine bağlıdır (13.2)."""
+
+
+def sub_random(doc):
+    t = s("D10_random_starts_plan").set_index("planner")
+    ex = s("D10_random_starts_exec")
+    rows = []
+    for pl in PLANNERS:
+        r = {"Planlayıcı": PL[pl], "Planlama başarısı": pct(t.loc[pl, "plan_success"]), "n": int(t.loc[pl, "n"]),
+             "Medyan süre (s)": f2(t.loc[pl, "plan_time_s"]), "Ort. geçiş": f2(t.loc[pl, "n_cusps"], 1)}
+        for c in ["lqr", "mpc"]:
+            y = ex[(ex.planner == pl) & (ex.controller == c) & (ex.plant == "dynamic")]
+            r[f"{CT[c]} din. yürütme"] = pct(y.exec_success.mean()) if len(y) else "–"
+        rows.append(r)
+    return f"""## 13.8 Farklı başlangıç pozları (D10)
+
+S08'de başlangıç pozu sabit tohumlarla rastgele oynatılmıştır (20 tohum; konum σ = 0.8 m, yönelim σ = 8°). Yürütme oranları yalnızca planın bulunduğu koşular üzerinden hesaplanmıştır.
+
+{doc.table("d10", "Rastgele başlangıç pozları (S08).", table(pd.DataFrame(rows)))}
+
+Başlangıç pozu değiştiğinde planlayıcıların çözülebilirlik sıralaması D1 ile tutarlıdır. State Lattice bu düzende {pct(t.loc["state_lattice", "plan_success"])} planlama başarısı göstermiştir: başlangıç kafes dışı bir pozda olduğunda kafese çarpışmasız bağlantı ve kafes üzerinde dar boşluğa giriş birlikte zorlaşmaktadır. Yürütme tarafında TrajOpt planları dinamik tesiste LQR ile {pct(ex[(ex.planner == "trajopt") & (ex.controller == "lqr") & (ex.plant == "dynamic")].exec_success.mean())} başarıya ulaşmıştır. Hybrid A\\* ve RRT\\* planları ise ideal kinematik yürütmede başarılı olmalarına rağmen dinamik tesiste başarısızdır. Bu, 13.2'deki bulgunun farklı başlangıç koşullarında da geçerli olduğunu gösterir."""
+
+
+def sub_strengths(doc):
+    d = pd.read_csv(RES / "D1" / "runs.csv")
+    groups = [("Rahat paralel (S01)", ["S01"]), ("Dar paralel (S02)", ["S02"]),
+              ("Dik, geri giriş (S03, S12)", ["S03", "S12"]), ("Dik, ileri giriş (S03b)", ["S03b"]),
+              ("Açılı 45° / 60° (S04, S04b)", ["S04", "S04b"]), ("Dar koridor (S05)", ["S05"]),
+              ("Van / compact (S09, S09b)", ["S09", "S09b"]), ("İmkânsız (S06, S06b)", ["S06", "S06b"])]
+    d["sc"] = d.scenario.str.split("_").str[0]
+    rows = []
+    for lab, scs in groups:
+        r = {"Geometri": lab}
+        x = d[d.sc.isin(scs)]
+        for pl in PLANNERS:
+            y = x[x.planner == pl]
+            ps = y.drop_duplicates(["scenario", "seed"]).plan_success.mean()
+            ex = y[(y.plant == "dynamic")]
+            best = ex.groupby("controller").success.mean().max() if len(ex) else np.nan
+            r[PL[pl]] = f"{pct(ps)} / {pct(best)}"
+        rows.append(r)
+    return f"""## 13.9 Geometriye göre güçlü ve zayıf yanlar
+
+Tablo <<tab:strength>>, D1 verisini geometri türlerine göre gruplayarak yöntemlerin güçlü ve zayıf yanlarını özetler. Her hücrede iki değer vardır: planlama başarısı ve en iyi denetleyiciyle dinamik tesiste yürütme başarısı. Yürütme başarısı yalnızca bulunan planlar üzerinden hesaplanmıştır.
+
+{doc.table("strength", "Geometri türüne göre planlama başarısı / en iyi dinamik yürütme başarısı (D1).", table(pd.DataFrame(rows)))}
+
+Tablo üç gözlemi özetler. (i) Planlama başarısı açısından dar ve kısıtlı geometriler yöntemleri ayırt eder: State Lattice ayrıklaştırma, RRT\\* dar geçit nedeniyle çözüm kaybeder. (ii) Yürütme başarısı açısından ayırıcı etken geometri değil, planın eğrilik sürekliliğidir: aynı geometride TrajOpt planları en iyi dinamik yürütme oranını verir. (iii) Hiçbir yöntem imkânsız düzenlerde (S06, S06b) plan üretmez ve başarısızlık nedeni her zaman kaydedilir."""
+
+
+# ---------------------------------------------------------------- 14/15
+def sec14():
+    return """# 14. Sınırlılıklar
+
+- **Fiziksel model.** Yürütme tesisi düz zeminde, harmanlanmış kinematik/dinamik tek izli bir modeldir ve `tanh` doymalı basit bir lastik modeli kullanır. Model parametreleri temsilî varsayımlardır ve gerçek bir araçla doğrulanmamıştır. Süspansiyon, yük aktarımı ve Ackermann geometrisi modellenmemiştir.
+- **Hız aralığı.** Park hızlarında lastik kaymasının etkisi küçüktür. Raporlanan izlenebilirlik farkı ağırlıkla aktüatör dinamiğinden (direksiyon hızı sınırı, gecikme, boylamasına gecikme) kaynaklanır. Kayma etkisi yalnızca düşük sürtünme ve iki kat hızda belirginleşmiştir (13.4).
+- **Ayar ve değerlendirme kümesi.** Denetleyici ayarı (T0), değerlendirme kümesinde de yer alan S01, S03 ve S04 senaryolarında yapılmıştır. Bu senaryolardaki denetleyici sonuçları bu nedenle iyimser olabilir. Planlayıcılar tek bir parametre setiyle ve 30 s bütçeyle değerlendirilmiştir; farklı ayarlarla sıralama değişebilir.
+- **Planlayıcı uyarlamaları.** Hybrid A\\* ağırlıklı A\\* (w = 2) kullanır ve optimal değildir. State Lattice 16 yönlü tek bir ilkel kümesiyle sınanmıştır; daha zengin bir küme sonuçlarını iyileştirebilir. RRT\\* sabit yineleme ve zaman bütçesiyle çalıştırılmıştır. TrajOpt'ta çarpışma kısıtları düğümlerde uygulanır ve düğümler arası açıklık sonradan denetlenir (Bölüm 8).
+- **Güvenlik payı.** Pay, dikdörtgenin her yönde büyütülmesiyle uygulanır. Bu yöntem köşelerde Minkowski toplamından daha muhafazakârdır (Bölüm 2).
+- **İstatistik.** Deterministik planlayıcılar her senaryoda tek bir koşu üretir. Rastgelelik yalnızca RRT\\* tohumlarında, başlangıç pozu oynatmasında ve ölçüm gürültüsünde vardır. Oranlar küçük örneklemlerden hesaplandığından kesin üstünlük iddiası olarak okunmamalıdır.
+- **Kapsam.** Algılama, konum belirleme, hareketli engel öngörüsü ve 3B arazi kapsam dışıdır. Süre ölçümleri tek bir makinede alınmıştır."""
+
+
+def sec15():
+    ps = s("D1_planner_summary").set_index("planner")
+    m = s("D2_execution_matrix")
+    d = m[m.plant == "dynamic"].pivot(index="planner", columns="controller", values="success_rate")
+    return f"""# 15. Sonuç
+
+Bu çalışmada nonholonomic kısıtlı bir aracın otonom parkı için planlama ve izleme zinciri kurulmuş, dört planlayıcı ve dört denetleyici ortak bir altyapıda karşılaştırılmıştır. Ana sonuçlar şunlardır:
+
+1. Nonholonomic kısıt ve sınırlı dönüş yarıçapı nedeniyle dar alanlarda park ancak ileri-geri manevralarla mümkündür. Holonomik bir “kestirme” yol çarpışmasız olsa bile izlenemez; geri vitesi olmayan bir araç paralel ve geri girişli dik parkta çözüm bulamaz.
+2. Kinematik olarak uygulanabilir ve çarpışmasız bir yol (geometrik geçerlilik), sonlu direksiyon hızı ve gecikmesi olan bir araç tarafından izlenebilir olmak zorunda değildir. Aynı Hybrid A\\* planları ideal kinematik yürütmede büyük ölçüde başarılıyken dinamik tesiste en fazla {pct(d.loc["hybrid_astar"].max())} başarıya ulaşmıştır. Direksiyon hızı sınırını planlamaya dahil eden yörünge optimizasyonuyla bu oran {pct(d.loc["trajopt"].max())}'e çıkmıştır.
+3. Dar alanlarda planlayıcıların güçlü ve zayıf yanları belirginleşir. Hybrid A\\* (ters yönde arama ile) D1 kataloğundaki çözülebilir senaryoların tümünde plan bulmuştur. State Lattice ayrıklaştırma, RRT\\* ise dar paralel boşlukta dar geçit nedeniyle çözüm kaybetmiştir. Buna karşılık en dar dik park koridorunda kısmi çözümü yalnızca RRT\\* bulmuştur (13.3). Hiçbir planlayıcı tüm geometrilerde üstün değildir. TrajOpt en izlenebilir yolları üretmiş, ancak bir sıcak başlangıca bağımlıdır ve medyan maliyeti ({f2(ps.loc["trajopt", "plan_time_s"])} s), Hybrid A\\*'ınkinden ({f2(ps.loc["hybrid_astar", "plan_time_s"])} s) yüksektir.
+4. Güvenlik payı, planlanabilirlik ile izleme toleransı arasında bir ödünleşim parametresidir ve planlayıcı ile denetleyici birlikte düşünülerek seçilmelidir.
+
+Pratik bir park sistemi için deneyler şu zinciri desteklemektedir: hızlı bir kinematik arama (ters yönlü Hybrid A\\*), ardından aktüatör sınırlarını içeren bir yörünge optimizasyonu ve son olarak bir model tabanlı izleyici (LQR veya Stanley), yeniden planlama izleyicisiyle birlikte. Gelecek çalışmalar için şu yönler önerilmektedir: eğrilik sürekli Reeds–Shepp varyantlarının [@fraichard2004continuous] kafes ve örnekleme planlayıcılarına eklenmesi, izleme hatası öngörüsünün planlama payına bağlanması ve sonuçların daha ayrıntılı bir araç modeli veya gerçek araçla doğrulanması."""

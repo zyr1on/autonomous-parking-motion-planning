@@ -1,0 +1,12 @@
+{
+  "experiment": "D6",
+  "quick": false,
+  "n_tasks": 105,
+  "n_rows": 105,
+  "wall_time_s": 128.6,
+  "git_commit": "df156e5",
+  "date": "2026-12-18T15:39:32",
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "workers": 8
+}

@@ -1,6 +1,6 @@
 # Proje Planı — Autonomous Parking with Nonholonomic Motion Planning
 
-> Durum: **TASLAK — onay bekliyor.** Bu belge onaylanmadan hiçbir kaynak kod yazılmayacaktır.
+> Durum: **ONAYLANDI ve UYGULANDI** (2026-12-18). Kararlar: `tests/` kök dizinde; IEEE atıf stili; başarı eşikleri 0.25 m / 5°; görsel kontrol: otomatik OMML denetimi + Typst PDF; faz başına yerel commit, push yok. Kanıtlar: [izlenebilirlik_kanit.md](izlenebilirlik_kanit.md).
 > Tarih: 2026-12-18
 
 ---

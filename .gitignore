@@ -9,3 +9,5 @@ htmlcov/
 references/pdf/*.pdf
 # Large raw per-run traces (summaries/CSVs are kept)
 simulation/results/**/runs/
+# Intermediate Typst source of the report
+docs/report/*.typ

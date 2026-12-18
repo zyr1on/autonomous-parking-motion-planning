@@ -1,0 +1,106 @@
+exp,scenario,seed,margin,vehicle,direction,planner,plan_success,plan_reason,plan_detail,plan_time_s,plan_wall_s,nodes_expanded,search_direction,plan_time_total_s,snap_goal_length,path_length,n_cusps,max_curvature,plan_max_curvature_jump,plan_min_clearance,plan_nonholonomic_violation,plan_geometric_collision,controller,plant,outcome,success
+D6,S01_parallel_easy,0,0.1,sedan,reverse,hybrid_astar,1,,,0.2844,0.285,80,reverse,0.2844,,8.478,1.0,0.2534,0.2534,0.1949,0.0063,0.0,,,PLAN_ONLY,0
+D6,S01_parallel_easy,0,0.1,sedan,forward,hybrid_astar,1,,,0.7602,0.761,151,forward,0.7602,,8.698,1.0,0.2534,0.5068,0.106,0.0063,0.0,,,PLAN_ONLY,0
+D6,S01_parallel_easy,0,0.1,sedan,auto,hybrid_astar,1,,,0.3894,0.39,80,reverse,0.3894,,8.478,1.0,0.2534,0.2534,0.1949,0.0063,0.0,,,PLAN_ONLY,0
+D6,S01_parallel_easy,0,0.1,sedan,reverse,rrt_star,1,,,1.2389,1.239,65,reverse,1.2389,,9.257,3.0,0.2534,0.5068,0.1985,0.0063,0.0,,,PLAN_ONLY,0
+D6,S01_parallel_easy,0,0.1,sedan,forward,rrt_star,1,,,1.5931,1.593,60,forward,1.5931,,13.269,3.0,0.2534,0.5068,0.1499,0.0063,0.0,,,PLAN_ONLY,0
+D6,S01_parallel_easy,0,0.1,sedan,auto,rrt_star,1,,,1.1746,1.175,65,reverse,1.1746,,9.257,3.0,0.2534,0.5068,0.1985,0.0063,0.0,,,PLAN_ONLY,0
+D6,S01_parallel_easy,1,0.1,sedan,reverse,rrt_star,1,,,0.9011,0.901,55,reverse,0.9011,,9.772,3.0,0.2534,0.5068,0.1435,0.0063,0.0,,,PLAN_ONLY,0
+D6,S01_parallel_easy,1,0.1,sedan,auto,rrt_star,1,,,1.0402,1.041,55,reverse,1.0402,,9.772,3.0,0.2534,0.5068,0.1435,0.0063,0.0,,,PLAN_ONLY,0
+D6,S01_parallel_easy,1,0.1,sedan,forward,rrt_star,1,,,3.7774,3.778,120,forward,3.7774,,13.458,3.0,0.2534,0.5068,0.1587,0.0063,0.0,,,PLAN_ONLY,0
+D6,S01_parallel_easy,2,0.1,sedan,reverse,rrt_star,1,,,0.7643,0.765,61,reverse,0.7643,,8.2,1.0,0.2534,0.5068,0.1914,0.0063,0.0,,,PLAN_ONLY,0
+D6,S01_parallel_easy,2,0.1,sedan,forward,rrt_star,1,,,1.5683,1.569,51,forward,1.5683,,8.2,1.0,0.2534,0.5068,0.1914,0.0063,0.0,,,PLAN_ONLY,0
+D6,S01_parallel_easy,2,0.1,sedan,auto,rrt_star,1,,,1.0013,1.002,61,reverse,1.0013,,8.2,1.0,0.2534,0.5068,0.1914,0.0063,0.0,,,PLAN_ONLY,0
+D6,S01_parallel_easy,0,0.1,sedan,reverse,state_lattice,1,,,0.1291,0.147,27,reverse,0.1291,0.75,11.706,5.0,0.2534,0.5068,0.2262,0.0111,0.0,,,PLAN_ONLY,0
+D6,S01_parallel_easy,0,0.1,sedan,forward,state_lattice,1,,,0.9012,0.913,329,forward,0.9012,0.75,11.706,5.0,0.2534,0.5068,0.2262,0.0111,0.0,,,PLAN_ONLY,0
+D6,S01_parallel_easy,0,0.1,sedan,auto,state_lattice,1,,,0.0859,0.096,27,reverse,0.0859,0.75,11.706,5.0,0.2534,0.5068,0.2262,0.0111,0.0,,,PLAN_ONLY,0
+D6,S02_parallel_tight,0,0.1,sedan,reverse,hybrid_astar,1,,,0.3875,0.388,113,reverse,0.3875,,10.414,11.0,0.2534,0.5068,0.1194,0.0063,0.0,,,PLAN_ONLY,0
+D6,S02_parallel_tight,0,0.1,sedan,auto,hybrid_astar,1,,,0.3624,0.363,113,reverse,0.3624,,10.414,11.0,0.2534,0.5068,0.1194,0.0063,0.0,,,PLAN_ONLY,0
+D6,S02_parallel_tight,0,0.1,sedan,forward,hybrid_astar,0,TIMEOUT,no path within 30.0 s,30.0062,30.031,4905,forward,30.0062,,,,,,,,,,,PLAN_FAIL:TIMEOUT,0
+D6,S02_parallel_tight,0,0.1,sedan,reverse,rrt_star,0,SEARCH_EXHAUSTED,no connection to the goal after 6000 iterations / 1.5 s (1 tree nodes),1.4786,1.479,1,reverse,1.4786,,,,,,,,,,,PLAN_FAIL:SEARCH_EXHAUSTED,0
+D6,S02_parallel_tight,0,0.1,sedan,forward,rrt_star,0,SEARCH_EXHAUSTED,no connection to the goal after 6000 iterations / 22.1 s (250 tree nodes),22.1037,22.104,250,forward,22.1037,,,,,,,,,,,PLAN_FAIL:SEARCH_EXHAUSTED,0
+D6,S02_parallel_tight,0,0.1,sedan,auto,rrt_star,0,SEARCH_EXHAUSTED,reverse search: SEARCH_EXHAUSTED; forward search: SEARCH_EXHAUSTED,26.7571,26.757,251,forward,26.7571,,,,,,,,,,,PLAN_FAIL:SEARCH_EXHAUSTED,0
+D6,S02_parallel_tight,1,0.1,sedan,reverse,rrt_star,0,SEARCH_EXHAUSTED,no connection to the goal after 6000 iterations / 1.7 s (1 tree nodes),1.6655,1.666,1,reverse,1.6655,,,,,,,,,,,PLAN_FAIL:SEARCH_EXHAUSTED,0
+D6,S02_parallel_tight,1,0.1,sedan,forward,rrt_star,0,SEARCH_EXHAUSTED,no connection to the goal after 6000 iterations / 19.8 s (249 tree nodes),19.845,19.845,249,forward,19.845,,,,,,,,,,,PLAN_FAIL:SEARCH_EXHAUSTED,0
+D6,S02_parallel_tight,1,0.1,sedan,auto,rrt_star,0,SEARCH_EXHAUSTED,reverse search: SEARCH_EXHAUSTED; forward search: SEARCH_EXHAUSTED,26.8057,26.806,250,forward,26.8057,,,,,,,,,,,PLAN_FAIL:SEARCH_EXHAUSTED,0
+D6,S02_parallel_tight,2,0.1,sedan,reverse,rrt_star,0,SEARCH_EXHAUSTED,no connection to the goal after 6000 iterations / 1.2 s (1 tree nodes),1.2261,1.226,1,reverse,1.2261,,,,,,,,,,,PLAN_FAIL:SEARCH_EXHAUSTED,0
+D6,S02_parallel_tight,2,0.1,sedan,forward,rrt_star,0,SEARCH_EXHAUSTED,no connection to the goal after 6000 iterations / 20.6 s (239 tree nodes),20.6305,20.631,239,forward,20.6305,,,,,,,,,,,PLAN_FAIL:SEARCH_EXHAUSTED,0
+D6,S02_parallel_tight,2,0.1,sedan,auto,rrt_star,0,SEARCH_EXHAUSTED,reverse search: SEARCH_EXHAUSTED; forward search: SEARCH_EXHAUSTED,28.1803,28.181,240,forward,28.1803,,,,,,,,,,,PLAN_FAIL:SEARCH_EXHAUSTED,0
+D6,S02_parallel_tight,0,0.1,sedan,reverse,state_lattice,0,SEARCH_EXHAUSTED,open list empty: lattice cannot connect start and goal,0.0653,0.085,3,reverse,0.0653,,,,,,,,,,,PLAN_FAIL:SEARCH_EXHAUSTED,0
+D6,S02_parallel_tight,0,0.1,sedan,forward,state_lattice,0,SEARCH_EXHAUSTED,open list empty: lattice cannot connect start and goal,5.8538,5.866,2284,forward,5.8538,,,,,,,,,,,PLAN_FAIL:SEARCH_EXHAUSTED,0
+D6,S02_parallel_tight,0,0.1,sedan,auto,state_lattice,0,SEARCH_EXHAUSTED,reverse search: SEARCH_EXHAUSTED (open list empty: lattice cannot connect start and goal); forward search: SEARCH_EXHAUSTED (open list empty: lattice cannot connect start and goal),8.2802,8.3,2287,forward,8.2802,,,,,,,,,,,PLAN_FAIL:SEARCH_EXHAUSTED,0
+D6,S03_perpendicular_reverse,0,0.1,sedan,forward,hybrid_astar,1,,,2.7728,2.775,313,forward,2.7728,,16.372,1.0,0.2534,0.5068,0.1474,0.0063,0.0,,,PLAN_ONLY,0
+D6,S03_perpendicular_reverse,0,0.1,sedan,reverse,hybrid_astar,1,,,0.0994,0.1,9,reverse,0.0994,,22.198,2.0,0.2534,0.5068,0.1014,0.0063,0.0,,,PLAN_ONLY,0
+D6,S03_perpendicular_reverse,0,0.1,sedan,auto,hybrid_astar,1,,,0.1008,0.101,9,reverse,0.1008,,22.198,2.0,0.2534,0.5068,0.1014,0.0063,0.0,,,PLAN_ONLY,0
+D6,S03_perpendicular_reverse,0,0.1,sedan,forward,rrt_star,1,,,2.2196,2.22,73,forward,2.2196,,17.654,1.0,0.2534,0.5068,0.1445,0.0063,0.0,,,PLAN_ONLY,0
+D6,S03_perpendicular_reverse,0,0.1,sedan,reverse,rrt_star,1,,,4.1047,4.105,121,reverse,4.1047,,19.024,1.0,0.2534,0.5068,0.1445,0.0063,0.0,,,PLAN_ONLY,0
+D6,S03_perpendicular_reverse,0,0.1,sedan,auto,rrt_star,1,,,3.8577,3.858,121,reverse,3.8577,,19.024,1.0,0.2534,0.5068,0.1445,0.0063,0.0,,,PLAN_ONLY,0
+D6,S03_perpendicular_reverse,1,0.1,sedan,forward,rrt_star,1,,,2.6912,2.691,114,forward,2.6912,,16.361,1.0,0.2534,0.5068,0.2992,0.0063,0.0,,,PLAN_ONLY,0
+D6,S03_perpendicular_reverse,1,0.1,sedan,reverse,rrt_star,1,,,4.6344,4.635,115,reverse,4.6344,,15.711,3.0,0.2534,0.5068,0.3142,0.0063,0.0,,,PLAN_ONLY,0
+D6,S03_perpendicular_reverse,1,0.1,sedan,auto,rrt_star,1,,,4.6092,4.61,115,reverse,4.6092,,15.711,3.0,0.2534,0.5068,0.3142,0.0063,0.0,,,PLAN_ONLY,0
+D6,S03_perpendicular_reverse,2,0.1,sedan,forward,rrt_star,1,,,2.5676,2.568,83,forward,2.5676,,19.505,3.0,0.2534,0.5068,0.1161,0.0063,0.0,,,PLAN_ONLY,0
+D6,S03_perpendicular_reverse,2,0.1,sedan,reverse,rrt_star,1,,,3.382,3.383,108,reverse,3.382,,16.208,1.0,0.2534,0.5068,0.3133,0.0063,0.0,,,PLAN_ONLY,0
+D6,S03_perpendicular_reverse,2,0.1,sedan,auto,rrt_star,1,,,3.2085,3.209,108,reverse,3.2085,,16.208,1.0,0.2534,0.5068,0.3133,0.0063,0.0,,,PLAN_ONLY,0
+D6,S03_perpendicular_reverse,0,0.1,sedan,forward,state_lattice,1,,,2.6791,2.698,439,forward,2.6791,0.3,19.438,3.0,0.2534,0.5068,0.1154,0.0121,0.0,,,PLAN_ONLY,0
+D6,S03_perpendicular_reverse,0,0.1,sedan,reverse,state_lattice,1,,,2.1744,2.205,324,reverse,2.1744,0.55,19.447,3.0,0.2534,0.5068,0.1215,0.0128,0.0,,,PLAN_ONLY,0
+D6,S03_perpendicular_reverse,0,0.1,sedan,auto,state_lattice,1,,,2.0178,2.037,324,reverse,2.0178,0.55,19.447,3.0,0.2534,0.5068,0.1215,0.0128,0.0,,,PLAN_ONLY,0
+D6,S03b_perpendicular_forward,0,0.1,sedan,reverse,hybrid_astar,1,,,6.9743,6.977,797,reverse,6.9743,,11.061,2.0,0.2534,0.5068,0.1285,0.0063,0.0,,,PLAN_ONLY,0
+D6,S03b_perpendicular_forward,0,0.1,sedan,auto,hybrid_astar,1,,,7.1352,7.14,797,reverse,7.1352,,11.061,2.0,0.2534,0.5068,0.1285,0.0063,0.0,,,PLAN_ONLY,0
+D6,S03b_perpendicular_forward,0,0.1,sedan,forward,hybrid_astar,0,TIMEOUT,no path within 30.0 s,30.0036,30.015,3499,forward,30.0036,,,,,,,,,,,PLAN_FAIL:TIMEOUT,0
+D6,S03b_perpendicular_forward,0,0.1,sedan,reverse,rrt_star,1,,,6.8739,6.875,121,reverse,6.8739,,29.501,3.0,0.2534,0.5068,0.1985,0.0063,0.0,,,PLAN_ONLY,0
+D6,S03b_perpendicular_forward,0,0.1,sedan,auto,rrt_star,1,,,6.9264,6.927,121,reverse,6.9264,,29.501,3.0,0.2534,0.5068,0.1985,0.0063,0.0,,,PLAN_ONLY,0
+D6,S03b_perpendicular_forward,0,0.1,sedan,forward,rrt_star,0,TIMEOUT,no connection to the goal after 1848 iterations / 30.0 s (368 tree nodes),30.0342,30.035,368,forward,30.0342,,,,,,,,,,,PLAN_FAIL:TIMEOUT,0
+D6,S03b_perpendicular_forward,1,0.1,sedan,reverse,rrt_star,1,,,4.8043,4.805,116,reverse,4.8043,,29.174,5.0,0.2534,0.5068,0.1675,0.0063,0.0,,,PLAN_ONLY,0
+D6,S03b_perpendicular_forward,1,0.1,sedan,auto,rrt_star,1,,,4.8685,4.869,116,reverse,4.8685,,29.174,5.0,0.2534,0.5068,0.1675,0.0063,0.0,,,PLAN_ONLY,0
+D6,S03b_perpendicular_forward,1,0.1,sedan,forward,rrt_star,1,,,30.1147,30.115,360,forward,30.1147,,18.291,4.0,0.2534,0.5068,0.1821,0.0063,0.0,,,PLAN_ONLY,0
+D6,S03b_perpendicular_forward,2,0.1,sedan,reverse,rrt_star,1,,,5.151,5.151,127,reverse,5.151,,15.526,2.0,0.2534,0.5068,0.1498,0.0063,0.0,,,PLAN_ONLY,0
+D6,S03b_perpendicular_forward,2,0.1,sedan,auto,rrt_star,1,,,4.7191,4.72,127,reverse,4.7191,,15.526,2.0,0.2534,0.5068,0.1498,0.0063,0.0,,,PLAN_ONLY,0
+D6,S03b_perpendicular_forward,2,0.1,sedan,forward,rrt_star,0,TIMEOUT,no connection to the goal after 1777 iterations / 30.0 s (367 tree nodes),30.0488,30.05,367,forward,30.0488,,,,,,,,,,,PLAN_FAIL:TIMEOUT,0
+D6,S03b_perpendicular_forward,0,0.1,sedan,reverse,state_lattice,0,SEARCH_EXHAUSTED,open list empty: lattice cannot connect start and goal,0.2238,0.256,26,reverse,0.2238,,,,,,,,,,,PLAN_FAIL:SEARCH_EXHAUSTED,0
+D6,S03b_perpendicular_forward,0,0.1,sedan,forward,state_lattice,0,TIMEOUT,no path within 30.0 s,30.0024,30.04,5704,forward,30.0024,,,,,,,,,,,PLAN_FAIL:TIMEOUT,0
+D6,S03b_perpendicular_forward,0,0.1,sedan,auto,state_lattice,0,TIMEOUT,reverse search: SEARCH_EXHAUSTED (open list empty: lattice cannot connect start and goal); forward search: TIMEOUT (no path within 29.8 s),30.0064,30.037,5632,forward,30.0064,,,,,,,,,,,PLAN_FAIL:TIMEOUT,0
+D6,S05_perpendicular_narrow_aisle,0,0.1,sedan,forward,hybrid_astar,1,,,12.2893,12.301,1343,forward,12.2893,,16.0,1.0,0.2534,0.368,0.1319,0.0063,0.0,,,PLAN_ONLY,0
+D6,S05_perpendicular_narrow_aisle,0,0.1,sedan,reverse,hybrid_astar,1,,,14.2272,14.234,1850,reverse,14.2272,,14.952,1.0,0.2534,0.5068,0.1475,0.0063,0.0,,,PLAN_ONLY,0
+D6,S05_perpendicular_narrow_aisle,0,0.1,sedan,auto,hybrid_astar,1,,,13.7074,13.716,1850,reverse,13.7074,,14.952,1.0,0.2534,0.5068,0.1475,0.0063,0.0,,,PLAN_ONLY,0
+D6,S05_perpendicular_narrow_aisle,0,0.1,sedan,reverse,rrt_star,1,,,2.123,2.123,70,reverse,2.123,,15.577,1.0,0.2534,0.5068,0.1556,0.0063,0.0,,,PLAN_ONLY,0
+D6,S05_perpendicular_narrow_aisle,0,0.1,sedan,auto,rrt_star,1,,,2.4068,2.407,70,reverse,2.4068,,15.577,1.0,0.2534,0.5068,0.1556,0.0063,0.0,,,PLAN_ONLY,0
+D6,S05_perpendicular_narrow_aisle,0,0.1,sedan,forward,rrt_star,0,TIMEOUT,no connection to the goal after 2407 iterations / 30.1 s (325 tree nodes),30.0582,30.059,325,forward,30.0582,,,,,,,,,,,PLAN_FAIL:TIMEOUT,0
+D6,S05_perpendicular_narrow_aisle,1,0.1,sedan,reverse,rrt_star,1,,,1.4702,1.471,16,reverse,1.4702,,17.671,1.0,0.2534,0.5068,0.1273,0.0063,0.0,,,PLAN_ONLY,0
+D6,S05_perpendicular_narrow_aisle,1,0.1,sedan,auto,rrt_star,1,,,1.5275,1.528,16,reverse,1.5275,,17.671,1.0,0.2534,0.5068,0.1273,0.0063,0.0,,,PLAN_ONLY,0
+D6,S05_perpendicular_narrow_aisle,1,0.1,sedan,forward,rrt_star,1,,,13.8868,13.888,207,forward,13.8868,,17.242,1.0,0.2534,0.5068,0.1271,0.0063,0.0,,,PLAN_ONLY,0
+D6,S05_perpendicular_narrow_aisle,2,0.1,sedan,reverse,rrt_star,1,,,1.9259,1.926,49,reverse,1.9259,,20.956,3.0,0.2534,0.5068,0.112,0.0063,0.0,,,PLAN_ONLY,0
+D6,S05_perpendicular_narrow_aisle,2,0.1,sedan,auto,rrt_star,1,,,1.6684,1.669,49,reverse,1.6684,,20.956,3.0,0.2534,0.5068,0.112,0.0063,0.0,,,PLAN_ONLY,0
+D6,S05_perpendicular_narrow_aisle,2,0.1,sedan,forward,rrt_star,0,TIMEOUT,no connection to the goal after 2269 iterations / 30.1 s (324 tree nodes),30.1112,30.112,324,forward,30.1112,,,,,,,,,,,PLAN_FAIL:TIMEOUT,0
+D6,S05_perpendicular_narrow_aisle,0,0.1,sedan,reverse,state_lattice,0,SEARCH_EXHAUSTED,open list empty: lattice cannot connect start and goal,0.1443,0.179,20,reverse,0.1443,,,,,,,,,,,PLAN_FAIL:SEARCH_EXHAUSTED,0
+D6,S05_perpendicular_narrow_aisle,0,0.1,sedan,forward,state_lattice,0,TIMEOUT,no path within 30.0 s,30.0027,30.035,5854,forward,30.0027,,,,,,,,,,,PLAN_FAIL:TIMEOUT,0
+D6,S05_perpendicular_narrow_aisle,0,0.1,sedan,auto,state_lattice,0,TIMEOUT,reverse search: SEARCH_EXHAUSTED (open list empty: lattice cannot connect start and goal); forward search: TIMEOUT (no path within 29.8 s),30.0035,30.038,6013,forward,30.0035,,,,,,,,,,,PLAN_FAIL:TIMEOUT,0
+D6,S06b_infeasible_maneuver,0,0.1,sedan,reverse,hybrid_astar,0,SEARCH_EXHAUSTED,open list empty: no collision-free maneuver exists at this resolution,0.0183,0.019,1,reverse,0.0183,,,,,,,,,,,PLAN_FAIL:SEARCH_EXHAUSTED,0
+D6,S06b_infeasible_maneuver,0,0.1,sedan,forward,hybrid_astar,0,TIMEOUT,no path within 30.0 s,30.0084,30.023,3996,forward,30.0084,,,,,,,,,,,PLAN_FAIL:TIMEOUT,0
+D6,S06b_infeasible_maneuver,0,0.1,sedan,auto,hybrid_astar,0,TIMEOUT,reverse search: SEARCH_EXHAUSTED; forward search: TIMEOUT,30.0145,30.015,3956,forward,30.0145,,,,,,,,,,,PLAN_FAIL:TIMEOUT,0
+D6,S06b_infeasible_maneuver,0,0.1,sedan,reverse,rrt_star,0,SEARCH_EXHAUSTED,no connection to the goal after 6000 iterations / 2.8 s (1 tree nodes),2.7607,2.761,1,reverse,2.7607,,,,,,,,,,,PLAN_FAIL:SEARCH_EXHAUSTED,0
+D6,S06b_infeasible_maneuver,0,0.1,sedan,forward,rrt_star,0,TIMEOUT,no connection to the goal after 3867 iterations / 30.2 s (250 tree nodes),30.1594,30.16,250,forward,30.1594,,,,,,,,,,,PLAN_FAIL:TIMEOUT,0
+D6,S06b_infeasible_maneuver,0,0.1,sedan,auto,rrt_star,0,TIMEOUT,reverse search: SEARCH_EXHAUSTED; forward search: TIMEOUT,30.0931,30.093,242,forward,30.0931,,,,,,,,,,,PLAN_FAIL:TIMEOUT,0
+D6,S06b_infeasible_maneuver,1,0.1,sedan,reverse,rrt_star,0,SEARCH_EXHAUSTED,no connection to the goal after 6000 iterations / 2.7 s (1 tree nodes),2.689,2.689,1,reverse,2.689,,,,,,,,,,,PLAN_FAIL:SEARCH_EXHAUSTED,0
+D6,S06b_infeasible_maneuver,1,0.1,sedan,forward,rrt_star,0,TIMEOUT,no connection to the goal after 4706 iterations / 30.2 s (273 tree nodes),30.2377,30.238,273,forward,30.2377,,,,,,,,,,,PLAN_FAIL:TIMEOUT,0
+D6,S06b_infeasible_maneuver,1,0.1,sedan,auto,rrt_star,0,TIMEOUT,reverse search: SEARCH_EXHAUSTED; forward search: TIMEOUT,30.0032,30.004,261,forward,30.0032,,,,,,,,,,,PLAN_FAIL:TIMEOUT,0
+D6,S06b_infeasible_maneuver,2,0.1,sedan,reverse,rrt_star,0,SEARCH_EXHAUSTED,no connection to the goal after 6000 iterations / 2.7 s (1 tree nodes),2.6598,2.66,1,reverse,2.6598,,,,,,,,,,,PLAN_FAIL:SEARCH_EXHAUSTED,0
+D6,S06b_infeasible_maneuver,2,0.1,sedan,forward,rrt_star,0,TIMEOUT,no connection to the goal after 3149 iterations / 30.3 s (270 tree nodes),30.2678,30.268,270,forward,30.2678,,,,,,,,,,,PLAN_FAIL:TIMEOUT,0
+D6,S06b_infeasible_maneuver,2,0.1,sedan,auto,rrt_star,0,TIMEOUT,reverse search: SEARCH_EXHAUSTED; forward search: TIMEOUT,30.0952,30.096,273,forward,30.0952,,,,,,,,,,,PLAN_FAIL:TIMEOUT,0
+D6,S06b_infeasible_maneuver,0,0.1,sedan,forward,state_lattice,0,SEARCH_EXHAUSTED,no collision-free connection between the goal pose and the lattice,0.0608,0.092,0,forward,0.0608,,,,,,,,,,,PLAN_FAIL:SEARCH_EXHAUSTED,0
+D6,S06b_infeasible_maneuver,0,0.1,sedan,reverse,state_lattice,0,SEARCH_EXHAUSTED,no collision-free connection between the start pose and the lattice,0.067,0.105,0,reverse,0.067,,,,,,,,,,,PLAN_FAIL:SEARCH_EXHAUSTED,0
+D6,S06b_infeasible_maneuver,0,0.1,sedan,auto,state_lattice,0,SEARCH_EXHAUSTED,reverse search: SEARCH_EXHAUSTED (no collision-free connection between the start pose and the lattice); forward search: SEARCH_EXHAUSTED (no collision-free connection between the goal pose and the lat,0.1347,0.161,0,forward,0.1347,,,,,,,,,,,PLAN_FAIL:SEARCH_EXHAUSTED,0
+D6,S09_van,0,0.1,van,forward,hybrid_astar,1,,,6.297,6.301,806,forward,6.297,,9.019,1.0,0.1858,0.3716,0.1363,0.0046,0.0,,,PLAN_ONLY,0
+D6,S09_van,0,0.1,van,reverse,hybrid_astar,1,,,0.3469,0.347,42,reverse,0.3469,,9.431,1.0,0.1858,0.2713,0.1861,0.0046,0.0,,,PLAN_ONLY,0
+D6,S09_van,0,0.1,van,auto,hybrid_astar,1,,,0.3711,0.372,42,reverse,0.3711,,9.431,1.0,0.1858,0.2713,0.1861,0.0046,0.0,,,PLAN_ONLY,0
+D6,S09_van,0,0.1,van,reverse,rrt_star,1,,,1.4518,1.452,54,reverse,1.4518,,9.36,1.0,0.1858,0.3716,0.148,0.0046,0.0,,,PLAN_ONLY,0
+D6,S09_van,0,0.1,van,auto,rrt_star,1,,,1.4571,1.458,54,reverse,1.4571,,9.36,1.0,0.1858,0.3716,0.148,0.0046,0.0,,,PLAN_ONLY,0
+D6,S09_van,0,0.1,van,forward,rrt_star,1,,,14.0803,14.081,170,forward,14.0803,,9.366,1.0,0.1858,0.3716,0.1347,0.0046,0.0,,,PLAN_ONLY,0
+D6,S09_van,1,0.1,van,reverse,rrt_star,1,,,1.1608,1.161,41,reverse,1.1608,,9.302,1.0,0.1858,0.3716,0.1545,0.0046,0.0,,,PLAN_ONLY,0
+D6,S09_van,1,0.1,van,auto,rrt_star,1,,,1.1373,1.138,41,reverse,1.1373,,9.302,1.0,0.1858,0.3716,0.1545,0.0046,0.0,,,PLAN_ONLY,0
+D6,S09_van,1,0.1,van,forward,rrt_star,1,,,11.5729,11.574,133,forward,11.5729,,9.177,1.0,0.1858,0.3716,0.1631,0.0046,0.0,,,PLAN_ONLY,0
+D6,S09_van,2,0.1,van,forward,rrt_star,1,,,3.0424,3.043,56,forward,3.0424,,9.504,1.0,0.1858,0.3716,0.125,0.0046,0.0,,,PLAN_ONLY,0
+D6,S09_van,2,0.1,van,reverse,rrt_star,1,,,1.4341,1.434,57,reverse,1.4341,,9.496,1.0,0.1858,0.3716,0.1317,0.0046,0.0,,,PLAN_ONLY,0
+D6,S09_van,2,0.1,van,auto,rrt_star,1,,,1.1618,1.162,57,reverse,1.1618,,9.496,1.0,0.1858,0.3716,0.1317,0.0046,0.0,,,PLAN_ONLY,0
+D6,S09_van,0,0.1,van,reverse,state_lattice,0,SEARCH_EXHAUSTED,open list empty: lattice cannot connect start and goal,0.1764,0.231,14,reverse,0.1764,,,,,,,,,,,PLAN_FAIL:SEARCH_EXHAUSTED,0
+D6,S09_van,0,0.1,van,forward,state_lattice,0,SEARCH_EXHAUSTED,open list empty: lattice cannot connect start and goal,11.2212,11.256,2089,forward,11.2212,,,,,,,,,,,PLAN_FAIL:SEARCH_EXHAUSTED,0
+D6,S09_van,0,0.1,van,auto,state_lattice,0,SEARCH_EXHAUSTED,reverse search: SEARCH_EXHAUSTED (open list empty: lattice cannot connect start and goal); forward search: SEARCH_EXHAUSTED (open list empty: lattice cannot connect start and goal),10.9312,10.952,2103,forward,10.9312,,,,,,,,,,,PLAN_FAIL:SEARCH_EXHAUSTED,0

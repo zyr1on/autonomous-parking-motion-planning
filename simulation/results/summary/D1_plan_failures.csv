@@ -1,0 +1,14 @@
+scenario,planner,plan_reason,count
+S02_parallel_tight,rrt_star,SEARCH_EXHAUSTED,5
+S02_parallel_tight,state_lattice,SEARCH_EXHAUSTED,1
+S03b_perpendicular_forward,state_lattice,TIMEOUT,1
+S05_perpendicular_narrow_aisle,state_lattice,TIMEOUT,1
+S06_impossible_short_gap,hybrid_astar,GOAL_IN_COLLISION,1
+S06_impossible_short_gap,rrt_star,GOAL_IN_COLLISION,5
+S06_impossible_short_gap,state_lattice,GOAL_IN_COLLISION,1
+S06_impossible_short_gap,trajopt,GOAL_IN_COLLISION,1
+S06b_infeasible_maneuver,hybrid_astar,TIMEOUT,1
+S06b_infeasible_maneuver,rrt_star,TIMEOUT,5
+S06b_infeasible_maneuver,state_lattice,SEARCH_EXHAUSTED,1
+S06b_infeasible_maneuver,trajopt,OPT_NO_WARMSTART,1
+S09_van,state_lattice,SEARCH_EXHAUSTED,1

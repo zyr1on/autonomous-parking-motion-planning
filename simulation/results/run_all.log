@@ -1,0 +1,68 @@
+[D1] 96 tasks on 8 workers ...
+  10/96 tasks, 14 s
+  20/96 tasks, 35 s
+  30/96 tasks, 48 s
+  40/96 tasks, 59 s
+  50/96 tasks, 72 s
+  60/96 tasks, 84 s
+  70/96 tasks, 92 s
+  80/96 tasks, 95 s
+  90/96 tasks, 125 s
+  96/96 tasks, 132 s
+[D1] done: 593 rows, 0 errors, 132.2 s
+[D3] 14 tasks on 8 workers ...
+  10/14 tasks, 31 s
+  14/14 tasks, 76 s
+[D3] done: 274 rows, 0 errors, 75.9 s
+[D4] 132 tasks on 8 workers ...
+  10/132 tasks, 31 s
+  20/132 tasks, 77 s
+  30/132 tasks, 90 s
+  40/132 tasks, 95 s
+  50/132 tasks, 104 s
+  60/132 tasks, 114 s
+  70/132 tasks, 119 s
+  80/132 tasks, 150 s
+  90/132 tasks, 168 s
+  100/132 tasks, 179 s
+  110/132 tasks, 189 s
+  120/132 tasks, 198 s
+  130/132 tasks, 209 s
+  132/132 tasks, 210 s
+[D4] done: 417 rows, 0 errors, 209.9 s
+[D5] 8 tasks on 8 workers ...
+  8/8 tasks, 123 s
+[D5] done: 856 rows, 0 errors, 122.7 s
+[D6] 105 tasks on 8 workers ...
+  10/105 tasks, 2 s
+  20/105 tasks, 5 s
+  30/105 tasks, 24 s
+  40/105 tasks, 32 s
+  50/105 tasks, 45 s
+  60/105 tasks, 62 s
+  70/105 tasks, 77 s
+  80/105 tasks, 88 s
+  90/105 tasks, 91 s
+  100/105 tasks, 121 s
+  105/105 tasks, 129 s
+[D6] done: 105 rows, 0 errors, 128.6 s
+[D7] 18 tasks on 8 workers ...
+  10/18 tasks, 50 s
+  18/18 tasks, 135 s
+[D7] done: 90 rows, 0 errors, 135.3 s
+[D9] 32 tasks on 8 workers ...
+  10/32 tasks, 8 s
+  20/32 tasks, 20 s
+  30/32 tasks, 48 s
+  32/32 tasks, 61 s
+[D9] done: 110 rows, 0 errors, 60.9 s
+[D10] 80 tasks on 8 workers ...
+  10/80 tasks, 7 s
+  20/80 tasks, 18 s
+  30/80 tasks, 30 s
+  40/80 tasks, 40 s
+  50/80 tasks, 55 s
+  60/80 tasks, 63 s
+  70/80 tasks, 74 s
+  80/80 tasks, 90 s
+[D10] done: 251 rows, 0 errors, 90.4 s

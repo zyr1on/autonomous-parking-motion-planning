@@ -1,0 +1,285 @@
+scenario,planner,seed,controller,kin,dyn,class
+S01_parallel_easy,hybrid_astar,0,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S01_parallel_easy,hybrid_astar,0,mpc,1,0,kinematikte başarılı / dinamikte başarısız
+S01_parallel_easy,hybrid_astar,0,pure_pursuit,1,1,iki modelde başarılı
+S01_parallel_easy,hybrid_astar,0,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S01_parallel_easy,rrt_star,0,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S01_parallel_easy,rrt_star,0,mpc,1,0,kinematikte başarılı / dinamikte başarısız
+S01_parallel_easy,rrt_star,0,pure_pursuit,0,0,iki modelde başarısız
+S01_parallel_easy,rrt_star,0,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S01_parallel_easy,rrt_star,1,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S01_parallel_easy,rrt_star,1,mpc,0,0,iki modelde başarısız
+S01_parallel_easy,rrt_star,1,pure_pursuit,0,0,iki modelde başarısız
+S01_parallel_easy,rrt_star,1,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S01_parallel_easy,rrt_star,2,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S01_parallel_easy,rrt_star,2,mpc,1,0,kinematikte başarılı / dinamikte başarısız
+S01_parallel_easy,rrt_star,2,pure_pursuit,0,0,iki modelde başarısız
+S01_parallel_easy,rrt_star,2,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S01_parallel_easy,rrt_star,3,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S01_parallel_easy,rrt_star,3,mpc,0,0,iki modelde başarısız
+S01_parallel_easy,rrt_star,3,pure_pursuit,0,0,iki modelde başarısız
+S01_parallel_easy,rrt_star,3,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S01_parallel_easy,rrt_star,4,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S01_parallel_easy,rrt_star,4,mpc,1,0,kinematikte başarılı / dinamikte başarısız
+S01_parallel_easy,rrt_star,4,pure_pursuit,0,0,iki modelde başarısız
+S01_parallel_easy,rrt_star,4,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S01_parallel_easy,state_lattice,0,lqr,1,1,iki modelde başarılı
+S01_parallel_easy,state_lattice,0,mpc,1,1,iki modelde başarılı
+S01_parallel_easy,state_lattice,0,pure_pursuit,1,0,kinematikte başarılı / dinamikte başarısız
+S01_parallel_easy,state_lattice,0,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S01_parallel_easy,trajopt,0,lqr,1,1,iki modelde başarılı
+S01_parallel_easy,trajopt,0,mpc,1,1,iki modelde başarılı
+S01_parallel_easy,trajopt,0,pure_pursuit,1,1,iki modelde başarılı
+S01_parallel_easy,trajopt,0,stanley,1,1,iki modelde başarılı
+S02_parallel_tight,hybrid_astar,0,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S02_parallel_tight,hybrid_astar,0,mpc,0,0,iki modelde başarısız
+S02_parallel_tight,hybrid_astar,0,pure_pursuit,1,0,kinematikte başarılı / dinamikte başarısız
+S02_parallel_tight,hybrid_astar,0,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S02_parallel_tight,trajopt,0,lqr,1,1,iki modelde başarılı
+S02_parallel_tight,trajopt,0,mpc,1,1,iki modelde başarılı
+S02_parallel_tight,trajopt,0,pure_pursuit,0,0,iki modelde başarısız
+S02_parallel_tight,trajopt,0,stanley,1,1,iki modelde başarılı
+S03_perpendicular_reverse,hybrid_astar,0,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S03_perpendicular_reverse,hybrid_astar,0,mpc,0,0,iki modelde başarısız
+S03_perpendicular_reverse,hybrid_astar,0,pure_pursuit,0,0,iki modelde başarısız
+S03_perpendicular_reverse,hybrid_astar,0,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S03_perpendicular_reverse,rrt_star,0,lqr,0,0,iki modelde başarısız
+S03_perpendicular_reverse,rrt_star,0,mpc,0,0,iki modelde başarısız
+S03_perpendicular_reverse,rrt_star,0,pure_pursuit,0,0,iki modelde başarısız
+S03_perpendicular_reverse,rrt_star,0,stanley,0,0,iki modelde başarısız
+S03_perpendicular_reverse,rrt_star,1,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S03_perpendicular_reverse,rrt_star,1,mpc,0,0,iki modelde başarısız
+S03_perpendicular_reverse,rrt_star,1,pure_pursuit,1,0,kinematikte başarılı / dinamikte başarısız
+S03_perpendicular_reverse,rrt_star,1,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S03_perpendicular_reverse,rrt_star,2,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S03_perpendicular_reverse,rrt_star,2,mpc,0,0,iki modelde başarısız
+S03_perpendicular_reverse,rrt_star,2,pure_pursuit,0,0,iki modelde başarısız
+S03_perpendicular_reverse,rrt_star,2,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S03_perpendicular_reverse,rrt_star,3,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S03_perpendicular_reverse,rrt_star,3,mpc,0,0,iki modelde başarısız
+S03_perpendicular_reverse,rrt_star,3,pure_pursuit,1,0,kinematikte başarılı / dinamikte başarısız
+S03_perpendicular_reverse,rrt_star,3,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S03_perpendicular_reverse,rrt_star,4,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S03_perpendicular_reverse,rrt_star,4,mpc,1,0,kinematikte başarılı / dinamikte başarısız
+S03_perpendicular_reverse,rrt_star,4,pure_pursuit,1,1,iki modelde başarılı
+S03_perpendicular_reverse,rrt_star,4,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S03_perpendicular_reverse,state_lattice,0,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S03_perpendicular_reverse,state_lattice,0,mpc,1,0,kinematikte başarılı / dinamikte başarısız
+S03_perpendicular_reverse,state_lattice,0,pure_pursuit,1,0,kinematikte başarılı / dinamikte başarısız
+S03_perpendicular_reverse,state_lattice,0,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S03_perpendicular_reverse,trajopt,0,lqr,1,1,iki modelde başarılı
+S03_perpendicular_reverse,trajopt,0,mpc,1,0,kinematikte başarılı / dinamikte başarısız
+S03_perpendicular_reverse,trajopt,0,pure_pursuit,1,1,iki modelde başarılı
+S03_perpendicular_reverse,trajopt,0,stanley,1,1,iki modelde başarılı
+S03b_perpendicular_forward,hybrid_astar,0,lqr,0,0,iki modelde başarısız
+S03b_perpendicular_forward,hybrid_astar,0,mpc,0,0,iki modelde başarısız
+S03b_perpendicular_forward,hybrid_astar,0,pure_pursuit,0,0,iki modelde başarısız
+S03b_perpendicular_forward,hybrid_astar,0,stanley,0,0,iki modelde başarısız
+S03b_perpendicular_forward,rrt_star,0,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S03b_perpendicular_forward,rrt_star,0,mpc,0,0,iki modelde başarısız
+S03b_perpendicular_forward,rrt_star,0,pure_pursuit,1,0,kinematikte başarılı / dinamikte başarısız
+S03b_perpendicular_forward,rrt_star,0,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S03b_perpendicular_forward,rrt_star,1,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S03b_perpendicular_forward,rrt_star,1,mpc,0,0,iki modelde başarısız
+S03b_perpendicular_forward,rrt_star,1,pure_pursuit,0,0,iki modelde başarısız
+S03b_perpendicular_forward,rrt_star,1,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S03b_perpendicular_forward,rrt_star,2,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S03b_perpendicular_forward,rrt_star,2,mpc,0,0,iki modelde başarısız
+S03b_perpendicular_forward,rrt_star,2,pure_pursuit,1,0,kinematikte başarılı / dinamikte başarısız
+S03b_perpendicular_forward,rrt_star,2,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S03b_perpendicular_forward,rrt_star,3,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S03b_perpendicular_forward,rrt_star,3,mpc,0,0,iki modelde başarısız
+S03b_perpendicular_forward,rrt_star,3,pure_pursuit,1,0,kinematikte başarılı / dinamikte başarısız
+S03b_perpendicular_forward,rrt_star,3,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S03b_perpendicular_forward,rrt_star,4,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S03b_perpendicular_forward,rrt_star,4,mpc,0,0,iki modelde başarısız
+S03b_perpendicular_forward,rrt_star,4,pure_pursuit,0,0,iki modelde başarısız
+S03b_perpendicular_forward,rrt_star,4,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S03b_perpendicular_forward,trajopt,0,lqr,1,1,iki modelde başarılı
+S03b_perpendicular_forward,trajopt,0,mpc,1,0,kinematikte başarılı / dinamikte başarısız
+S03b_perpendicular_forward,trajopt,0,pure_pursuit,1,1,iki modelde başarılı
+S03b_perpendicular_forward,trajopt,0,stanley,1,1,iki modelde başarılı
+S04_angled_45,hybrid_astar,0,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S04_angled_45,hybrid_astar,0,mpc,1,1,iki modelde başarılı
+S04_angled_45,hybrid_astar,0,pure_pursuit,1,1,iki modelde başarılı
+S04_angled_45,hybrid_astar,0,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S04_angled_45,rrt_star,0,lqr,1,1,iki modelde başarılı
+S04_angled_45,rrt_star,0,mpc,1,1,iki modelde başarılı
+S04_angled_45,rrt_star,0,pure_pursuit,1,1,iki modelde başarılı
+S04_angled_45,rrt_star,0,stanley,1,1,iki modelde başarılı
+S04_angled_45,rrt_star,1,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S04_angled_45,rrt_star,1,mpc,0,0,iki modelde başarısız
+S04_angled_45,rrt_star,1,pure_pursuit,0,0,iki modelde başarısız
+S04_angled_45,rrt_star,1,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S04_angled_45,rrt_star,2,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S04_angled_45,rrt_star,2,mpc,1,0,kinematikte başarılı / dinamikte başarısız
+S04_angled_45,rrt_star,2,pure_pursuit,0,0,iki modelde başarısız
+S04_angled_45,rrt_star,2,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S04_angled_45,rrt_star,3,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S04_angled_45,rrt_star,3,mpc,0,0,iki modelde başarısız
+S04_angled_45,rrt_star,3,pure_pursuit,0,0,iki modelde başarısız
+S04_angled_45,rrt_star,3,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S04_angled_45,rrt_star,4,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S04_angled_45,rrt_star,4,mpc,0,0,iki modelde başarısız
+S04_angled_45,rrt_star,4,pure_pursuit,0,0,iki modelde başarısız
+S04_angled_45,rrt_star,4,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S04_angled_45,state_lattice,0,lqr,0,0,iki modelde başarısız
+S04_angled_45,state_lattice,0,mpc,0,0,iki modelde başarısız
+S04_angled_45,state_lattice,0,pure_pursuit,0,0,iki modelde başarısız
+S04_angled_45,state_lattice,0,stanley,0,0,iki modelde başarısız
+S04_angled_45,trajopt,0,lqr,1,1,iki modelde başarılı
+S04_angled_45,trajopt,0,mpc,1,1,iki modelde başarılı
+S04_angled_45,trajopt,0,pure_pursuit,1,1,iki modelde başarılı
+S04_angled_45,trajopt,0,stanley,1,1,iki modelde başarılı
+S04b_angled_60,hybrid_astar,0,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S04b_angled_60,hybrid_astar,0,mpc,1,0,kinematikte başarılı / dinamikte başarısız
+S04b_angled_60,hybrid_astar,0,pure_pursuit,1,1,iki modelde başarılı
+S04b_angled_60,hybrid_astar,0,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S04b_angled_60,rrt_star,0,lqr,1,1,iki modelde başarılı
+S04b_angled_60,rrt_star,0,mpc,1,0,kinematikte başarılı / dinamikte başarısız
+S04b_angled_60,rrt_star,0,pure_pursuit,1,1,iki modelde başarılı
+S04b_angled_60,rrt_star,0,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S04b_angled_60,rrt_star,1,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S04b_angled_60,rrt_star,1,mpc,0,0,iki modelde başarısız
+S04b_angled_60,rrt_star,1,pure_pursuit,1,0,kinematikte başarılı / dinamikte başarısız
+S04b_angled_60,rrt_star,1,stanley,1,1,iki modelde başarılı
+S04b_angled_60,rrt_star,2,lqr,1,1,iki modelde başarılı
+S04b_angled_60,rrt_star,2,mpc,1,1,iki modelde başarılı
+S04b_angled_60,rrt_star,2,pure_pursuit,1,1,iki modelde başarılı
+S04b_angled_60,rrt_star,2,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S04b_angled_60,rrt_star,3,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S04b_angled_60,rrt_star,3,mpc,1,0,kinematikte başarılı / dinamikte başarısız
+S04b_angled_60,rrt_star,3,pure_pursuit,1,1,iki modelde başarılı
+S04b_angled_60,rrt_star,3,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S04b_angled_60,rrt_star,4,lqr,1,1,iki modelde başarılı
+S04b_angled_60,rrt_star,4,mpc,1,0,kinematikte başarılı / dinamikte başarısız
+S04b_angled_60,rrt_star,4,pure_pursuit,1,0,kinematikte başarılı / dinamikte başarısız
+S04b_angled_60,rrt_star,4,stanley,1,1,iki modelde başarılı
+S04b_angled_60,state_lattice,0,lqr,0,0,iki modelde başarısız
+S04b_angled_60,state_lattice,0,mpc,0,0,iki modelde başarısız
+S04b_angled_60,state_lattice,0,pure_pursuit,0,1,kinematikte başarısız / dinamikte başarılı
+S04b_angled_60,state_lattice,0,stanley,0,0,iki modelde başarısız
+S04b_angled_60,trajopt,0,lqr,1,1,iki modelde başarılı
+S04b_angled_60,trajopt,0,mpc,1,1,iki modelde başarılı
+S04b_angled_60,trajopt,0,pure_pursuit,1,1,iki modelde başarılı
+S04b_angled_60,trajopt,0,stanley,1,1,iki modelde başarılı
+S05_perpendicular_narrow_aisle,hybrid_astar,0,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S05_perpendicular_narrow_aisle,hybrid_astar,0,mpc,0,0,iki modelde başarısız
+S05_perpendicular_narrow_aisle,hybrid_astar,0,pure_pursuit,0,0,iki modelde başarısız
+S05_perpendicular_narrow_aisle,hybrid_astar,0,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S05_perpendicular_narrow_aisle,rrt_star,0,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S05_perpendicular_narrow_aisle,rrt_star,0,mpc,0,0,iki modelde başarısız
+S05_perpendicular_narrow_aisle,rrt_star,0,pure_pursuit,0,0,iki modelde başarısız
+S05_perpendicular_narrow_aisle,rrt_star,0,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S05_perpendicular_narrow_aisle,rrt_star,1,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S05_perpendicular_narrow_aisle,rrt_star,1,mpc,0,0,iki modelde başarısız
+S05_perpendicular_narrow_aisle,rrt_star,1,pure_pursuit,0,0,iki modelde başarısız
+S05_perpendicular_narrow_aisle,rrt_star,1,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S05_perpendicular_narrow_aisle,rrt_star,2,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S05_perpendicular_narrow_aisle,rrt_star,2,mpc,0,0,iki modelde başarısız
+S05_perpendicular_narrow_aisle,rrt_star,2,pure_pursuit,1,0,kinematikte başarılı / dinamikte başarısız
+S05_perpendicular_narrow_aisle,rrt_star,2,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S05_perpendicular_narrow_aisle,rrt_star,3,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S05_perpendicular_narrow_aisle,rrt_star,3,mpc,1,0,kinematikte başarılı / dinamikte başarısız
+S05_perpendicular_narrow_aisle,rrt_star,3,pure_pursuit,1,1,iki modelde başarılı
+S05_perpendicular_narrow_aisle,rrt_star,3,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S05_perpendicular_narrow_aisle,rrt_star,4,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S05_perpendicular_narrow_aisle,rrt_star,4,mpc,0,0,iki modelde başarısız
+S05_perpendicular_narrow_aisle,rrt_star,4,pure_pursuit,0,0,iki modelde başarısız
+S05_perpendicular_narrow_aisle,rrt_star,4,stanley,0,0,iki modelde başarısız
+S05_perpendicular_narrow_aisle,trajopt,0,lqr,1,1,iki modelde başarılı
+S05_perpendicular_narrow_aisle,trajopt,0,mpc,1,1,iki modelde başarılı
+S05_perpendicular_narrow_aisle,trajopt,0,pure_pursuit,1,1,iki modelde başarılı
+S05_perpendicular_narrow_aisle,trajopt,0,stanley,1,1,iki modelde başarılı
+S09_van,hybrid_astar,0,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S09_van,hybrid_astar,0,mpc,1,0,kinematikte başarılı / dinamikte başarısız
+S09_van,hybrid_astar,0,pure_pursuit,1,1,iki modelde başarılı
+S09_van,hybrid_astar,0,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S09_van,rrt_star,0,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S09_van,rrt_star,0,mpc,0,0,iki modelde başarısız
+S09_van,rrt_star,0,pure_pursuit,1,0,kinematikte başarılı / dinamikte başarısız
+S09_van,rrt_star,0,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S09_van,rrt_star,1,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S09_van,rrt_star,1,mpc,0,0,iki modelde başarısız
+S09_van,rrt_star,1,pure_pursuit,1,0,kinematikte başarılı / dinamikte başarısız
+S09_van,rrt_star,1,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S09_van,rrt_star,2,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S09_van,rrt_star,2,mpc,0,0,iki modelde başarısız
+S09_van,rrt_star,2,pure_pursuit,1,0,kinematikte başarılı / dinamikte başarısız
+S09_van,rrt_star,2,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S09_van,rrt_star,3,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S09_van,rrt_star,3,mpc,0,0,iki modelde başarısız
+S09_van,rrt_star,3,pure_pursuit,1,0,kinematikte başarılı / dinamikte başarısız
+S09_van,rrt_star,3,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S09_van,rrt_star,4,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S09_van,rrt_star,4,mpc,1,0,kinematikte başarılı / dinamikte başarısız
+S09_van,rrt_star,4,pure_pursuit,1,0,kinematikte başarılı / dinamikte başarısız
+S09_van,rrt_star,4,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S09_van,trajopt,0,lqr,1,1,iki modelde başarılı
+S09_van,trajopt,0,mpc,1,1,iki modelde başarılı
+S09_van,trajopt,0,pure_pursuit,1,1,iki modelde başarılı
+S09_van,trajopt,0,stanley,1,1,iki modelde başarılı
+S09b_compact,hybrid_astar,0,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S09b_compact,hybrid_astar,0,mpc,1,0,kinematikte başarılı / dinamikte başarısız
+S09b_compact,hybrid_astar,0,pure_pursuit,0,1,kinematikte başarısız / dinamikte başarılı
+S09b_compact,hybrid_astar,0,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S09b_compact,rrt_star,0,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S09b_compact,rrt_star,0,mpc,1,0,kinematikte başarılı / dinamikte başarısız
+S09b_compact,rrt_star,0,pure_pursuit,0,1,kinematikte başarısız / dinamikte başarılı
+S09b_compact,rrt_star,0,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S09b_compact,rrt_star,1,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S09b_compact,rrt_star,1,mpc,1,0,kinematikte başarılı / dinamikte başarısız
+S09b_compact,rrt_star,1,pure_pursuit,0,1,kinematikte başarısız / dinamikte başarılı
+S09b_compact,rrt_star,1,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S09b_compact,rrt_star,2,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S09b_compact,rrt_star,2,mpc,1,0,kinematikte başarılı / dinamikte başarısız
+S09b_compact,rrt_star,2,pure_pursuit,0,1,kinematikte başarısız / dinamikte başarılı
+S09b_compact,rrt_star,2,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S09b_compact,rrt_star,3,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S09b_compact,rrt_star,3,mpc,1,0,kinematikte başarılı / dinamikte başarısız
+S09b_compact,rrt_star,3,pure_pursuit,0,1,kinematikte başarısız / dinamikte başarılı
+S09b_compact,rrt_star,3,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S09b_compact,rrt_star,4,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S09b_compact,rrt_star,4,mpc,1,0,kinematikte başarılı / dinamikte başarısız
+S09b_compact,rrt_star,4,pure_pursuit,0,1,kinematikte başarısız / dinamikte başarılı
+S09b_compact,rrt_star,4,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S09b_compact,state_lattice,0,lqr,0,0,iki modelde başarısız
+S09b_compact,state_lattice,0,mpc,0,0,iki modelde başarısız
+S09b_compact,state_lattice,0,pure_pursuit,0,0,iki modelde başarısız
+S09b_compact,state_lattice,0,stanley,0,0,iki modelde başarısız
+S09b_compact,trajopt,0,lqr,1,1,iki modelde başarılı
+S09b_compact,trajopt,0,mpc,1,1,iki modelde başarılı
+S09b_compact,trajopt,0,pure_pursuit,0,1,kinematikte başarısız / dinamikte başarılı
+S09b_compact,trajopt,0,stanley,1,1,iki modelde başarılı
+S12_goal_shift,hybrid_astar,0,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S12_goal_shift,hybrid_astar,0,mpc,0,0,iki modelde başarısız
+S12_goal_shift,hybrid_astar,0,pure_pursuit,0,0,iki modelde başarısız
+S12_goal_shift,hybrid_astar,0,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S12_goal_shift,rrt_star,0,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S12_goal_shift,rrt_star,0,mpc,0,0,iki modelde başarısız
+S12_goal_shift,rrt_star,0,pure_pursuit,0,0,iki modelde başarısız
+S12_goal_shift,rrt_star,0,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S12_goal_shift,rrt_star,1,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S12_goal_shift,rrt_star,1,mpc,0,0,iki modelde başarısız
+S12_goal_shift,rrt_star,1,pure_pursuit,1,0,kinematikte başarılı / dinamikte başarısız
+S12_goal_shift,rrt_star,1,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S12_goal_shift,rrt_star,2,lqr,0,0,iki modelde başarısız
+S12_goal_shift,rrt_star,2,mpc,0,0,iki modelde başarısız
+S12_goal_shift,rrt_star,2,pure_pursuit,0,0,iki modelde başarısız
+S12_goal_shift,rrt_star,2,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S12_goal_shift,rrt_star,3,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S12_goal_shift,rrt_star,3,mpc,0,0,iki modelde başarısız
+S12_goal_shift,rrt_star,3,pure_pursuit,1,0,kinematikte başarılı / dinamikte başarısız
+S12_goal_shift,rrt_star,3,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S12_goal_shift,rrt_star,4,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S12_goal_shift,rrt_star,4,mpc,0,0,iki modelde başarısız
+S12_goal_shift,rrt_star,4,pure_pursuit,0,0,iki modelde başarısız
+S12_goal_shift,rrt_star,4,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S12_goal_shift,state_lattice,0,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S12_goal_shift,state_lattice,0,mpc,0,0,iki modelde başarısız
+S12_goal_shift,state_lattice,0,pure_pursuit,1,0,kinematikte başarılı / dinamikte başarısız
+S12_goal_shift,state_lattice,0,stanley,1,0,kinematikte başarılı / dinamikte başarısız
+S12_goal_shift,trajopt,0,lqr,1,1,iki modelde başarılı
+S12_goal_shift,trajopt,0,mpc,1,0,kinematikte başarılı / dinamikte başarısız
+S12_goal_shift,trajopt,0,pure_pursuit,1,0,kinematikte başarılı / dinamikte başarısız
+S12_goal_shift,trajopt,0,stanley,1,1,iki modelde başarılı

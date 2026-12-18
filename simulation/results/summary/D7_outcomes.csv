@@ -1,0 +1,11 @@
+mode,outcome,count
+dinamik,COLLISION_DURING_EXECUTION,17
+dinamik,PLAN_INVALIDATED,12
+dinamik,SUCCESS,3
+dinamik,TRACKING_DIVERGED,4
+kinematik,COLLISION_DURING_EXECUTION,13
+kinematik,PLAN_INVALIDATED,14
+kinematik,SUCCESS,8
+kinematik,TRACKING_DIVERGED,1
+yeniden planlama kapalı,COLLISION_DURING_EXECUTION,3
+yeniden planlama kapalı,PLAN_INVALIDATED,15

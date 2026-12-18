@@ -1,0 +1,5 @@
+planner,plan_success,n,plan_time_s,n_cusps
+hybrid_astar,0.95,20,0.40645,1.0
+state_lattice,0.0,20,17.2852,
+rrt_star,0.95,20,1.60055,2.3157894736842106
+trajopt,0.95,20,6.925549999999999,1.0

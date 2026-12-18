@@ -40,7 +40,7 @@ SECTIONS = {
 
 # Crossref records with incomplete/misspelled author lists (checked against the publisher page)
 AUTHOR_FIX = {"lamiraux2001smooth": ["F. Lamiraux", "J.-P. Laumond"],
-              "lozano1983spatial": ["T. Lozano-P{\\'e}rez"]}
+              "lozano1983spatial": ["T. Lozano-Pérez"]}
 
 
 def _bib_escape(s: str) -> str:
