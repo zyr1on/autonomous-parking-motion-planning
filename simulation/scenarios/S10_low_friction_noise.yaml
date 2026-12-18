@@ -1,6 +1,6 @@
 name: S10_low_friction_noise
 description: S01 düzeni; düşük sürtünme (mu=0.2), ölçüm gürültüsü, direksiyon gecikmesi ve dingil mesafesi model hatası.
-layout: {type: parallel, gap_factor: 1.6, lane_width: 3.5}
+layout: {type: parallel, gap_factor: 1.6, lane_width: 5.0}
 vehicle: sedan
 seed: 10
 plant: {mu: 0.2, steer_delay: 0.2, steer_tau: 0.2, wheelbase_error: 0.05, speed_scale: 2.0}

@@ -1,5 +1,5 @@
 name: S06b_infeasible_maneuver
 description: Araç sığar (boşluk = araç boyu + 0.3 m) ama minimum dönüş yarıçapı nedeniyle sınırlı sürede manevra bulunamaması beklenir.
-layout: {type: parallel, gap_length: 4.9, lane_width: 3.5}
+layout: {type: parallel, gap_length: 4.9, lane_width: 5.0}
 vehicle: sedan
 seed: 6

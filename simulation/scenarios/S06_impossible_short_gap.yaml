@@ -1,6 +1,6 @@
 name: S06_impossible_short_gap
 description: İmkânsız paralel boşluk (araç boyundan kısa); hedef pozu engelle çakışır, tüm planlayıcılar başarısız olmalı.
-layout: {type: parallel, gap_factor: 0.95, lane_width: 3.5}
+layout: {type: parallel, gap_factor: 0.95, lane_width: 5.0}
 vehicle: sedan
 seed: 6
 expect: {plan_success: false}

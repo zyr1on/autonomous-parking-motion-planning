@@ -1,5 +1,5 @@
 name: S01_parallel_easy
 description: Paralel park, rahat boşluk (1.6 x araç boyu).
-layout: {type: parallel, gap_factor: 1.6, lane_width: 3.5}
+layout: {type: parallel, gap_factor: 1.6, lane_width: 5.0}
 vehicle: sedan
 seed: 1

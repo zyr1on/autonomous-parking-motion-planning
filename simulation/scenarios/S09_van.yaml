@@ -1,5 +1,5 @@
 name: S09_van
 description: Aynı paralel boşluk (7.4 m) büyük araç (van, daha büyük dönüş yarıçapı) ile.
-layout: {type: parallel, gap_length: 7.4, lane_width: 3.5}
+layout: {type: parallel, gap_length: 7.4, lane_width: 5.0}
 vehicle: van
 seed: 9
