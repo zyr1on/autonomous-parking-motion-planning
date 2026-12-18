@@ -8,12 +8,13 @@ The full plan, requirement traceability and phase acceptance criteria live in `d
 
 ## Folder layout (FIXED — do not rename/move/delete top-level folders)
 - `src/autopark/` — Python package (geometry, vehicle, collision, planners, controllers, sim, experiments, viz, report)
-- `simulation/` — run scripts, `scenarios/*.yaml`, `viewer3d/` (Three.js), `results/` (experiment CSV/JSON)
+- `simulation/` — run scripts, `scenarios/*.yaml`, `viewer3d/` (Three.js)
+- `results/` — experiment CSV/JSON, summary tables, test reports (required by the course template)
 - `docs/` — `PLAN.md`, traceability, generated report (`docs/report/`)
 - `references/` — `references.md`, `references.bib`, `source_map.md`, `pdf/` (git-ignored)
 - `assets/` — generated figures and media
 - `tests/` — pytest suite (approved by the user); `tests/dev/` holds optional cross-checks
-- `CV/` — team CVs, never touch
+- `cv/` — team CVs (renamed from `CV/` to match the course template), never edit the CVs
 New top-level folders require justification and user approval first.
 
 ## Language rules
@@ -29,8 +30,8 @@ pip install -r requirements.txt
 pytest                                                   # all tests
 python -m autopark.sim                                  # live 2D simulation (GUI)
 python -m autopark.sim --scenario S02 --headless --gif x.gif --html3d x.html
-python -m autopark.experiments run --all                 # experiments -> simulation/results/ (~20 min, 8 workers)
-python -m autopark.experiments figures                   # assets/figures + simulation/results/summary
+python -m autopark.experiments run --all                 # experiments -> results/ (~20 min, 8 workers)
+python -m autopark.experiments figures                   # assets/figures + results/summary
 python -m autopark.experiments.tuning                    # controller tuning T0 (equal budget)
 python -m autopark.report build                          # report md -> docx (OMML) + pdf (Typst), README results block
 python -m autopark.report refs                           # re-verify references (Crossref) and rebuild bib/md
@@ -43,7 +44,7 @@ Running the experiment runner and a heavy job at the same time can exhaust memor
 - Planners only use `vehicle.kinematic`; execution only uses `vehicle.plant` (enforced by a test).
 - Every planner/controller returns structured results with a failure reason from the taxonomy in PLAN.md §6.3.
 - All randomness through `numpy.random.default_rng(seed)`; seeds come from scenario/experiment config.
-- Report numbers, tables and figures are generated from `simulation/results/` only — never typed by hand.
+- Report numbers, tables and figures are generated from `results/` only — never typed by hand.
 - Each phase ends with tests run and acceptance criteria checked.
 
 ## Do NOT
@@ -53,5 +54,5 @@ Running the experiment runner and a heavy job at the same time can exhaust memor
 - Copy code from PythonRobotics (use it only for comparison/verification, with attribution).
 - Hide failures: log them with reasons and report them.
 - Mention Claude in commits (no `Co-Authored-By`, no "Generated with" lines). Commit under the configured git user.
-- Write report numbers by hand: results text lives in `src/autopark/report/results.py` and reads `simulation/results/summary/`.
+- Write report numbers by hand: results text lives in `src/autopark/report/results.py` and reads `results/summary/`.
 - Push to the remote without the user's explicit approval.

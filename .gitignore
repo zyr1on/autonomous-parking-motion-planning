@@ -8,6 +8,6 @@ htmlcov/
 # Reference PDFs are copyrighted; kept locally only
 references/pdf/*.pdf
 # Large raw per-run traces (summaries/CSVs are kept)
-simulation/results/**/runs/
+results/**/runs/
 # Intermediate Typst source of the report
 docs/report/*.typ

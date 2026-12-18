@@ -1,7 +1,7 @@
 """Controller tuning (T0). Each controller gets the same small grid, evaluated
 only on the tuning scenarios (S01, S03, S04) with Hybrid A* and TrajOpt plans
 on the dynamic plant. Score = success rate, ties broken by mean |cte|.
-The chosen values are written to simulation/results/T0_tuning/ and copied into
+The chosen values are written to results/T0_tuning/ and copied into
 the controller defaults by hand (documented in the report)."""
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from ..sim.executor import ExecConfig, execute
 from ..sim.pipeline import plan_case
 from ..sim.scenario import load_scenario
 
-OUT = Path(__file__).resolve().parents[3] / "simulation" / "results" / "T0_tuning"
+OUT = Path(__file__).resolve().parents[3] / "results" / "T0_tuning"
 SCEN = ["S01", "S03_", "S04_"]
 GRIDS = {
     "pure_pursuit": {"cls": T.PurePursuit, "cfg": T.PurePursuitConfig,

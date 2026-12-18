@@ -23,7 +23,7 @@ from .definitions import EXPERIMENTS
 from .tasks import run_task
 
 ROOT = Path(__file__).resolve().parents[3]
-RESULTS = ROOT / "simulation" / "results"
+RESULTS = ROOT / "results"
 
 
 def _git_commit():

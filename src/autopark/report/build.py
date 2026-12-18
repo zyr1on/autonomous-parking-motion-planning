@@ -24,7 +24,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "docs" / "report"
-RES = ROOT / "simulation" / "results"
+RES = ROOT / "results"
 SUM = RES / "summary"
 FIG = ROOT / "assets" / "figures"
 HERE = Path(__file__).resolve().parent
@@ -202,7 +202,7 @@ def build_markdown() -> Path:
     meta = yaml.safe_load((HERE / "meta.yaml").read_text(encoding="utf-8"))
     head = "---\n" + yaml.safe_dump(meta, allow_unicode=True, sort_keys=False) + "---\n\n"
     head += ("> Bu rapor `python -m autopark.report build` ile üretilmiştir. Rapordaki tüm sayısal sonuçlar, "
-             "tablolar ve şekiller `simulation/results/` altındaki deney verisinden otomatik olarak türetilmiştir.\n\n")
+             "tablolar ve şekiller `results/` altındaki deney verisinden otomatik olarak türetilmiştir.\n\n")
     tail = ("\n\n# Kaynakça\n\n" + bibliography(order_keys) +
             "\n\n# Ek A. Proje Tanımı (birebir)\n\n" + blocks +
             "\n\n# Ek B. Yeniden Üretim\n\n" + (HERE / "appendix_b.md").read_text(encoding="utf-8"))

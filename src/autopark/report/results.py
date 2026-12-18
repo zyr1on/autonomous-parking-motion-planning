@@ -1,4 +1,4 @@
-"""Sections 12-15 of the report, generated from simulation/results/summary/*.csv.
+"""Sections 12-15 of the report, generated from results/summary/*.csv.
 
 Every number in these sections is read from the experiment data; sentences that
 compare methods are produced from the same numbers so that the text cannot
@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[3]
-RES = ROOT / "simulation" / "results"
+RES = ROOT / "results"
 SUM = RES / "summary"
 
 PL = {"hybrid_astar": "Hybrid A*", "state_lattice": "State Lattice", "rrt_star": "RRT*", "trajopt": "TrajOpt",

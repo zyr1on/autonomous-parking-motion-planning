@@ -92,7 +92,7 @@ Kısaltmalar — Modüller: `M-*`; Deneyler: `D1…D8`; Senaryolar: `S01…S12` 
 | ID | Gereksinim | Kabul kriteri |
 |----|-----------|---------------|
 | X1 | `pip install -r requirements.txt` ile Windows'ta kurulum | Temiz venv'de kurulum + `pytest` geçer (Faz 9'da kanıtlanır). |
-| X2 | Tüm tablo/şekiller veriden otomatik | Rapor üreticisi yalnızca `simulation/results/` okuyarak sayı yazar; rapor içinde elle yazılmış sayı yok (grep kontrolü + gözden geçirme). |
+| X2 | Tüm tablo/şekiller veriden otomatik | Rapor üreticisi yalnızca `results/` okuyarak sayı yazar; rapor içinde elle yazılmış sayı yok (grep kontrolü + gözden geçirme). |
 | X3 | Rapor docx, denklemler OMML | docx içinde `m:oMath` sayısı ≥ kaynaktaki denklem sayısı (otomatik test) + görsel kontrol. |
 | X4 | Kaynaklar doğrulanmış, uydurma yok | Her `.bib` kaydında DOI veya resmi URL; doğrulanamayan `note = {doğrulanmadı}`. |
 | X5 | Dört blok README ve raporda birebir | Otomatik test: blokların metni dosyalarda bayt bayt aranır. |
@@ -192,7 +192,7 @@ Her senaryo YAML'ı: harita sınırları, engel poligonları, park yeri, başlan
 | D7 | Plan geçersizleşmesi ve yeniden planlama (S07) |
 | D8 | Araç varyantları / ρ_min etkisi (S09) |
 
-Tekrarlanabilirlik: her koşu `(scenario, planner, controller, seed)` ile tanımlı; `numpy.random.default_rng(seed)`; tohumlar YAML'da sabit (varsayılan N=10). Çıktı: `simulation/results/<deney>/<tarih>/runs.csv` + koşu başına JSON (yol, iz, olaylar). İstatistik: ortalama ± std ve %95 bootstrap GA. Çoklu süreç (`multiprocessing`) ile paralel koşum.
+Tekrarlanabilirlik: her koşu `(scenario, planner, controller, seed)` ile tanımlı; `numpy.random.default_rng(seed)`; tohumlar YAML'da sabit (varsayılan N=10). Çıktı: `results/<deney>/<tarih>/runs.csv` + koşu başına JSON (yol, iz, olaylar). İstatistik: ortalama ± std ve %95 bootstrap GA. Çoklu süreç (`multiprocessing`) ile paralel koşum.
 
 ### 6.3 Başarısızlık nedenleri taksonomisi
 `START_IN_COLLISION, GOAL_IN_COLLISION, SEARCH_EXHAUSTED, TIMEOUT, OPT_INFEASIBLE, OPT_NO_WARMSTART, PLAN_INVALIDATED, COLLISION_DURING_EXECUTION, TRACKING_DIVERGED, GOAL_TOLERANCE_NOT_MET` — hepsi koşu JSON'una zaman damgası ve bağlam (düğüm sayısı, çarpışma noktası, vb.) ile yazılır, raporda dağılım tablosu olarak görünür.

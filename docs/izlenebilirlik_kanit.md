@@ -1,11 +1,11 @@
 # Gereksinim İzlenebilirliği — Kanıtlar
 
-Bu belge, [PLAN.md](PLAN.md) §2'deki her gereksinimi karşılayan kodu, testi, deneyi ve rapor bölümünü gösterir. Sayısal sonuçlar burada tekrarlanmamıştır: hepsi `simulation/results/` verisinden üretilen [teorik raporda](report/teorik_rapor.docx) ve [özet tablolarda](../simulation/results/summary) yer alır.
+Bu belge, [PLAN.md](PLAN.md) §2'deki her gereksinimi karşılayan kodu, testi, deneyi ve rapor bölümünü gösterir. Sayısal sonuçlar burada tekrarlanmamıştır: hepsi `results/` verisinden üretilen [teorik raporda](report/teorik_rapor.docx) ve [özet tablolarda](../results/summary) yer alır.
 
 | ID | Gereksinim | Kanıt (kod / test / veri / rapor) |
 |----|-----------|-----------------------------------|
 | A1 | Autonomous Driving & Optimal Control | `planners/trajopt.py` (serbest zamanlı OCP, CasADi + IPOPT), `controllers/trackers.py` (LQR: ayrık Riccati; MPC: kısıtlı QP); rapor §8, §9; D1/D2 sonuçları |
-| C1 | Dar boşlukta güvenli park | D1 nominal senaryolarda başarılı koşular (`simulation/results/D1/runs.csv`, `success=1`); GIF'ler `assets/media/`; rapor §13.1–13.2 |
+| C1 | Dar boşlukta güvenli park | D1 nominal senaryolarda başarılı koşular (`results/D1/runs.csv`, `success=1`); GIF'ler `assets/media/`; rapor §13.1–13.2 |
 | C2 | Yanal hareket yok + ρmin → düz yol her zaman uygulanamaz | `tests/test_core.py::test_nonholonomic_constraint_lateral_velocity_zero`, `test_min_turn_radius_matches_circle_motion`; D3 holonomik kestirme ve yalnız-ileri varyantı (`summary/D3_holonomic_forward_only.csv`, şekil F08); `tests/test_curves.py::test_parallel_shift_needs_reverse`; rapor §3, §13.2 |
 | C3 | C-space, nonholonomic, model, çarpışma, planlama, izleme birlikte | Uçtan uca hat `sim/pipeline.py`; her modülün testleri (`tests/`); C-space dilimleri şekil F01; rapor §2–§10 |
 | C4 | İleri-geri, sınırda dönüşler, belirsizlikler | Geçiş yönetimi `sim/executor.py`; geçiş sayısı ve direksiyon doyum metrikleri (`steer_sat_ratio`); D5 belirsizlik taramaları (şekil F10); S10 |
@@ -21,7 +21,7 @@ Bu belge, [PLAN.md](PLAN.md) §2'deki her gereksinimi karşılayan kodu, testi, 
 | T3 | Başarı, hata, karmaşıklık, güvenlik payı karşılaştırması | Metrik tanımları rapor §12; `sim/executor.py::compute_metrics`; tüm özet tablolar |
 | T4 | Ortam geometrisinin güçlü/zayıf yanları açığa çıkarması | D4 (F09), D1 senaryo bazlı sonuçlar (F02), rapor §13.3, §13.9 |
 | X1 | `pip install -r requirements.txt` ile Windows kurulumu | Temiz sanal ortamda kurulum + `pytest` (teslim kontrolü, README §9) |
-| X2 | Tablo ve şekiller veriden otomatik | `experiments/figures.py`, `report/results.py` (yalnızca `simulation/results/` okur) |
+| X2 | Tablo ve şekiller veriden otomatik | `experiments/figures.py`, `report/results.py` (yalnızca `results/` okur) |
 | X3 | docx'te denklemler gerçek (OMML) | `report/build.py::check_docx` → `docs/report/build_check.json` |
 | X4 | Kaynaklar doğrulanmış | `report/refcheck.py` (Crossref), `references/crossref_cache.json`, references.md “Durum” alanı |
 | X5 | Dört blok README ve raporda birebir | `tests/test_docs.py` |

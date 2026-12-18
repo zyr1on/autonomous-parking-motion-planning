@@ -57,7 +57,7 @@ Nonholonomic kısıt: `ẋ·sin θ − ẏ·cos θ = 0`. Bu kısıt hızlar üze
 | İP3 | Planlayıcıların gerçeklenmesi | Hybrid A*, State Lattice, RRT*, TrajOpt (+ Reeds–Shepp/Dubins) | ✔ |
 | İP4 | İzleme denetleyicilerinin gerçeklenmesi | Pure Pursuit, Stanley, LQR, MPC; ileri-geri geçiş yönetimi | ✔ |
 | İP5 | Planlayıcı–denetleyici entegrasyonu | Yürütücü, izleyici, yeniden planlama; 2B GUI ve 3B görüntüleyici | ✔ |
-| İP6 | Deney tasarımı ve ölçümler | D1–D10 deneyleri, T0 ayarı, `simulation/results/` | ✔ |
+| İP6 | Deney tasarımı ve ölçümler | D1–D10 deneyleri, T0 ayarı, `results/` | ✔ |
 | İP7 | Analiz ve raporlama | [Teorik rapor (docx)](docs/report/teorik_rapor.docx), [PDF](docs/report/teorik_rapor.pdf) | ✔ |
 
 Gereksinimlerin bu çıktılarla nasıl eşleştiği [docs/PLAN.md](docs/PLAN.md) içindeki izlenebilirlik tablosunda, kanıtları ise [docs/izlenebilirlik_kanit.md](docs/izlenebilirlik_kanit.md) dosyasında verilmiştir.
@@ -256,7 +256,7 @@ Hazır gösterim kayıtları (`python simulation/make_media.py` ile üretilir):
 ├── references/          references.md, .bib, kaynak→bölüm eşlemesi, pdf/ (git dışı)
 ├── assets/              üretilen şekiller ve videolar
 ├── tests/               pytest testleri
-└── CV/                  ekip CV'leri
+└── cv/                  ekip CV'leri
 ```
 
 ## 12. Deneylerin Tekrarı
@@ -269,7 +269,7 @@ python -m autopark.report build               # teorik rapor (md → docx, pdf) 
 python -m autopark.report refs                # kaynakları Crossref ile yeniden doğrula ve derle
 ```
 
-Her deney `simulation/results/<deney>/runs.csv` (koşu başına bir satır) ve `meta.json` (git commit, tarih, platform) dosyalarını üretir. Rapor, tablo ve şekiller yalnızca bu dosyalardan türetilir.
+Her deney `results/<deney>/runs.csv` (koşu başına bir satır) ve `meta.json` (git commit, tarih, platform) dosyalarını üretir. Rapor, tablo ve şekiller yalnızca bu dosyalardan türetilir.
 
 ## 13. Sınırlılıklar
 

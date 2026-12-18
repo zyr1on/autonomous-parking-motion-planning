@@ -1,5 +1,5 @@
-"""Figures and summary tables built ONLY from simulation/results/*/runs.csv
-(and traces.jsonl). Output: assets/figures/*.png and simulation/results/summary/*.csv.
+"""Figures and summary tables built ONLY from results/*/runs.csv
+(and traces.jsonl). Output: assets/figures/*.png and results/summary/*.csv.
 
 Colour: categorical slots of the validated default palette, assigned in fixed
 order per entity (planner / controller); sequential single-hue ramp for
@@ -23,7 +23,7 @@ from ..sim.scenario import list_scenarios, load_scenario  # noqa: E402
 from ..viz.drawing import draw_path, draw_world, ghost_footprints  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
-RES = ROOT / "simulation" / "results"
+RES = ROOT / "results"
 FIG = ROOT / "assets" / "figures"
 SUM = RES / "summary"
 
