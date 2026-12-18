@@ -61,23 +61,34 @@ def draw_path(ax, path, lw=2.0, alpha=0.9, zorder=4, cusps=True):
     return lc
 
 
-def car_patches(v: VehicleParams, pose, delta=0.0, color="#2ca02c", margin=0.0):
-    """Body polygon, wheels and optional margin outline for one pose."""
-    body = mpatches.Polygon(footprint_corners(pose, v)[0], closed=True, fc=color, ec="k", alpha=0.55, zorder=6)
-    patches = [body]
+def car_polygons(v: VehicleParams, pose, delta=0.0, margin=0.0) -> list[np.ndarray]:
+    """Vertex arrays of the body, the optional margin outline and the four wheels
+    (rear left/right, front left/right), in the order used by ``car_patches``."""
+    polys = [footprint_corners(pose, v)[0]]
     if margin > 0:
-        patches.append(mpatches.Polygon(footprint_corners(pose, v, margin)[0], closed=True, fill=False,
-                                        ec=color, ls=":", lw=1.0, zorder=6))
+        polys.append(footprint_corners(pose, v, margin)[0])
     x, y, th = pose
     wl, ww = 0.7, 0.25
+    loc = np.array([[-wl / 2, -ww / 2], [wl / 2, -ww / 2], [wl / 2, ww / 2], [-wl / 2, ww / 2]])
     for ax_x, steer in ((0.0, 0.0), (v.wheelbase, delta)):
+        a = th + steer
+        R = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]])
         for side in (-1, 1):
             cx = x + ax_x * np.cos(th) - side * (v.width / 2 - 0.2) * np.sin(th)
             cy = y + ax_x * np.sin(th) + side * (v.width / 2 - 0.2) * np.cos(th)
-            a = th + steer
-            loc = np.array([[-wl / 2, -ww / 2], [wl / 2, -ww / 2], [wl / 2, ww / 2], [-wl / 2, ww / 2]])
-            R = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]])
-            patches.append(mpatches.Polygon(loc @ R.T + [cx, cy], closed=True, fc="k", zorder=7))
+            polys.append(loc @ R.T + [cx, cy])
+    return polys
+
+
+def car_patches(v: VehicleParams, pose, delta=0.0, color="#2ca02c", margin=0.0):
+    """Body polygon, wheels and optional margin outline for one pose."""
+    polys = car_polygons(v, pose, delta, margin)
+    patches = [mpatches.Polygon(polys[0], closed=True, fc=color, ec="k", alpha=0.55, zorder=6)]
+    k = 1
+    if margin > 0:
+        patches.append(mpatches.Polygon(polys[1], closed=True, fill=False, ec=color, ls=":", lw=1.0, zorder=6))
+        k = 2
+    patches += [mpatches.Polygon(p, closed=True, fc="k", zorder=7) for p in polys[k:]]
     return patches
 
 

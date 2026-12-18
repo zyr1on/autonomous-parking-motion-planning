@@ -24,6 +24,21 @@ Tıklama ve sürüklemeler, her denetimin piksel konumuna matplotlib fare olayı
 - S07'nin varsayılan engel konumunda (kalan yolun %55'i) yeniden planlama başarısızdı ve araç t = 2 s'de duruyordu. İlk kontrol yalnızca yeniden planlamanın denenip denenmediğine baktığı için bu durumu yakalamadı; görüntü incelemesinde fark edildi. Varsayılan konum, D7'de kurtarmanın başarılı olduğu %50'ye alındı ve kontrol "yeniden planlama başarılı ve park tamamlandı" olarak sıkılaştırıldı. Başarısız konumlar D7 deneyinde ölçülmeye devam ediyor.
 - Uzun senaryo açıklaması grafik başlığından taşıyordu; kısaltıldı.
 
+## 2B GUI performansı ve pencere konumu (önce / sonra)
+
+Ölçüm betiği: [`tests/gui_benchmark.py`](../../tests/gui_benchmark.py) (gerçek TkAgg penceresi, S01, Hybrid A* + LQR, dinamik tesis). Ham değerler: [gui_performans.json](gui_performans.json).
+
+| Ölçüm | Önce (b16026e) | Sonra |
+|---|---|---|
+| Bir oynatma karesinin süresi (medyan) | 281.7 ms | 8.2 ms |
+| Ekrana düşen kare hızı | en fazla 3.5 FPS (1 / kare süresi) | 17.6 FPS (Tk olay döngüsünde ölçüldü) |
+| Oynatma hızı | kare süresine bağlı (zamanlayıcı 50 ms'de 2 kare ilerletiyordu, çizim yetişmediği için yavaşlıyordu) | duvar saatine bağlı, gerçek zamanın 2 katı (ölçülen 1.96) |
+| Pencere | 1600 × 1000, konum +101+0 (sol üst) | 1445 × 918, konum +237+61 (1920 × 1080 ekranda ortada) |
+
+**Neden yavaştı:** Zamanlayıcı her 50 ms'de tüm figürü (4 eksen, 7 kaydırıcı, 3 seçim kutusu, 6 düğme) baştan çiziyor ve araç yamalarını silip yeniden oluşturuyordu. Profil, kalan sürenin büyük kısmının durum satırındaki yazının her karede yeniden çizilmesine gittiğini gösterdi (~24 ms).
+
+**Düzeltme:** Statik sahne her koşuda bir kez çiziliyor ve arka plan önbelleğe alınıyor (blitting). Her karede yalnızca araç, iz, lidar noktaları, zaman imleçleri ve durum yazısı çiziliyor; araç yamaları yerinde güncelleniyor. Durum yazısı en fazla 0.15 s'de bir yeniden çiziliyor, arada piksel önbelleği kullanılıyor. Oynatma duvar saatine bağlandı. Pencere ekran çözünürlüğüne göre boyutlanıyor ve ortalanıyor (`screen_fit`, `tests/test_viz.py` dört çözünürlükte denetler). Betikli test (Agg arka ucu) aynı sanatçıları normal yoldan çizer ve tüm adımları yine geçer.
+
 ## 3B görüntüleyici (tarayıcı panelinde el ile test)
 
 Dosyalar: `simulation/viewer3d/S07_obs0.5_hybrid_astar_lqr_kinematic.html`, `S11_hybrid_astar_lqr_dynamic.html`.

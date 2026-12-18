@@ -18,7 +18,7 @@
     "name": "trajopt_stanley",
     "check": "planlayıcı/denetleyici seçimi uygulanır",
     "ok": true,
-    "info": "S01_parallel_easy | TrajOpt + Stanley | dinamik tesis   plan: 11.96 s, 8.5 m, 1 yön değişimi | t= 15.8 s  vites=İLERİ  v=+0.02 m/s  δ=-10.9° (sınır ±34.4°)  e_y=-0.054 m  açıklık=0.23 m  yeniden planlama=0 | algılama: tam bilgi   durum: BAŞARILI   son konum hatası 0.056 m, yönelim hatası 1.3°"
+    "info": "S01_parallel_easy | TrajOpt + Stanley | dinamik tesis   plan: 7.96 s, 8.5 m, 1 yön değişimi | t= 15.8 s  vites=İLERİ  v=+0.02 m/s  δ=-10.9° (sınır ±34.4°)  e_y=-0.054 m  açıklık=0.23 m  yeniden planlama=0 | algılama: tam bilgi   durum: BAŞARILI   son konum hatası 0.056 m, yönelim hatası 1.3°"
   },
   {
     "step": 4,
@@ -39,27 +39,27 @@
     "name": "S07_yurutme_ortasi",
     "check": "lidar noktaları ve olay günlüğü görünür",
     "ok": true,
-    "info": "S07_unexpected_obstacle | Hybrid A* + LQR | ideal kinematik   plan: 0.05 s, 14.7 m, 1 yön değişimi | t=  4.0 s  vites=GERİ   v=-1.00 m/s  δ=+34.4° (sınır ±34.4°)  e_y=-0.001 m  açıklık=0.96 m  yeniden planlama=1 | algılama: lidar   durum: yürütülüyor"
+    "info": "S07_unexpected_obstacle | Hybrid A* + LQR | ideal kinematik   plan: 0.03 s, 14.7 m, 1 yön değişimi | t=  4.0 s  vites=GERİ   v=-1.00 m/s  δ=+34.4° (sınır ±34.4°)  e_y=-0.001 m  açıklık=0.96 m  yeniden planlama=1 | algılama: lidar   durum: yürütülüyor"
   },
   {
     "step": 7,
     "name": "S07_son",
     "check": "engel lidar ile algılandı → plan geçersiz → yeniden planlandı → park başarılı",
     "ok": true,
-    "info": "S07_unexpected_obstacle | Hybrid A* + LQR | ideal kinematik   plan: 0.05 s, 14.7 m, 1 yön değişimi | t= 34.5 s  vites=GERİ   v=-0.06 m/s  δ= -2.1° (sınır ±34.4°)  e_y=+0.010 m  açıklık=0.52 m  yeniden planlama=1 | algılama: lidar   durum: BAŞARILI   son konum hatası 0.026 m, yönelim hatası 0.4°"
+    "info": "S07_unexpected_obstacle | Hybrid A* + LQR | ideal kinematik   plan: 0.03 s, 14.7 m, 1 yön değişimi | t= 34.5 s  vites=GERİ   v=-0.06 m/s  δ= -2.1° (sınır ±34.4°)  e_y=+0.010 m  açıklık=0.52 m  yeniden planlama=1 | algılama: lidar   durum: BAŞARILI   son konum hatası 0.026 m, yönelim hatası 0.4°"
   },
   {
     "step": 8,
     "name": "engel_ekle",
     "check": "Engel ekle düğmesi o anki zamanda yola yeni bir engel ekler ve yürütmeyi yeniden hesaplar",
     "ok": true,
-    "info": "S07_unexpected_obstacle | Hybrid A* + LQR | ideal kinematik   plan: 0.05 s, 14.7 m, 1 yön değişimi | t=  2.0 s  vites=GERİ   v=-0.44 m/s  δ=+34.4° (sınır ±34.4°)  e_y=-0.000 m  açıklık=1.03 m  yeniden planlama=2 | algılama: lidar   durum: PLAN GEÇERSİZ (yeniden planlama başarısız)   son konum hatası"
+    "info": "S07_unexpected_obstacle | Hybrid A* + LQR | ideal kinematik   plan: 0.03 s, 14.7 m, 1 yön değişimi | t=  2.0 s  vites=GERİ   v=-0.44 m/s  δ=+34.4° (sınır ±34.4°)  e_y=-0.000 m  açıklık=1.03 m  yeniden planlama=2 | algılama: lidar   durum: PLAN GEÇERSİZ (yeniden planlama başarısız)   son konum hatası"
   },
   {
     "step": 9,
     "name": "duraklat_bastan",
     "check": "Duraklat ve Baştan düğmeleri çalışır",
     "ok": true,
-    "info": "S07_unexpected_obstacle | Hybrid A* + LQR | ideal kinematik   plan: 0.05 s, 14.7 m, 1 yön değişimi | t=  2.0 s  vites=GERİ   v=-0.44 m/s  δ=+34.4° (sınır ±34.4°)  e_y=-0.000 m  açıklık=1.03 m  yeniden planlama=2 | algılama: lidar   durum: PLAN GEÇERSİZ (yeniden planlama başarısız)   son konum hatası"
+    "info": "S07_unexpected_obstacle | Hybrid A* + LQR | ideal kinematik   plan: 0.03 s, 14.7 m, 1 yön değişimi | t=  0.0 s  vites=İLERİ  v=+0.00 m/s  δ= +0.0° (sınır ±34.4°)  e_y=+0.000 m  açıklık=2.57 m  yeniden planlama=2 | algılama: lidar   durum: yürütülüyor"
   }
 ]

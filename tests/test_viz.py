@@ -33,3 +33,25 @@ def test_exports(tmp_path):
     start = h.index("const D = ") + len("const D = ")
     data = json.loads(h[start:h.index(";\nconst T = D.traj")])
     assert data["outcome"] == "SUCCESS" and len(data["traj"]["t"]) > 10
+
+
+def test_window_fits_and_is_centred():
+    from autopark.viz.app import FIG_ASPECT, screen_fit
+    for sw, sh in [(1920, 1080), (1366, 768), (2560, 1440), (1280, 1024)]:
+        w, h, x, y = screen_fit(sw, sh)
+        assert w <= sw and h <= 0.86 * sh
+        assert abs(x + w / 2 - sw / 2) <= 1 and 0 <= y and y + h <= sh
+        assert abs((h - 60) / w - FIG_ASPECT) < 0.01
+
+
+def test_gui_playback_updates_artists_in_place():
+    from autopark.viz.app import ParkingApp
+    app = ParkingApp("S04_", "hybrid_astar", "lqr", "kinematic")
+    app.on_run()
+    body = app.car_artists[0]
+    xy0 = body.get_xy().copy()
+    app.frame = 40
+    app._update_frame()
+    assert app.car_artists[0] is body                 # same patch, moved in place
+    assert abs(body.get_xy() - xy0).max() > 0.1
+    assert len(app.ax.patches) == len(set(map(id, app.ax.patches)))

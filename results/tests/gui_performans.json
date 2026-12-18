@@ -1,0 +1,45 @@
+{
+  "before": {
+    "note": "Commit b16026e (before the rendering change): the timer redrew the whole figure every 50 ms and re-created the vehicle patches. Measured with the same method (per-frame update + full canvas.draw, TkAgg, S01). The playback loop was not timed separately; 3.5 fps = 1 / frame time is an upper bound for what the window could show.",
+    "scenario": "S01",
+    "backend": "TkAgg",
+    "blitting": false,
+    "timer_ms": 50,
+    "frame_update_ms_median": 281.7,
+    "frame_update_ms_p90": 285.9,
+    "figure_px": [
+      1600,
+      950
+    ],
+    "window_geometry": "1600x1000+101+0",
+    "screen_px": [
+      1920,
+      1080
+    ],
+    "fps_upper_bound": 3.5
+  },
+  "after": {
+    "scenario": "S01",
+    "backend": "TkAgg",
+    "blitting": true,
+    "timer_ms": 30,
+    "playback_speed": 2.0,
+    "frame_update_ms_median": 8.2,
+    "frame_update_ms_p90": 8.8,
+    "delivered_fps": 17.6,
+    "sim_seconds_per_wall_second": 1.96,
+    "figure_px": [
+      1445,
+      868
+    ],
+    "window_geometry": "1445x918+237+61",
+    "screen_px": [
+      1920,
+      1080
+    ],
+    "python": "3.11.9",
+    "matplotlib": "3.11.2",
+    "os": "Windows-10-10.0.19045-SP0",
+    "date": "2026-12-18"
+  }
+}
