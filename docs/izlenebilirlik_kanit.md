@@ -13,14 +13,14 @@ Bu belge, [PLAN.md](PLAN.md) §2'deki her gereksinimi karşılayan kodu, testi, 
 | C6 | Alternatif yöntemlerin ödünleşimleri | 4 planlayıcı × 4 denetleyici matrisi (D1); geometri taramaları (D4, F09); güvenlik payı (D9, F13); rapor §13.9 |
 | E1 | Başlangıçtan hedefe çarpışmasız hareket gösterimi | `python -m autopark.sim` (2B GUI); `assets/media/*.gif`; `simulation/viewer3d/*.html` |
 | E2 | Geometri/hedef/dinamik koşullar değişince manevra farklılaşması | GUI kaydırıcıları; S03 ve S03b (hedef yönelimi), S12 (hedef kayması), S09/S09b (araç); D4 taramaları (geçiş sayısı değişimi, F09); D5 |
-| E3 | İleri/geri, hareket sınırları, yol izleme açıkça görülür | GUI: mavi/kırmızı yol, geçiş işaretleri, ±δmax sınırlı direksiyon grafiği, hız (geri vites gölgeli), çapraz iz hatası, güvenlik payı çerçevesi, ön tekerlek açısı; 3B görüntüleyici HUD; `tests/test_viz.py` |
+| E3 | İleri/geri, hareket sınırları, yol izleme açıkça görülür | GUI: mavi/kırmızı yol, geçiş işaretleri, ±δmax sınırlı direksiyon grafiği, hız (geri vites gölgeli), çapraz iz hatası, güvenlik payı çerçevesi, ön tekerlek açısı; 3B görüntüleyici HUD; `tests/test_viz.py`; adım adım GUI testi ve ekran görüntüleri [results/tests/gui_test_kaydi.md](../results/tests/gui_test_kaydi.md) |
 | E4 | Çözümün güçleşmesi / planın geçersizleşmesi izlenebilir | Başarısızlık sınıfları (`planners/base.py::Failure`), her koşuda `plan_reason`/`outcome`; S06/S06b (`summary/D1_plan_failures.csv`); S07 olay günlüğü: lidar algılaması → plan geçersiz → yeniden planlama (D7, F12, F14; `tests/test_lidar.py`); D6 arama yönü |
 | E5 | Plan fiziksel modelle gerçekten yürütülür | `vehicle/plant.py::DynamicPlant` (planlayıcılardan ayrı); `tests/test_planners.py::test_planners_do_not_use_plant`; `tests/test_control.py` (tesis testleri); rapor §4.2 |
 | T1 | Dokuz konu araştırılmış | Rapor §2–§9; [references.md](../references/references.md) (50 doğrulanmış kaynak), [source_map.md](../references/source_map.md) |
 | T2 | Planlayıcı–denetleyici etkileşimi, maliyet ve uygulanabilirlik | Rapor §10, §11, §13.2, §13.5, §13.7; D6, D9 |
 | T3 | Başarı, hata, karmaşıklık, güvenlik payı karşılaştırması | Metrik tanımları rapor §12; `sim/executor.py::compute_metrics`; tüm özet tablolar |
 | T4 | Ortam geometrisinin güçlü/zayıf yanları açığa çıkarması | D4 (F09), D1 senaryo bazlı sonuçlar (F02), rapor §13.3, §13.9 |
-| X1 | `pip install -r requirements.txt` ile Windows kurulumu | Temiz sanal ortamda kurulum + `pytest` (teslim kontrolü, README §9) |
+| X1 | `pip install -r requirements.txt` ile Windows kurulumu | Temiz sanal ortamda kurulum + `pytest`; son test çıktısı `results/tests/pytest_cikti.txt` ve `pytest_junit.xml` |
 | X2 | Tablo ve şekiller veriden otomatik | `experiments/figures.py`, `report/results.py` (yalnızca `results/` okur) |
 | X3 | docx'te denklemler gerçek (OMML) | `report/build.py::check_docx` → `docs/report/build_check.json` |
 | X4 | Kaynaklar doğrulanmış | `report/refcheck.py` (Crossref), `references/crossref_cache.json`, references.md “Durum” alanı |

@@ -197,7 +197,8 @@ class ParkingApp:
         ax.clear()
         draw_world(ax, sc)
         self.sc = sc
-        ax.set_title(f"{sc.name}: {sc.description}", fontsize=9)
+        desc = sc.description if len(sc.description) <= 95 else sc.description[:92] + "..."
+        ax.set_title(f"{sc.name}: {desc}", fontsize=9)
         self.dyn_artists = []
         for a in (self.ax_d, self.ax_v, self.ax_e):
             a.clear()

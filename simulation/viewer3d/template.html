@@ -200,7 +200,11 @@ function animate(now) {
   bodyMat.color.set(k >= N - 1 && D.outcome !== 'SUCCESS' ? 0xd62728 : 0x2ca02c);
   trailGeo.setDrawRange(0, k + 1);
   eventObjs.forEach(e => e.obj.visible = T.t[k] >= e.t);
-  if (camMode === 'top') { camera.position.set(p.x, dist * 0.9, p.z + 0.01); camera.lookAt(p.x, 0, p.z); }
+  if (camMode === 'top') {
+    const span = Math.max((x1 - x0) / camera.aspect, y1 - y0) * 1.15;
+    const h = span / (2 * Math.tan(camera.fov * Math.PI / 360));
+    camera.position.set(cx, h, -cy + 0.01); camera.lookAt(cx, 0, -cy);
+  }
   else if (camMode === 'chase') {
     const th = T.yaw[k], back = T.gear[k] > 0 ? -1 : 1;
     camera.position.set(p.x + back * 9 * Math.cos(th), 5, p.z - back * 9 * Math.sin(th)); camera.lookAt(p.x, 0.5, p.z);

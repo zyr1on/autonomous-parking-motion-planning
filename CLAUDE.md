@@ -36,6 +36,8 @@ python -m autopark.experiments.tuning                    # controller tuning T0 
 python -m autopark.report build                          # report md -> docx (OMML) + pdf (Typst), README results block
 python -m autopark.report refs                           # re-verify references (Crossref) and rebuild bib/md
 python simulation/make_media.py                          # demo GIFs and 3D viewers
+python tests/gui_walkthrough.py                          # scripted GUI walkthrough -> results/tests/gui/
+python -m autopark.report.diagrams                       # docs/diagrams/*.png
 ```
 Running the experiment runner and a heavy job at the same time can exhaust memory (16 GB machine); run them one after another.
 

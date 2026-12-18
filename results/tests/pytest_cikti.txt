@@ -4,15 +4,16 @@ rootdir: C:\Users\Semih\Desktop\autonomous-parking-motion-planning
 configfile: pyproject.toml
 testpaths: tests
 plugins: cov-7.1.0
-collected 70 items
+collected 71 items
 
-tests\test_control.py .....................                              [ 30%]
-tests\test_core.py .....................                                 [ 60%]
-tests\test_curves.py .....                                               [ 67%]
-tests\test_docs.py .......                                               [ 77%]
-tests\test_lidar.py ....                                                 [ 82%]
+tests\test_control.py .....................                              [ 29%]
+tests\test_core.py .....................                                 [ 59%]
+tests\test_curves.py .....                                               [ 66%]
+tests\test_docs.py .......                                               [ 76%]
+tests\test_gui_walkthrough.py .                                          [ 77%]
+tests\test_lidar.py ....                                                 [ 83%]
 tests\test_planners.py ..........                                        [ 97%]
 tests\test_viz.py ..                                                     [100%]
 
 - generated xml file: C:\Users\Semih\Desktop\autonomous-parking-motion-planning\results\tests\pytest_junit.xml -
-============================= 70 passed in 23.00s =============================
+======================== 71 passed in 92.09s (0:01:32) ========================

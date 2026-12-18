@@ -4,6 +4,6 @@ layout: {type: slots, angle_deg: 90, slot_width: 2.6, aisle_width: 7.0, entry: r
 vehicle: sedan
 seed: 7
 events:
-  - {type: obstacle_on_path, time: 2.0, path_fraction: 0.55, size: 0.5, lateral: 0.0}
+  - {type: obstacle_on_path, time: 2.0, path_fraction: 0.5, size: 0.5, lateral: 0.0}
 # The cone is not known in advance: the vehicle must detect it with its 2D lidar.
 perception: lidar
