@@ -511,31 +511,59 @@ S08'de başlangıç pozu sabit tohumlarla rastgele oynatılmıştır (20 tohum; 
 Başlangıç pozu değiştiğinde planlayıcıların çözülebilirlik sıralaması D1 ile tutarlıdır. State Lattice bu düzende {pct(t.loc["state_lattice", "plan_success"])} planlama başarısı göstermiştir: başlangıç kafes dışı bir pozda olduğunda kafese çarpışmasız bağlantı ve kafes üzerinde dar boşluğa giriş birlikte zorlaşmaktadır. Yürütme tarafında TrajOpt planları dinamik tesiste LQR ile {pct(ex[(ex.planner == "trajopt") & (ex.controller == "lqr") & (ex.plant == "dynamic")].exec_success.mean())} başarıya ulaşmıştır. Hybrid A\\* ve RRT\\* planları ise ideal kinematik yürütmede LQR ile {kin_rng} başarıya ulaşırken, dinamik tesiste en fazla {pct(ex[(ex.planner.isin(["hybrid_astar", "rrt_star"])) & (ex.plant == "dynamic")].exec_success.max())} başarıya ulaşabilmiştir. Bu, 13.2'deki bulgunun farklı başlangıç koşullarında da geçerli olduğunu gösterir."""
 
 
-def sub_strengths(doc):
+GROUPS = [("Paralel, rahat (S01)", ["S01"]), ("Paralel, dar (S02)", ["S02"]),
+          ("Dik, geri giriş (S03, S12)", ["S03", "S12"]), ("Dik, ileri giriş (S03b)", ["S03b"]),
+          ("Açılı 45° / 60° (S04, S04b)", ["S04", "S04b"]), ("Dar koridor (S05)", ["S05"]),
+          ("Van / compact (S09, S09b)", ["S09", "S09b"])]
+SEARCH = ["hybrid_astar", "state_lattice", "rrt_star"]      # planners that search (TrajOpt refines Hybrid A*)
+
+
+def scenario_tables():
+    """End-to-end success per scenario type (D1), same definition as the overall table.
+
+    Returns the table (cells: ideal kinematic / dynamic plant, mean of the four
+    controllers) and a short data-driven note on which planner is strongest where.
+    """
     d = pd.read_csv(RES / "D1" / "runs.csv")
-    groups = [("Rahat paralel (S01)", ["S01"]), ("Dar paralel (S02)", ["S02"]),
-              ("Dik, geri giriş (S03, S12)", ["S03", "S12"]), ("Dik, ileri giriş (S03b)", ["S03b"]),
-              ("Açılı 45° / 60° (S04, S04b)", ["S04", "S04b"]), ("Dar koridor (S05)", ["S05"]),
-              ("Van / compact (S09, S09b)", ["S09", "S09b"]), ("İmkânsız (S06, S06b)", ["S06", "S06b"])]
     d["sc"] = d.scenario.str.split("_").str[0]
-    rows = []
-    for lab, scs in groups:
-        r = {"Geometri": lab}
+    rate = {}
+    for lab, scs in GROUPS:
         x = d[d.sc.isin(scs)]
         for pl in PLANNERS:
             y = x[x.planner == pl]
-            att = y.drop_duplicates(["scenario", "seed"])
-            ex = y[(y.plant == "dynamic")]
-            e2e = ex.success.fillna(0).sum() / (len(att) * len(CTRLS))
-            r[PL[pl]] = f"{pct(att.plan_success.mean())} / {pct1(e2e)}"
-        rows.append(r)
-    return f"""## 13.9 Geometriye göre güçlü ve zayıf yanlar
+            n = len(y.drop_duplicates(["scenario", "seed"])) * len(CTRLS)
+            for plant in ("kinematic", "dynamic"):
+                rate[lab, pl, plant] = y[y.plant == plant].success.fillna(0).sum() / n
+    tab = pd.DataFrame([{"Senaryo türü": lab, **{PL[pl]: f"{pct(rate[lab, pl, 'kinematic'])} / {pct(rate[lab, pl, 'dynamic'])}"
+                                                  for pl in PLANNERS}} for lab, _ in GROUPS])
 
-Tablo <<tab:strength>>, D1 verisini geometri türlerine göre gruplayarak yöntemlerin güçlü ve zayıf yanlarını özetler. Her hücrede iki değer vardır: planlama başarısı ve dinamik tesiste uçtan uca başarı (dört denetleyicinin ortalaması; plan bulunamayan deneme başarısız sayılır). İmkânsız düzenlerde doğru sonuç plan üretmemektir; bu satırda ikinci değer anlamsızdır ve %0'dır.
+    def best(lab, pls, plant):
+        v = max(rate[lab, p, plant] for p in pls)
+        return [PL[p] for p in pls if np.isclose(rate[lab, p, plant], v)], v
 
-{doc.table("strength", "Geometri türüne göre planlama başarısı / dinamik tesiste uçtan uca başarı (D1).", table(pd.DataFrame(rows)))}
+    items = []
+    for lab, _ in GROUPS:
+        w, v = best(lab, SEARCH, "kinematic")
+        items.append(f"{lab.split(' (')[0].lower()}: {' ve '.join(w)} ({pct(v)})" if v > 0 else
+                     f"{lab.split(' (')[0].lower()}: hiçbiri")
+    to_best = all(rate[lab, "trajopt", "dynamic"] >= max(rate[lab, p, "dynamic"] for p in PLANNERS) for lab, _ in GROUPS)
+    note = ("Hücreler: ideal kinematik / dinamik tesis uçtan uca başarı (dört denetleyicinin ortalaması). "
+            "**Hangi planlayıcı nerede güçlü?** Arama yapan üç planlayıcı arasında ideal kinematikte en başarılı olan: "
+            + "; ".join(items) + ". "
+            + ("TrajOpt, Hybrid A\\* yolunu başlangıç tahmini olarak alıp optimize eder ve dinamik tesiste her senaryo türünde en yüksek başarıyı vermiştir." if to_best else
+               "TrajOpt, Hybrid A\\* yolunu başlangıç tahmini olarak alıp optimize eder."))
+    return tab, note
 
-Tablo üç gözlemi özetler. (i) Planlama başarısı açısından dar ve kısıtlı geometriler yöntemleri ayırt eder: State Lattice ayrıklaştırma, RRT\\* dar geçit nedeniyle çözüm kaybeder. (ii) Yürütme başarısı açısından ayırıcı etken geometri değil, planın eğrilik sürekliliğidir: aynı geometride TrajOpt planları en yüksek uçtan uca dinamik başarıyı verir. (iii) Hiçbir yöntem imkânsız düzenlerde (S06, S06b) plan üretmez ve başarısızlık nedeni her zaman kaydedilir."""
+
+def sub_strengths(doc):
+    tab, note = scenario_tables()
+    return f"""## 13.9 Senaryo türüne göre güçlü ve zayıf yanlar
+
+Genel başarı tablosu bütün senaryoların ortalamasıdır; bir yöntem bazı senaryo türlerinde çok iyi, bazılarında zayıf olabilir. Tablo <<tab:strength>> aynı uçtan uca başarıyı senaryo türüne göre ayırır. {note}
+
+{doc.table("strength", "Senaryo türüne göre uçtan uca başarı (D1): ideal kinematik / dinamik tesis, dört denetleyicinin ortalaması.", table(tab))}
+
+İmkânsız düzenlerde (S06, S06b) hiçbir yöntem plan üretmemiş ve başarısızlık nedeni her zaman kaydedilmiştir (13.1)."""
 
 
 # ---------------------------------------------------------------- 14/15

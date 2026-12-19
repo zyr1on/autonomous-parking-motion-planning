@@ -2,7 +2,7 @@
 
 Nonholonomic kısıtlı bir aracın dar park alanlarında çarpışmasız planlanması ve fiziksel bir araç modeliyle izlenmesi. Dört planlayıcı ve dört izleme denetleyicisi aynı altyapıda karşılaştırılır; etkileşimli 2B ve canlı 3B simülasyon içerir.
 
-> Hızlı başlangıç: [07 Kurulum ve Çalıştırma](#07-kurulum-ve-çalıştırma). Sonuçlar: [08 Sonuçlar](#sonuçlar).
+> Simülasyonu çalıştırmak için: [Hızlı Başlangıç](#hızlı-başlangıç). Sonuçlar: [Sonuçlar](#sonuçlar).
 
 ## 01 Proje Adı, Konu Numarası ve Grup Üyeleri
 
@@ -22,7 +22,9 @@ Nonholonomic kısıtlı bir aracın dar park alanlarında çarpışmasız planla
 | Eren Boylu | 032390068 |
 | Arda Berat Kosor | 032390048 |
 
-## 02 Amaç ve Problem
+## 02 Amaç, Problem Tanımı ve Proje Kapsamı
+
+### Proje Amacı ve Problem Tanımı
 
 **Amaç:** Otonom bir aracın, park etmiş araçlar arasındaki boşluğa güvenli biçimde yerleşmesini sağlayan bir planlama ve kontrol zinciri geliştirmek ve bunu sanal bir park alanında göstermek.
 
@@ -35,6 +37,8 @@ Nonholonomic kısıtlı bir aracın dar park alanlarında çarpışmasız planla
 **“Geometrik olarak mümkün ≠ izlenebilir”:** Çarpışmasız ve eğriliği sınır içinde kalan bir yol, gerçek araçta yürütülebilir olmak zorunda değildir. Örneğin Hybrid A\* yollarında eğrilik anlık olarak sıçrar; direksiyonu sonlu hızla dönen ve gecikmeli tepki veren bir araç bu sıçramayı izlerken yoldan sapar. Bu yüzden her plan **iki modelde** yürütülür: ideal kinematik model ve aktüatör dinamiği ile lastik kayması içeren fiziksel tesis.
 
 **Başarı tanımı:** Araç gövdesi hiçbir engelle kesişmeden hedefe ulaşır; son konum hatası ≤ 0.25 m, son yönelim hatası ≤ 5° olur ve yürütme zaman aşımına uğramaz.
+
+### Kapsam ve İş Paketleri
 
 **Kapsam:** 2B park alanı; statik engeller ve yürütme sırasında eklenen, 2B lidar ile algılanan beklenmedik engel; ileri-geri manevralar; ölçüm gürültüsü, aktüatör gecikmesi, düşük sürtünme ve model hatası. **Kapsam dışı:** ROS2/Gazebo (her şey saf Python), gerçek araç, lokalizasyon, kamera ile algılama, hareketli engeller.
 
@@ -50,7 +54,7 @@ Nonholonomic kısıtlı bir aracın dar park alanlarında çarpışmasız planla
 
 Gereksinim izlenebilirliği: [docs/PLAN.md](docs/PLAN.md), kanıtlar: [docs/izlenebilirlik_kanit.md](docs/izlenebilirlik_kanit.md).
 
-## 03 Yöntemler ve Algoritmalar
+## 03 Kullanılan Yöntemler ve Algoritmalar
 
 **Planlayıcılar** (yalnızca kinematik modeli kullanır):
 
@@ -76,7 +80,7 @@ Gereksinim izlenebilirliği: [docs/PLAN.md](docs/PLAN.md), kanıtlar: [docs/izle
 
 **Algılama:** Beklenmedik engeller 180 ışınlı, gürültülü ve menzili sınırlı bir 2B lidar ile algılanır; haritada açıklanamayan noktalar kümelenip engel olarak eklenir.
 
-## 04 Yöntem Seçim Gerekçeleri
+## 04 Yöntem Seçim Gerekçeleri ve Alternatifler
 
 | Karar | Seçilen | Gerekçe | Seçilmeyen alternatifler |
 |---|---|---|---|
@@ -89,7 +93,7 @@ Gereksinim izlenebilirliği: [docs/PLAN.md](docs/PLAN.md), kanıtlar: [docs/izle
 | 3B görselleştirme | three.js + yerel sunucu (standart kütüphane, SSE) | Fizik Python'da kalır; çevrimdışı çalışır | PyVista, plotly 3D, Open3D |
 | Rapor | Markdown → pandoc → Typst PDF | Tüm sayılar veriden; LaTeX gerekmez | LaTeX |
 
-## 05 Sistem Mimarisi ve Çalışma Akışı
+## 05 Sistem Mimarisi ve Temel Çalışma Akışı
 
 ![Sistem mimarisi](docs/diagrams/mimari.png)
 
@@ -97,11 +101,13 @@ Gereksinim izlenebilirliği: [docs/PLAN.md](docs/PLAN.md), kanıtlar: [docs/izle
 
 Planlayıcı modülleri yürütme tesisini hiçbir zaman içe aktarmaz; bu ayrım bir birim testle korunur.
 
-## 06 Geliştirme Araçları ve Simülasyon Ortamı
+## 06 Geliştirme Araçları / Simülasyon Ortamı
 
 - **Yazılım:** Python 3.11, numpy, scipy, shapely, pandas, CasADi (IPOPT, OSQP), matplotlib, three.js r158 (depoda gömülü), pandoc (`pypandoc_binary`) ve Typst, pytest.
 - **Araç (sedan):** `L = 2.7 m`, `δ_max = 0.60 rad (≈ 34.4°)`, `4.6 × 1.85 m`, `ρ_min ≈ 3.95 m`, en fazla `1.5 m/s`, direksiyon hız sınırı `0.5 rad/s`. `compact` ve `van` profilleri de vardır.
 - **Zaman adımı:** denetleyici `0.05 s` (20 Hz), tesis RK4 `0.005 s`.
+
+### Senaryo kataloğu
 
 | ID | Senaryo | Amaç |
 |---|---|---|
@@ -119,7 +125,19 @@ Planlayıcı modülleri yürütme tesisini hiçbir zaman içe aktarmaz; bu ayrı
 
 Senaryolar parametriktir (`simulation/scenarios/*.yaml`).
 
-## 07 Kurulum ve Çalıştırma
+## 07 Kurulum ve Projeyi Çalıştırma Adımları
+
+### Hızlı Başlangıç
+
+Python 3.11 kurulu bir Windows bilgisayarda, depo klasöründe:
+
+```powershell
+py -3.11 -m pip install -r requirements.txt     # bir kez: bağımlılıkları kur
+py -3.11 -m autopark.sim --live3d               # canlı 3B simülasyon (tarayıcıda açılır)
+py -3.11 -m autopark.sim                        # etkileşimli 2B simülasyon (masaüstü penceresi)
+```
+
+Her iki simülasyon da açılınca bekler: senaryo, planlayıcı, denetleyici ve yürütme modelini seçip **Planla + Yürüt** düğmesine basın. Ayrıntılar aşağıdadır.
 
 ### Kurulum (Windows)
 
@@ -165,7 +183,7 @@ python -m autopark.sim
 
 Ekranda ileri (mavi) ve geri (kırmızı) yol parçaları, aracın izi, güvenlik payı çerçevesi, lidar noktaları (mor) ve direksiyon, hız, çapraz iz hatası grafikleri görünür. Aracın önü sarı farlar ve koyu ön camla, arkası kırmızı stop lambalarıyla belirtilir.
 
-### Diğer komutlar
+### Diğer komutlar ve hazır kayıtlar
 
 ```powershell
 python -m autopark.sim --list                                         # senaryoları listele
@@ -185,13 +203,13 @@ pytest                                                                # testler
 | [S07 – Hybrid A\* + LQR](assets/media/S07_obs0.5_hybrid_astar_lqr_kinematic.gif) / [S07 – State Lattice + LQR, dinamik](assets/media/S07_obs0.3_state_lattice_lqr_dynamic.gif) | Beklenmedik engel → dur → yeniden planla |
 | [S11 – Hybrid A\* + LQR](assets/media/S11_hybrid_astar_lqr_dynamic.gif) / [S11 – TrajOpt + LQR](assets/media/S11_trajopt_lqr_dynamic.gif), dinamik | Sınırlı direksiyon hızında izlenemeyen planlar |
 
-## 08 Test, Deney ve Sonuçlar
+## 08 Test, Deney, Metrik ve Örnek Çıktılar
 
 ### Testler
 
 `pytest` model tutarlılığını, çarpışma denetiminin shapely ile uyumunu, Reeds–Shepp/Dubins doğruluğunu, her planlayıcının basit senaryoyu çözüp imkânsız düzeni doğru nedenle reddetmesini, denetleyicilerin yakınsamasını, lidar → yeniden planlama zincirini, 2B GUI'yi ve canlı 3B sunucusunu doğrular. Son çıktı ve el ile GUI test kaydı: [results/tests](results/tests).
 
-### Deneyler
+### Deneyler ve metrikler
 
 | Deney | Amaç |
 |-------|------|
@@ -206,12 +224,6 @@ pytest                                                                # testler
 | T0 | Denetleyicilerin eşit bütçeli ayarı (deneylerde kullanılmayan ayrı bir ayar kümesinde) |
 
 Metrikler: başarı ve başarısızlık nedeni, son konum/yönelim hatası, ileri-geri geçiş sayısı, yol uzunluğu, direksiyon eforu, en küçük açıklık, çapraz iz hatası, direksiyon (hızı) doyum oranı, planlama süresi. Rastgele olan her şey sabit tohumla üretilir.
-
-```powershell
-python -m autopark.experiments run --all      # tüm deneyler -> results/
-python -m autopark.experiments figures        # şekiller + özet tablolar
-python -m autopark.report build               # teorik rapor (PDF) + aşağıdaki sonuç tabloları
-```
 
 ### Sonuçlar
 
@@ -238,12 +250,34 @@ Aşağıdaki tablolar `python -m autopark.report build` ile deney verisinden oto
 | LQR | %0 | %10 | %8 | %100 | %29.5 | %76.5 |
 | MPC | %40 | %20 | %16 | %100 | %44 | %50.5 |
 
+**Senaryo türüne göre (ideal kinematik / dinamik tesis):**
+
+| Senaryo türü | Hybrid A* | State Lattice | RRT* | TrajOpt |
+|---|---|---|---|---|
+| Paralel, rahat (S01) | %100 / %50 | %100 / %75 | %60 / %0 | %100 / %100 |
+| Paralel, dar (S02) | %75 / %0 | %0 / %0 | %0 / %0 | %75 / %75 |
+| Dik, geri giriş (S03, S12) | %50 / %0 | %88 / %12 | %57 / %2 | %100 / %100 |
+| Dik, ileri giriş (S03b) | %0 / %0 | %0 / %0 | %65 / %0 | %100 / %100 |
+| Açılı 45° / 60° (S04, S04b) | %100 / %38 | %0 / %12 | %80 / %40 | %100 / %100 |
+| Dar koridor (S05) | %50 / %0 | %0 / %0 | %60 / %5 | %100 / %100 |
+| Van / compact (S09, S09b) | %88 / %50 | %0 / %0 | %78 / %20 | %88 / %100 |
+
+Hücreler: ideal kinematik / dinamik tesis uçtan uca başarı (dört denetleyicinin ortalaması). **Hangi planlayıcı nerede güçlü?** Arama yapan üç planlayıcı arasında ideal kinematikte en başarılı olan: paralel, rahat: Hybrid A* ve State Lattice (%100); paralel, dar: Hybrid A* (%75); dik, geri giriş: State Lattice (%88); dik, ileri giriş: RRT* (%65); açılı 45° / 60°: Hybrid A* (%100); dar koridor: RRT* (%60); van / compact: Hybrid A* (%88). TrajOpt, Hybrid A\* yolunu başlangıç tahmini olarak alıp optimize eder ve dinamik tesiste her senaryo türünde en yüksek başarıyı vermiştir.
+
 **Ana bulgu:** Aynı planlar ideal kinematik modelde başarılıyken fiziksel tesiste 129 plan–denetleyici çifti başarısız olmuştur; bunlar eğriliği süreksiz planlardan (Hybrid A*, RRT*, State Lattice) gelir. Direksiyon hızı sınırını planlamaya katan TrajOpt, iki modelde de en yüksek başarıyı vermiştir. İmkânsız düzenlerde (S06, S06b) tüm planlayıcılar plan üretmemiş ve nedeni kaydedilmiştir.
 
 Şekiller: [uçtan uca başarı](assets/figures/F15_overall_success.png), [yürütme matrisi](assets/figures/F04_execution_matrix.png), [S11 izleri](assets/figures/F07_S11_traces.png), [geometri taramaları](assets/figures/F09_geometry_sweeps.png).
 <!-- RESULTS:END -->
 
-## 09 Yol Haritası ve İlerleme
+### Deneylerin Tekrarı
+
+```powershell
+python -m autopark.experiments run --all      # tüm deneyler -> results/
+python -m autopark.experiments figures        # şekiller + özet tablolar
+python -m autopark.report build               # teorik rapor (PDF) + yukarıdaki sonuç tabloları
+```
+
+## 09 Yol Haritası ve İlerleme Günlüğü
 
 Tarihli ayrıntılı günlük: [docs/ilerleme_gunlugu.md](docs/ilerleme_gunlugu.md).
 
@@ -254,7 +288,7 @@ Tarihli ayrıntılı günlük: [docs/ilerleme_gunlugu.md](docs/ilerleme_gunlugu.
 | 2026-12-18 | Deneyler D1–D10, denetleyici ayarı, teorik rapor, 50 doğrulanmış kaynak; lidar algılama; 2B GUI ve canlı 3B simülasyon |
 | Planlandı | Kaynak PDF'leriyle atıfların rafine edilmesi; sunum |
 
-## 10 Kaynaklar
+## 10 Araştırma Kaynakları ve Referanslar
 
 Doğrulanmış 50 kaynak (konuya göre gruplu, açık erişim bağlantılarıyla): [references/references.md](references/references.md). BibTeX: [references.bib](references/references.bib). Kaynak → rapor bölümü eşlemesi: [source_map.md](references/source_map.md).
 
@@ -262,26 +296,30 @@ Başlıca kaynaklar: Reeds & Shepp (1990), Dubins (1957), LaValle (2006), Dolgov
 
 ## 11 Klasör Yapısı
 
+| Klasör / dosya | İçerik |
+|---|---|
+| [src/autopark/](src/autopark) | Kaynak kodlar |
+| [simulation/](simulation) | Simülasyon başlatıcı, senaryolar, canlı 3B sayfası ve 3B tekrar oynatıcı |
+| [results/](results) | Deney çıktıları (CSV/JSON), özet tablolar, test çıktıları |
+| [docs/](docs) | Plan, teorik rapor (PDF), diyagramlar, izlenebilirlik, ilerleme günlüğü |
+| [references/](references) | Kaynak listesi, BibTeX, kaynak → bölüm eşlemesi |
+| [assets/](assets) | Şekiller ve GIF'ler |
+| [tests/](tests) | pytest testleri |
+| [cv/](cv) | Grup üyelerinin CV'leri |
+| [requirements.txt](requirements.txt) | Bağımlılıklar (sabitlenmiş sürümler) |
+
 ```
-├── src/autopark/        Python paketi
-│   ├── geometry/        açı yardımcıları, Path, Reeds–Shepp, Dubins
-│   ├── vehicle/         araç profilleri, kinematik model, dinamik tesis
-│   ├── collision/       SAT çarpışma denetimi, shapely mesafe
-│   ├── planners/        Hybrid A*, State Lattice, RRT*, TrajOpt
-│   ├── controllers/     hız profili, Pure Pursuit, Stanley, LQR, MPC
-│   ├── sensors/         2B lidar ve engel haritalayıcı
-│   ├── sim/             senaryolar, yürütücü, plan → yürüt hattı, komut satırı
-│   ├── experiments/     deney tanımları, paralel koşucu, ayar, şekiller
-│   ├── viz/             2B GUI, canlı 3B sunucusu, GIF ve 3B HTML dışa aktarımı
-│   └── report/          kaynak doğrulama, diyagramlar, rapor üretimi
-├── simulation/          başlatıcı, senaryolar (YAML), 3B sayfaları, medya üretici
-├── results/             deney çıktıları (CSV/JSON), özet tablolar, test çıktıları
-├── docs/                plan, izlenebilirlik, ilerleme günlüğü, diyagramlar, teorik rapor (PDF)
-├── references/          kaynak listesi, BibTeX, kaynak → bölüm eşlemesi
-├── assets/              şekiller ve GIF'ler
-├── tests/               pytest testleri
-├── cv/                  ekip CV'leri
-└── requirements.txt     bağımlılıklar (sabitlenmiş sürümler)
+src/autopark/            Python paketi
+    ├── geometry/        açı yardımcıları, Path, Reeds–Shepp, Dubins
+    ├── vehicle/         araç profilleri, kinematik model, dinamik tesis
+    ├── collision/       SAT çarpışma denetimi, shapely mesafe
+    ├── planners/        Hybrid A*, State Lattice, RRT*, TrajOpt
+    ├── controllers/     hız profili, Pure Pursuit, Stanley, LQR, MPC
+    ├── sensors/         2B lidar ve engel haritalayıcı
+    ├── sim/             senaryolar, yürütücü, plan → yürüt hattı, komut satırı
+    ├── experiments/     deney tanımları, paralel koşucu, ayar, şekiller
+    ├── viz/             2B GUI, canlı 3B sunucusu, GIF ve 3B HTML dışa aktarımı
+    └── report/          kaynak doğrulama, diyagramlar, rapor üretimi
 ```
 
 ## 12 Sınırlılıklar

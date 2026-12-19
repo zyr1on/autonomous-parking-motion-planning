@@ -262,12 +262,14 @@ def check_docx(docx: Path, md: Path) -> dict:
 
 def update_readme():
     """Fill the README results block (between RESULTS markers) from the summary tables."""
-    from .results import overall_tables
+    from .results import overall_tables, scenario_tables
     t1, t2, note = overall_tables()
+    t3, note3 = scenario_tables()
     cls = read_sum("D3_trackability_classes")
     kok = int(cls["kinematikte başarılı / dinamikte başarısız"].sum())
     block = (note + "\n\n**Planlayıcılar:**\n\n" + md_table(t1) +
              "\n\n**Denetleyiciler (dinamik tesis, uçtan uca başarı):**\n\n" + md_table(t2) +
+             "\n\n**Senaryo türüne göre (ideal kinematik / dinamik tesis):**\n\n" + md_table(t3) + "\n\n" + note3 +
              f"\n\n**Ana bulgu:** Aynı planlar ideal kinematik modelde başarılıyken fiziksel tesiste {kok} plan–denetleyici "
              "çifti başarısız olmuştur; bunlar eğriliği süreksiz planlardan (Hybrid A*, RRT*, State Lattice) gelir. "
              "Direksiyon hızı sınırını planlamaya katan TrajOpt, iki modelde de en yüksek başarıyı vermiştir. "
