@@ -20,7 +20,7 @@ Bu belge, [PLAN.md](PLAN.md) §2'deki her gereksinimi karşılayan kodu, testi, 
 | T2 | Planlayıcı–denetleyici etkileşimi, maliyet ve uygulanabilirlik | Rapor §10, §11, §13.2, §13.5, §13.7; D6, D9 |
 | T3 | Başarı, hata, karmaşıklık, güvenlik payı karşılaştırması | Metrik tanımları rapor §12; `sim/executor.py::compute_metrics`; tüm özet tablolar |
 | T4 | Ortam geometrisinin güçlü/zayıf yanları açığa çıkarması | D4 (F09), D1 senaryo bazlı sonuçlar (F02), rapor §13.3, §13.9 |
-| X1 | `pip install -r requirements.txt` ile Windows kurulumu | Temiz sanal ortamda kurulum + `pytest`; son test çıktısı `results/tests/pytest_cikti.txt` ve `pytest_junit.xml` |
+| X1 | `pip install -r requirements.txt` ile Windows kurulumu | Temiz sanal ortamda kurulum + `pytest`; son test çıktısı `results/tests/pytest_cikti.txt` |
 | X2 | Tablo ve şekiller veriden otomatik | `experiments/figures.py`, `report/results.py` (yalnızca `results/` okur) |
 | X3 | docx'te denklemler gerçek (OMML) | `report/build.py::check_docx` → `docs/report/build_check.json` (yerel derleme çıktısı; 2026-12-18 kararıyla depoya yalnızca PDF girer, docx ve kontrol dosyası `python -m autopark.report build` ile yeniden üretilir) |
 | X4 | Kaynaklar doğrulanmış | `report/refcheck.py` (Crossref), `references/crossref_cache.json`, references.md “Durum” alanı |

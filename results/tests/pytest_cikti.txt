@@ -1,2 +1,21 @@
-........................................................................ [ 80%]
-.................                                                        [100%]
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.2.0, pluggy-1.7.0
+rootdir: <repo>
+configfile: pyproject.toml
+testpaths: tests
+plugins: cov-7.1.0
+collected 89 items
+
+tests\test_control.py .......................                            [ 25%]
+tests\test_core.py .....................                                 [ 49%]
+tests\test_curves.py .....                                               [ 55%]
+tests\test_docs.py ...                                                   [ 58%]
+tests\test_gui_walkthrough.py .                                          [ 59%]
+tests\test_lidar.py ....                                                 [ 64%]
+tests\test_links.py .........                                            [ 74%]
+tests\test_live3d.py .....                                               [ 79%]
+tests\test_planners.py ..........                                        [ 91%]
+tests\test_search_record.py ....                                         [ 95%]
+tests\test_viz.py ....                                                   [100%]
+
+======================= 89 passed in 130.51s (0:02:10) ========================

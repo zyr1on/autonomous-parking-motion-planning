@@ -31,7 +31,7 @@ pytest                                                   # all tests
 python -m autopark.sim                                  # live 2D simulation (GUI)
 python -m autopark.sim --scenario S02 --headless --gif x.gif --html3d x.html
 python -m autopark.sim --live3d                         # live 3D (local server + browser, 127.0.0.1:8765)
-python -m autopark.experiments run --all                 # experiments -> results/ (~20 min, 8 workers)
+python -m autopark.experiments run --all                 # experiments -> results/ (parallel, CPU count - 1 workers)
 python -m autopark.experiments figures                   # assets/figures + results/summary
 python -m autopark.experiments.tuning                    # controller tuning T0 (equal budget)
 python -m autopark.report build                          # report md -> docx (OMML) + pdf (Typst), README results block

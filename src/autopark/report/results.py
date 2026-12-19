@@ -90,7 +90,7 @@ def sec12(doc):
 
 **Geometrik geçerlilik ile izlenebilirliğin ayrılması.** Aynı plan iki kez yürütülür: (a) komutları anında ve tam uygulayan ideal kinematik modelde, (b) Bölüm 4.2'deki fiziksel tesiste. (a)'da başarılı olup (b)'de başarısız olan koşu “geometrik olarak geçerli fakat izlenemez” olarak sınıflandırılır.
 
-**Tekrarlanabilirlik.** Rastgele olan her öğe (RRT\\* örneklemesi, başlangıç pozu oynatması, ölçüm gürültüsü) sabit tohumlarla tanımlıdır. Sonuçlar koşu başına bir satır olarak CSV'ye yazılır. Bu raporda toplam {total} koşu satırı kullanılmıştır. Deney verisinin üretildiği kod sürümü: {", ".join(commits)}. Deneyler 8 paralel işçiyle tek bir makinede yürütülmüştür. Bu nedenle süreler, donanıma bağlı mutlak değerler olarak değil, göreli olarak yorumlanmalıdır.
+**Tekrarlanabilirlik.** Rastgele olan her öğe (RRT\\* örneklemesi, başlangıç pozu oynatması, ölçüm gürültüsü) sabit tohumlarla tanımlıdır. Sonuçlar koşu başına bir satır olarak CSV'ye yazılır. Bu raporda toplam {total} koşu satırı kullanılmıştır. Deney verisinin üretildiği kod sürümü: {", ".join(commits)}. Deneyler {", ".join(str(w) for w in sorted({meta(e).get("workers", "?") for e in n_rows}))} paralel işçiyle tek bir makinede yürütülmüştür. Bu nedenle süreler, donanıma bağlı mutlak değerler olarak değil, göreli olarak yorumlanmalıdır.
 
 {doc.table("experiments", "Deneyler ve üretilen veri satırı sayıları.", table(rows))}"""
     return txt
