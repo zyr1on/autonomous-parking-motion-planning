@@ -28,12 +28,15 @@ Tıklama ve sürüklemeler, her denetimin piksel konumuna matplotlib fare olayı
 
 Ölçüm betiği: [`tests/gui_benchmark.py`](../../tests/gui_benchmark.py) (gerçek TkAgg penceresi, S01, Hybrid A* + LQR, dinamik tesis). Ham değerler: [gui_performans.json](gui_performans.json).
 
-| Ölçüm | Önce (b16026e) | Sonra |
+| Ölçüm | Önce (b16026e) | Sonra (2026-12-19) |
 |---|---|---|
-| Bir oynatma karesinin süresi (medyan) | 281.7 ms | 8.2 ms |
-| Ekrana düşen kare hızı | en fazla 3.5 FPS (1 / kare süresi) | 17.6 FPS (Tk olay döngüsünde ölçüldü) |
-| Oynatma hızı | kare süresine bağlı (zamanlayıcı 50 ms'de 2 kare ilerletiyordu, çizim yetişmediği için yavaşlıyordu) | duvar saatine bağlı, gerçek zamanın 2 katı (ölçülen 1.96) |
+| Bir oynatma karesinin süresi (medyan) | 281.7 ms | 10.9 ms |
+| Ekrana düşen kare hızı | en fazla 3.5 FPS (1 / kare süresi) | 16.0 FPS (Tk olay döngüsünde ölçüldü) |
+| Oynatma hızı | kare süresine bağlı (zamanlayıcı 50 ms'de 2 kare ilerletiyordu, çizim yetişmediği için yavaşlıyordu) | duvar saatine bağlı, gerçek zamanlı (1×, ölçülen 0.98) |
+| Planlama gösterimi karesi (aramanın büyüdüğü ilk saniyeler) | – | 44.1 ms (medyan) |
 | Pencere | 1600 × 1000, konum +101+0 (sol üst) | 1445 × 918, konum +237+61 (1920 × 1080 ekranda ortada) |
+
+İlk "sonra" ölçümü (2026-12-18) 8.2 ms ve 2× oynatmaydı. Planlama gösterimi eklendikten sonra arama ağacının binlerce çizgisi yürütme boyunca her karede yeniden çiziliyordu ve kare süresi 55 ms'ye çıkmıştı. Düzeltme: gösterim bitince arama ağacı sabit arka plana alınıyor. Kalan küçük fark araç gövdesindeki ayrıntılardan (kabin, camlar, lambalar) geliyor.
 
 **Neden yavaştı:** Zamanlayıcı her 50 ms'de tüm figürü (4 eksen, 7 kaydırıcı, 3 seçim kutusu, 6 düğme) baştan çiziyor ve araç yamalarını silip yeniden oluşturuyordu. Profil, kalan sürenin büyük kısmının durum satırındaki yazının her karede yeniden çizilmesine gittiğini gösterdi (~24 ms).
 
@@ -59,7 +62,7 @@ Tarayıcı panelinde el ile test (2026-12-18, ekran görüntüleriyle doğruland
 - Yeniden planlama başarısız olduğunda son olaylar akışa gönderilmiyordu, çünkü yürütücü son adımdan sonra çıkıyordu. Otomatik test yakaladı; koşu bitince gönderilmemiş olaylar ve yollar da yayınlanıyor.
 - Dar pencerede durum paneli ile lejant üst üste biniyordu; lejant sol alta taşındı.
 
-**Gözlenen bulgu (hata değil):** S07'de TrajOpt + LQR, dinamik tesis: engel planı geçersiz kılınca yeniden planlama Hybrid A* ile yapılıyor ve bu ham yol dinamik tesiste izlenemiyor (çarpışma). Bu durum "geometrik olarak mümkün ≠ izlenebilir" bulgusunun yeniden planlamadaki karşılığıdır (bkz. README §12).
+**Sonradan düzeltilen bulgu:** İlk testte S07'de TrajOpt + LQR (dinamik tesis) yeniden planlamayı Hybrid A\* ile yapıyordu ve eğriliği süreksiz bu yol izlenemediği için araç çarpıyordu. Artık TrajOpt koşuları TrajOpt ile yeniden planlanıyor ve TrajOpt'un planladığı hız yürütmede üst sınır olarak kullanılıyor; bu koşu başarıyla park ediyor.
 
 ## Planlama gösterimi, aracın önü ve oynatma hızı (2B ve canlı 3B)
 
@@ -73,7 +76,7 @@ El ile kontrol (2026-12-18; 2B gerçek TkAgg penceresi, 3B tarayıcı paneli; ek
 | **Planla + Yürüt** sonrası önce arama ağacı büyür (Hybrid A\*: genişletilen düğümler ve denenen Reeds–Shepp eğrileri; arama yönü yazılır), TrajOpt'ta ara çözümler (2B kahverengi, 3B pembe) ve kesikli Hybrid A\* başlangıç yolu gösterilir, sonra yol başlangıçtan hedefe çizilir; araç bu sırada bekler | ✔ |
 | Yürütme gerçek zamanlıdır (S07: 3.5 s gösterim + 9 s duvar saati → t = 6.5 s yürütme) | ✔ |
 | Yeniden planlanan yol ve beklenmedik engel ancak oluştukları anda görünür; zaman grafikleri imleçle birlikte ilerler | ✔ |
-| Aracın önü: 2B'de kabin, koyu mavi ön cam, sarı farlar, kırmızı stop lambaları ve kaputta sarı ok (açılışta ve plan bulunamadığında da), harita başlığında açıklama; 3B'de farlar, ön cam, tavanda sarı ok; tavanda mor lidar sensörü, lidar noktaları ve ışınları | ✔ |
+| Aracın önü: 2B'de kabin, koyu mavi ön cam, sarı farlar ve kırmızı stop lambaları (açılışta ve plan bulunamadığında da), harita başlığında açıklama. Kaputtaki ok 2026-12-19'da kaldırıldı; farlar ve ön cam önü belirtmeye yetiyor, araç ölçüleri değişmedi (sedan, compact, van ile kontrol edildi); 3B'de farlar, ön cam, tavanda sarı ok; tavanda mor lidar sensörü, lidar noktaları ve ışınları | ✔ |
 
 **Testte bulunan ve düzeltilen sorunlar:** 3B'de bulunan yol ve TrajOpt ara çözümü 1 piksellik WebGL çizgileri olduğu için arama ağacının içinde kayboluyordu; kalın şerit olarak çiziliyor ve yol çizilirken arama soluklaşıyor. Koyu zeminde kahverengi ve gri seçilmiyordu; 3B'de pembe ve açık gri kullanılıyor. Üstten kamerada harita panellerin altında kalıyordu; görüntü kaydırıldı, lejant açılır kapanır yapıldı. RRT\* kaydında sıfır uzunluklu kenar bir hataya yol açıyordu; düzeltildi.
 

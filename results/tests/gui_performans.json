@@ -23,11 +23,12 @@
     "backend": "TkAgg",
     "blitting": true,
     "timer_ms": 30,
-    "playback_speed": 2.0,
-    "frame_update_ms_median": 8.2,
-    "frame_update_ms_p90": 8.8,
-    "delivered_fps": 17.6,
-    "sim_seconds_per_wall_second": 1.96,
+    "playback_speed": 1.0,
+    "frame_update_ms_median": 10.9,
+    "frame_update_ms_p90": 12.3,
+    "planning_display_frame_ms_median": 44.1,
+    "delivered_fps": 16.0,
+    "sim_seconds_per_wall_second": 0.98,
     "figure_px": [
       1445,
       868
@@ -40,6 +41,6 @@
     "python": "3.11.9",
     "matplotlib": "3.11.2",
     "os": "Windows-10-10.0.19045-SP0",
-    "date": "2026-12-18"
+    "date": "2026-12-19"
   }
 }

@@ -85,6 +85,7 @@ class ParkingApp:
         self._t_wall = None
         self.intro_u = 0.0             # elapsed time of the planning display [s]
         self.intro_T = 0.0
+        self._search_static = False      # search drawn into the cached background
         self.blit = False
         self.frame_times: list[float] = []      # wall time of each frame update (diagnostics)
         self._build_figure()
@@ -265,7 +266,7 @@ class ParkingApp:
         self.sc = sc
         self.anim = []
         desc = sc.description if len(sc.description) <= 95 else sc.description[:92] + "..."
-        ax.set_title(f"{sc.name}: {desc}\nAraç: sarı farlar ve kaputtaki ok = ÖN, kırmızı lambalar = ARKA",
+        ax.set_title(f"{sc.name}: {desc}\nAraç: sarı farlar ve koyu ön cam = ÖN, kırmızı lambalar = ARKA",
                      fontsize=9)
         for a in (self.ax_d, self.ax_v, self.ax_e):
             a.clear()
@@ -376,6 +377,7 @@ class ParkingApp:
             a.set_animated(self.blit)
         self._bg = None
         self.intro_u = 0.0
+        self._search_static = False
         self._update_frame(full=True)
 
     def _on_draw(self, _event):
@@ -411,8 +413,6 @@ class ParkingApp:
         else:
             self.lidar_rays.set_segments([])
         self._set_paths(t_now, 1.0)
-        self.search_lc.set_segments(self.search_segs)
-        self.search_lc.set_alpha(0.15)
         self.iter_line.set_visible(False)
         self.warm_line.set_visible(False)
         for to, patch in self.obs_art:
@@ -500,8 +500,11 @@ class ParkingApp:
         t0 = time.perf_counter()
         n = len(r.execution.log["t"])
         self.frame = min(self.frame, n - 1)
+        intro = self.frame == 0 and self.intro_u < self.intro_T
+        if intro == self._search_static:
+            full = self._set_search_static(not intro) or full
         self._set_artists(self.frame)
-        if self.frame == 0 and self.intro_u < self.intro_T:
+        if intro:
             self._set_intro(self.intro_u)
         canvas = self.fig.canvas
         if not self.blit or full or self._bg is None:
@@ -529,6 +532,23 @@ class ParkingApp:
         self.frame_times.append(time.perf_counter() - t0)
         if len(self.frame_times) > 2000:
             del self.frame_times[:1000]
+
+    def _set_search_static(self, static: bool) -> bool:
+        """After the planning display the full search stays as a faint backdrop.
+        It is then part of the cached background instead of being redrawn every
+        frame (thousands of segments). Returns True: a full redraw is needed."""
+        self._search_static = static
+        if static:
+            self.search_lc.set_segments(self.search_segs)
+            self.search_lc.set_alpha(0.15)
+            if self.search_lc in self.anim:
+                self.anim.remove(self.search_lc)
+            self.search_lc.set_animated(False)
+        else:
+            if self.search_lc not in self.anim:
+                self.anim.insert(0, self.search_lc)
+            self.search_lc.set_animated(self.blit)
+        return True
 
     def _blit_boxes(self):
         """Screen regions touched by the moving artists: the map, the three time

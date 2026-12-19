@@ -73,8 +73,8 @@ def draw_path(ax, path, lw=2.0, alpha=0.9, zorder=4, cusps=True):
 
 def car_polygons(v: VehicleParams, pose, delta=0.0, margin=0.0) -> list[np.ndarray]:
     """Vertex arrays of the body, the optional margin outline, the four wheels
-    (rear left/right, front left/right) and the heading arrow at the front of the
-    body, in the order used by ``car_patches``."""
+    (rear left/right, front left/right) and the body details (cabin, windows,
+    head and tail lights), in the order used by ``car_patches``."""
     polys = [footprint_corners(pose, v)[0]]
     if margin > 0:
         polys.append(footprint_corners(pose, v, margin)[0])
@@ -106,7 +106,6 @@ def car_polygons(v: VehicleParams, pose, delta=0.0, margin=0.0) -> list[np.ndarr
         box(xf - 0.13, xf, -hw + 0.08, -hw + 0.48),                                     # headlight right
         box(xr, xr + 0.11, hw - 0.46, hw - 0.08),                                       # tail light left
         box(xr, xr + 0.11, -hw + 0.08, -hw + 0.46),                                     # tail light right
-        np.array([[xf - 0.22, 0.0], [xf - 0.72, 0.32], [xf - 0.58, 0.0], [xf - 0.72, -0.32]]),  # hood arrow
     ]
     polys += [d @ Rb.T + [x, y] for d in details]
     return polys
@@ -121,13 +120,12 @@ CAR_DETAIL_STYLE = [
     dict(fc="#ffe14d", ec="k", lw=0.6),
     dict(fc="#d62728", ec="k", lw=0.6),               # tail lights
     dict(fc="#d62728", ec="k", lw=0.6),
-    dict(fc="#ffd400", ec="k", lw=0.6),               # hood arrow
 ]
 
 
 def car_patches(v: VehicleParams, pose, delta=0.0, color="#2ca02c", margin=0.0):
     """Body, optional margin outline, wheels and body details (cabin, windscreen,
-    head/tail lights, hood arrow) for one pose, matching ``car_polygons``."""
+    head/tail lights) for one pose, matching ``car_polygons``."""
     polys = car_polygons(v, pose, delta, margin)
     patches = [mpatches.Polygon(polys[0], closed=True, fc=color, ec="k", alpha=0.75, zorder=6)]
     k = 1

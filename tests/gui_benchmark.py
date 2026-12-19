@@ -31,6 +31,20 @@ def measure(scenario="S01", frames=150, play_s=2.5) -> dict:
     app.playing = False
     plt.pause(0.5)
     n = len(app.result.execution.log["t"])
+    # (a) planning display: the recorded search grows before the vehicle moves
+    intro = []
+    for k in range(40):
+        t0 = time.perf_counter()
+        app.intro_u = app.intro_T * k / 40
+        app._update_frame()
+        app.fig.canvas.flush_events()
+        intro.append(time.perf_counter() - t0)
+    intro.sort()
+    # (b) execution playback (the search is then part of the cached background)
+    app.intro_u = app.intro_T
+    app.frame = 1
+    app._update_frame()
+    plt.pause(0.3)
     times = []
     for _ in range(frames):
         t0 = time.perf_counter()
@@ -39,7 +53,7 @@ def measure(scenario="S01", frames=150, play_s=2.5) -> dict:
         app.fig.canvas.flush_events()
         times.append(time.perf_counter() - t0)
     times.sort()
-    app.frame, app.playing, app._t_wall = 0, True, None
+    app.frame, app.playing, app._t_wall = 1, True, None
     app.frame_times.clear()
     app.fig.canvas.start_event_loop(play_s)          # the Tk event loop, as under plt.show()
     L = app.result.execution.log
@@ -49,6 +63,7 @@ def measure(scenario="S01", frames=150, play_s=2.5) -> dict:
         "timer_ms": TIMER_MS, "playback_speed": PLAYBACK_SPEED,
         "frame_update_ms_median": round(1000 * times[len(times) // 2], 1),
         "frame_update_ms_p90": round(1000 * times[int(0.9 * len(times))], 1),
+        "planning_display_frame_ms_median": round(1000 * intro[len(intro) // 2], 1),
         "delivered_fps": round(len(app.frame_times) / play_s, 1),
         "sim_seconds_per_wall_second": round(float(L["t"][app.frame]) / play_s, 2),
         "figure_px": [round(v) for v in app.fig.get_size_inches() * app.fig.dpi],
