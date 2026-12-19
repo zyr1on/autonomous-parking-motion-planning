@@ -1,5 +1,7 @@
 # Autonomous Parking with Nonholonomic Motion Planning
 
+[![CI](https://github.com/zyr1on/autonomous-parking-motion-planning/actions/workflows/ci.yml/badge.svg)](https://github.com/zyr1on/autonomous-parking-motion-planning/actions/workflows/ci.yml) ![Python 3.11](https://img.shields.io/badge/python-3.11-blue) ![Platform: Windows](https://img.shields.io/badge/platform-Windows-lightgrey)
+
 Nonholonomic kısıtlı bir aracın dar park alanlarında çarpışmasız planlanması ve fiziksel bir araç modeliyle izlenmesi. Dört planlayıcı ve dört izleme denetleyicisi aynı altyapıda karşılaştırılır; etkileşimli 2B ve canlı 3B simülasyon içerir.
 
 ![Demo: dik park sırasında yaya geçişi — araç durur, bekler, aynı planla devam eder (TrajOpt + LQR, dinamik tesis)](assets/media/S13_trajopt_lqr_dynamic.gif)
@@ -224,7 +226,7 @@ pytest                                                                # testler
 
 ### Testler
 
-`pytest` model tutarlılığını, çarpışma denetiminin shapely ile uyumunu, Reeds–Shepp/Dubins doğruluğunu, her planlayıcının basit senaryoyu çözüp imkânsız düzeni doğru nedenle reddetmesini, denetleyicilerin yakınsamasını, lidar → yeniden planlama zincirini, yayaya yol vermeyi, eğimde tesis davranışını, algılayıcı bozulmasını, 2B GUI'yi ve canlı 3B sunucusunu (karşılaştırma modu dahil) doğrular. Son çıktı ve el ile GUI test kaydı: [results/tests](results/tests).
+`pytest` model tutarlılığını, çarpışma denetiminin shapely ile uyumunu, Reeds–Shepp/Dubins doğruluğunu, her planlayıcının basit senaryoyu çözüp imkânsız düzeni doğru nedenle reddetmesini, denetleyicilerin yakınsamasını, lidar → yeniden planlama zincirini, yayaya yol vermeyi, eğimde tesis davranışını, algılayıcı bozulmasını, 2B GUI'yi ve canlı 3B sunucusunu (karşılaştırma modu dahil) doğrular. Son çıktı ve el ile GUI test kaydı: [results/tests](results/tests). Her `push` ve `pull request`'te GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) Windows'ta tüm testleri, Linux'ta `ruff` kod denetimini çalıştırır.
 
 ### Deneyler ve metrikler
 
@@ -326,6 +328,7 @@ Başlıca kaynaklar: Reeds & Shepp (1990), Dubins (1957), LaValle (2006), Dolgov
 | [references/](references) | Kaynak listesi, BibTeX, kaynak → bölüm eşlemesi |
 | [assets/](assets) | Şekiller ve GIF'ler |
 | [tests/](tests) | pytest testleri |
+| [.github/workflows/](.github/workflows) | Sürekli entegrasyon (testler + kod denetimi) |
 | [cv/](cv) | Grup üyelerinin CV'leri |
 | [requirements.txt](requirements.txt) | Bağımlılıklar (sabitlenmiş sürümler) |
 
@@ -345,12 +348,14 @@ src/autopark/            Python paketi
 
 ## 12 Sınırlılıklar
 
-- Fiziksel tesis basitleştirilmiş bir tek izli modeldir (düz zemin, `tanh` doymalı lastik); parametreler temsilîdir ve gerçek bir araçla doğrulanmamıştır.
+- Fiziksel tesis basitleştirilmiş bir tek izli modeldir (düz veya sabit eğimli zemin, `tanh` doymalı lastik); parametreler temsilîdir ve gerçek bir araçla doğrulanmamıştır.
 - Park hızlarında lastik kayması küçüktür; izlenebilirlik farkı ağırlıkla aktüatör dinamiğinden (direksiyon hızı sınırı, gecikme) gelir.
 - Denetleyiciler ayrı bir ayar kümesinde küçük, eşit bütçeli bir ızgarayla ayarlanmıştır; seçilen değerlerin bir kısmı ızgaranın kenarındadır. Planlayıcılar tek parametre setiyle ve 30 s bütçeyle değerlendirilmiştir.
 - Deterministik planlayıcılar her senaryoda tek koşu üretir; oranlar küçük örneklemlerden (n = 10, RRT\*: 50) hesaplanmıştır. Süreler tek bir makinede ölçülmüştür.
 - Plan geçersizleşince aynı planlayıcı yeniden çağrılır; TrajOpt'ta bu saniyeler sürer ve araç bu sırada durur.
-- Algılama yalnızca 2B lidar ile statik engel tespitidir; lokalizasyon, nesne takibi ve hareketli engeller yoktur. Engeller dışbükey çokgendir.
+- Algılama yalnızca 2B lidar ile statik engel tespitidir; lokalizasyon ve nesne takibi yoktur. Engeller dışbükey çokgendir.
+- Yayanın konumu doğrudan bilinir ve yaya düz bir çizgide yürür; araç yalnızca durup bekleyerek tepki verir. Yayanın hareketini öngören planlama ve etrafından dolaşma kapsam dışıdır.
+- TrajOpt en izlenebilir planları üretir, ancak planlaması saniyeler sürer (D1 medyanı rapor 13.5'te); canlı demoda bu süre boyunca “Planlanıyor” görünür.
 
 ## 13 Lisans ve Atıf
 

@@ -34,14 +34,14 @@ def arrow(ax, p, q, text="", style="-|>", color="#444444", rad=0.0, fs=7.5, off=
 def architecture():
     fig, ax = plt.subplots(figsize=(13, 7.2))
     ax.set_xlim(0, 13); ax.set_ylim(0, 7.2); ax.axis("off")
-    box(ax, 0.2, 5.3, 2.6, 1.6, "Senaryo (YAML)", "park düzeni, hedef poz,\naraç profili, tesis,\ngürültü, olaylar", BLUE)
+    box(ax, 0.2, 5.3, 2.6, 1.6, "Senaryo (YAML)", "park düzeni, hedef poz,\naraç, tesis, eğim, gürültü,\nolaylar (engel, yaya)", BLUE)
     box(ax, 3.3, 5.3, 3.0, 1.6, "Dünya / Bilinen harita", "dışbükey engeller\nSAT çarpışma + shapely\nmesafe alanı (EDT)", BLUE)
     box(ax, 6.8, 5.3, 3.0, 1.6, "Planlayıcı", "Hybrid A* · State Lattice\nRRT* · TrajOpt\n(yalnızca kinematik model)", GREEN)
     box(ax, 10.2, 5.3, 2.6, 1.6, "Yol", "(x, y, θ, κ, vites)\nyoğun örnekli\nileri/geri parçalar", GREEN)
     box(ax, 10.2, 2.9, 2.6, 1.7, "Denetleyici", "Pure Pursuit · Stanley\nLQR · MPC\nhız profili, geçiş yön.", VIOLET)
-    box(ax, 6.8, 2.9, 3.0, 1.7, "Fiziksel tesis", "harmanlanmış kinematik/\ndinamik bisiklet, lastik,\ndireksiyon hız/gecikme", ORANGE)
-    box(ax, 3.3, 2.9, 3.0, 1.7, "Algılama", "ölçüm (gürültülü poz)\n2B lidar (180 ışın)\nengel haritalayıcı", ORANGE)
-    box(ax, 0.2, 2.9, 2.6, 1.7, "İzleyici (monitor)", "çarpışma, e_y ıraksama,\nplan geçerliliği,\nzaman aşımı", VIOLET)
+    box(ax, 6.8, 2.9, 3.0, 1.7, "Fiziksel tesis", "harmanlanmış kinematik/\ndinamik bisiklet, lastik,\ndireksiyon hız/gecikme, eğim", ORANGE)
+    box(ax, 3.3, 2.9, 3.0, 1.7, "Algılama", "poz ölçümü (gürültü,\ngecikme, kayıp), 2B lidar\n(180 ışın), engel haritası", ORANGE)
+    box(ax, 0.2, 2.9, 2.6, 1.7, "İzleyici (monitor)", "çarpışma, e_y ıraksama,\nplan geçerliliği, yayaya\nyol verme, zaman aşımı", VIOLET)
     box(ax, 3.3, 0.3, 6.5, 1.6, "Kayıt ve analiz", "koşu günlüğü → metrikler → results/*.csv → şekiller (assets/figures)\n→ teorik rapor (md → docx/pdf) ve README sonuç tablosu", GREY)
     def poly(pts, color="#444444", text="", tpos=None, fs=7.5):
         xs, ys = zip(*pts)

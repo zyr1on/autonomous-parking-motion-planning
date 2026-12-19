@@ -15,7 +15,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-from shapely.geometry import MultiPoint, Point
+import shapely
+from shapely.geometry import MultiPoint
 
 from ..vehicle.params import VehicleParams
 
@@ -92,7 +93,7 @@ class ObstacleMapper:
         x0, y0, x1, y1 = known.bounds
         d_border = np.minimum.reduce([pts[:, 0] - x0, x1 - pts[:, 0], pts[:, 1] - y0, y1 - pts[:, 1]])
         if known._union is not None:
-            d_obs = np.array([known._union.distance(Point(p)) for p in pts])
+            d_obs = shapely.distance(known._union, shapely.points(pts))
         else:
             d_obs = np.full(len(pts), np.inf)
         return pts[(np.minimum(d_obs, np.abs(d_border)) > self.cfg.unexplained_tol)]

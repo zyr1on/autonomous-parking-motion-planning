@@ -17,3 +17,5 @@ docs/report/*
 .mypy_cache/
 # Local assistant notes (not part of the project)
 CLAUDE.md
+# Run logs of the experiment runner
+results/*.log

@@ -3,9 +3,9 @@
   "quick": false,
   "n_tasks": 18,
   "n_rows": 306,
-  "wall_time_s": 340.9,
-  "git_commit": "70947d3",
-  "date": "2026-12-18T21:58:11",
+  "wall_time_s": 365.7,
+  "git_commit": "c3620cf",
+  "date": "2026-12-19T22:25:52",
   "python": "3.11.9",
   "platform": "Windows-10-10.0.19045-SP0",
   "workers": 11

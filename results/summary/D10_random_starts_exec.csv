@@ -1,7 +1,7 @@
 planner,controller,plant,exec_success
 hybrid_astar,lqr,dynamic,0.0
 hybrid_astar,lqr,kinematic,0.95
-hybrid_astar,mpc,dynamic,0.15
+hybrid_astar,mpc,dynamic,0.05
 hybrid_astar,mpc,kinematic,0.9
 rrt_star,lqr,dynamic,0.0
 rrt_star,lqr,kinematic,0.95

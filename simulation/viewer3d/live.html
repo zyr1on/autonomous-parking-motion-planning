@@ -344,7 +344,7 @@ function stepIntro(now) {
   if (u < intro.ts) intro.phase = `${PL_TR[intro.planner] || intro.planner} arıyor${intro.dir}: ${Math.round(a * intro.nodes)} / ${intro.nodes} düğüm; açık mavi/kırmızı: denenen ileri/geri hareketler`;
   else if (!inIter && u < total) { intro.phase = 'Bulunan yol çiziliyor'; intro.segs.material.opacity = 0.3; }
   if (inIter) intro.segs.material.opacity = 0.45;
-  else if (u >= total) { intro.phase = ''; intro.segs.material.opacity = 0.3; }
+  else if (u >= total) { intro.phase = ''; intro.segs.visible = false; }   // hidden during execution: less clutter
   hudDirty = true;
 }
 function onEvent(e, carKey) {

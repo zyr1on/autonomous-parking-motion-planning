@@ -168,6 +168,8 @@ class ParkingApp:
         s.label.set_text(label)
         s.valmin, s.valmax = lo, hi
         s.ax.set_xlim(lo, hi)
+        if getattr(s, "vline", None) is not None:      # no initial-value marker: less clutter
+            s.vline.set_visible(False)
         s.set_val(val)
 
     # ------------------------------------------------------------ scenario
@@ -566,13 +568,12 @@ class ParkingApp:
             del self.frame_times[:1000]
 
     def _set_search_static(self, static: bool) -> bool:
-        """After the planning display the full search stays as a faint backdrop.
-        It is then part of the cached background instead of being redrawn every
-        frame (thousands of segments). Returns True: a full redraw is needed."""
+        """After the planning display the search tree is hidden so that the plan,
+        the vehicle and its trace stay readable during execution ("Baştan" shows the
+        search again). Returns True: a full redraw is needed."""
         self._search_static = static
+        self.search_lc.set_visible(not static)
         if static:
-            self.search_lc.set_segments(self.search_segs)
-            self.search_lc.set_alpha(0.15)
             if self.search_lc in self.anim:
                 self.anim.remove(self.search_lc)
             self.search_lc.set_animated(False)

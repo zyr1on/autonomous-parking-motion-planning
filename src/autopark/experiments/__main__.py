@@ -44,7 +44,7 @@ def run(exps, workers, quick):
         with mp.Pool(workers) as pool:
             for k, rs in enumerate(pool.imap_unordered(run_task, tasks, chunksize=1)):
                 rows += rs
-                if (k + 1) % 10 == 0 or k + 1 == len(tasks):
+                if (k + 1) % max(len(tasks) // 20, 1) == 0 or k + 1 == len(tasks):   # ~5 % steps
                     print(f"  {k + 1}/{len(tasks)} tasks, {time.perf_counter() - t0:.0f} s", flush=True)
         traces = [dict({k: r[k] for k in ("scenario", "planner", "controller", "plant", "seed", "tag")
                         if k in r}, **r.pop("_trace")) for r in rows if "_trace" in r]
