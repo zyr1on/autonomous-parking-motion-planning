@@ -25,6 +25,7 @@ class LidarConfig:
     n_beams: int = 180
     max_range: float = 12.0          # [m]
     range_std: float = 0.02          # [m] Gaussian range noise
+    dropout: float = 0.0             # probability that a beam returns nothing (sensor degradation)
     rate_hz: float = 10.0
     unexplained_tol: float = 0.12    # [m]
     cluster_dist: float = 0.6        # [m]
@@ -70,6 +71,8 @@ class Lidar2D:
         valid = (np.abs(denom) > 1e-12) & (t > 1e-6) & (u >= 0) & (u <= 1)
         t = np.where(valid, t, np.inf).min(1)
         hit = t <= self.cfg.max_range
+        if rng is not None and self.cfg.dropout > 0:
+            hit &= rng.random(hit.shape) >= self.cfg.dropout     # lost returns
         if rng is not None and self.cfg.range_std > 0:
             t = t + rng.normal(0, self.cfg.range_std, t.shape)
         r = np.where(hit, t, np.inf)

@@ -14,6 +14,7 @@ REV_COLOR = "#d62728"      # reverse segments
 EXEC_COLOR = "#111111"
 OBST_COLOR = "#8c8c8c"
 EVENT_COLOR = "#ff7f0e"
+PED_COLOR = "#e377c2"       # moving obstacle (pedestrian)
 
 # User-facing (Turkish) names of the execution outcomes
 TR_OUTCOME = {

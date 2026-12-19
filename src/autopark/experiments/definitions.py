@@ -1,4 +1,4 @@
-"""Experiment definitions (D1-D10). Each function returns a list of tasks."""
+"""Experiment definitions (D1-D11). Each function returns a list of tasks."""
 from __future__ import annotations
 
 import numpy as np
@@ -152,7 +152,46 @@ def d10_random_starts(quick=False):
     return tasks
 
 
+def d11_dynamic_conditions(quick=False):
+    """Conditions beyond the static flat-ground world: a pedestrian crossing the
+    plan (S13, stop - wait - go, compared with a vehicle that does not yield),
+    a slope with and without gravity compensation in the speed loop (S14) and
+    degraded sensors (S15, each degradation alone and all together)."""
+    tasks = []
+    # (a) pedestrian crossing the remaining plan 5 m ahead, appearing at several moments
+    for t_ped in ([3.0] if quick else [3.0, 8.0, 13.0]):
+        ev = [{"type": "moving_obstacle", "time": t_ped, "ahead": 5.0, "cross": 3.0, "speed": 1.0, "size": 0.5}]
+        ex = _execs(CONTROLLERS, PLANTS, tag="yield")
+        ex += [dict(controller="lqr", plant=p, exec_over={"yield_to_movers": False}, tag="no_yield") for p in PLANTS]
+        tasks += _planner_tasks("D11", "S13", ex, overrides={"events": ev}, rrt_seeds=[0, 1, 2],
+                                extra={"part": "pedestrian", "ped_time": t_ped})
+    # (b) slope (rising towards the aisle) with / without gravity feed-forward
+    slopes = [0.0, 6.0] if quick else [0.0, 3.0, 6.0, 9.0, 12.0]
+    # TrajOpt plans only: raw Hybrid A* paths are not trackable on the dynamic plant even on flat
+    # ground (13.2). One task per slope so that the slow runs (vehicle stalls -> timeout) run in parallel.
+    for sl in slopes:
+        ex = [dict(controller=c, plant="dynamic", plant_over={"slope_deg": sl, "slope_comp": comp},
+                   tag="comp" if comp else "no_comp") for c in CONTROLLERS for comp in (True, False)]
+        tasks += _planner_tasks("D11", "S14", ex, planners=["trajopt"], extra={"part": "slope"})
+    # (c) sensor degradation: none, each kind alone, all together (= S15 as defined)
+    clean_pose = {"pos_std": 0.0, "yaw_std_deg": 0.0, "delay_s": 0.0, "dropout": 0.0}
+    clean_lidar = {"range_std": 0.02, "dropout": 0.0}
+    levels = {
+        "clean": (clean_pose, clean_lidar),
+        "pose_noise": ({**clean_pose, "pos_std": 0.05, "yaw_std_deg": 1.0}, clean_lidar),
+        "pose_delay_loss": ({**clean_pose, "delay_s": 0.15, "dropout": 0.3}, clean_lidar),
+        "lidar": (clean_pose, None),
+        "all": (None, None),
+    }
+    seeds = [0] if quick else [0, 1, 2]
+    ex = [dict(controller=c, plant=p, noise_over=n, lidar_over=li, seed=s, tag=tag)
+          for tag, (n, li) in levels.items() for c in ("lqr", "mpc") for p in PLANTS for s in seeds]
+    tasks += _planner_tasks("D11", "S15", ex, rrt_seeds=[0, 1, 2], extra={"part": "sensor"})
+    return tasks
+
+
 EXPERIMENTS = {
     "D1": d1_main_matrix, "D3": d3_trackability, "D4": d4_geometry, "D5": d5_uncertainty,
     "D6": d6_cost_direction, "D7": d7_replanning, "D9": d9_margin, "D10": d10_random_starts,
+    "D11": d11_dynamic_conditions,
 }

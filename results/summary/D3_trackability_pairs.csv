@@ -123,10 +123,10 @@ S04_angled_45,rrt_star,4,lqr,1,0,kinematikte başarılı / dinamikte başarısı
 S04_angled_45,rrt_star,4,mpc,0,0,iki modelde başarısız
 S04_angled_45,rrt_star,4,pure_pursuit,0,0,iki modelde başarısız
 S04_angled_45,rrt_star,4,stanley,1,0,kinematikte başarılı / dinamikte başarısız
-S04_angled_45,state_lattice,0,lqr,0,0,iki modelde başarısız
-S04_angled_45,state_lattice,0,mpc,0,0,iki modelde başarısız
-S04_angled_45,state_lattice,0,pure_pursuit,0,0,iki modelde başarısız
-S04_angled_45,state_lattice,0,stanley,0,0,iki modelde başarısız
+S04_angled_45,state_lattice,0,lqr,1,1,iki modelde başarılı
+S04_angled_45,state_lattice,0,mpc,1,1,iki modelde başarılı
+S04_angled_45,state_lattice,0,pure_pursuit,1,1,iki modelde başarılı
+S04_angled_45,state_lattice,0,stanley,1,1,iki modelde başarılı
 S04_angled_45,trajopt,0,lqr,1,1,iki modelde başarılı
 S04_angled_45,trajopt,0,mpc,1,1,iki modelde başarılı
 S04_angled_45,trajopt,0,pure_pursuit,1,1,iki modelde başarılı
@@ -139,7 +139,7 @@ S04b_angled_60,rrt_star,0,lqr,1,1,iki modelde başarılı
 S04b_angled_60,rrt_star,0,mpc,1,1,iki modelde başarılı
 S04b_angled_60,rrt_star,0,pure_pursuit,1,1,iki modelde başarılı
 S04b_angled_60,rrt_star,0,stanley,1,0,kinematikte başarılı / dinamikte başarısız
-S04b_angled_60,rrt_star,1,lqr,1,0,kinematikte başarılı / dinamikte başarısız
+S04b_angled_60,rrt_star,1,lqr,1,1,iki modelde başarılı
 S04b_angled_60,rrt_star,1,mpc,0,0,iki modelde başarısız
 S04b_angled_60,rrt_star,1,pure_pursuit,1,0,kinematikte başarılı / dinamikte başarısız
 S04b_angled_60,rrt_star,1,stanley,1,1,iki modelde başarılı

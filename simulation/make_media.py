@@ -1,4 +1,5 @@
-"""Generate demonstration media (GIFs in assets/media, 3D HTML in simulation/viewer3d).
+"""Generate demonstration media (GIFs in assets/media, 3D HTML in simulation/viewer3d),
+including a two-vehicle comparison GIF.
 
     python simulation/make_media.py
 """
@@ -19,6 +20,13 @@ CASES = [
     ("S07@0.3", "state_lattice", "lqr", "dynamic", True, True),
     ("S11", "trajopt", "lqr", "dynamic", True, False),
     ("S11", "hybrid_astar", "lqr", "dynamic", True, True),
+    # pedestrian crossing: stop - wait - go (README demo)
+    ("S13", "trajopt", "lqr", "dynamic", True, True),
+]
+# comparison GIFs: the same plan executed twice (A green, B purple)
+COMPARE = [
+    # (scenario, planner, (controller, plant) of A, (controller, plant) of B)
+    ("S02", "hybrid_astar", ("lqr", "kinematic"), ("lqr", "dynamic")),
 ]
 
 
@@ -40,6 +48,13 @@ def main():
             render_case(case, MEDIA / f"{tag}.gif")
         if html:
             export_html(case, VIEWER_DIR / f"{tag}.html")
+    for scn, pl, (ca, pa), (cb, pb) in COMPARE:
+        sc = load_scenario(scn)
+        a = run_case(sc, pl, ca, pa, seed=sc.seed)
+        b = run_case(sc, pl, cb, pb, seed=sc.seed, plan=a.plan)
+        tag = f"{sc.name.split('_')[0]}_compare_{pl}_{ca}_{pa}_vs_{cb}_{pb}"
+        print(tag, a.execution.metrics["outcome"], "|", b.execution.metrics["outcome"])
+        render_case(a, MEDIA / f"{tag}.gif", other=b)
 
 
 if __name__ == "__main__":

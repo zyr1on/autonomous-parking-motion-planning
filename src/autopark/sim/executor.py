@@ -13,10 +13,29 @@ An optional ``on_step`` callback receives the state after every control step
 world events (e.g. an obstacle dropped by the user) which are processed like
 scenario events from the next step on, and it may raise to abort the run.
 Without a callback the loop is unchanged.
+
+Optional extensions (all off unless the scenario asks for them):
+* moving obstacles (``moving_obstacle`` events, e.g. a pedestrian crossing the
+  aisle; given by ``from``/``to`` or, without them, placed across the remaining
+  plan ``ahead`` metres in front of the vehicle when the event fires; ``loop``
+  makes it walk back and forth): if one is - or within ``yield_predict_s`` seconds will be - within
+  ``yield_margin`` of the area the vehicle will cover on the next
+  ``yield_lookahead`` metres of the plan, the vehicle stops, waits
+  until the way has been clear for ``yield_clear_s`` and then continues on the
+  same plan (stop - wait - go). A pedestrian never walks into the car: it waits
+  while the car's body is in its way, and the car then only waits for it if it
+  stands right in its path (otherwise both would wait for each other). A
+  collision therefore means that the vehicle drove into the pedestrian.
+  The vehicle knows the walkers' positions directly (their detection is out of
+  scope; the lidar sees only static obstacles);
+* sensor degradation (``noise``): besides Gaussian pose noise, a measurement
+  delay ``delay_s`` and a ``dropout`` probability (a lost measurement is replaced
+  by the previous one).
 """
 from __future__ import annotations
 
 import time
+from collections import deque
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -29,6 +48,7 @@ from ..geometry.path import Path
 from ..planners.base import Failure, PlanningProblem
 from ..sim.scenario import Scenario, rect
 from shapely.geometry import Polygon as ShPolygon
+from shapely.ops import unary_union
 
 from ..collision.footprint import footprint_polygon
 from ..sensors.lidar import Lidar2D, LidarConfig, ObstacleMapper
@@ -54,6 +74,12 @@ class ExecConfig:
     vplan_lookahead: float = 0.0
     vplan_floor: float = 0.05
     lidar_range: float | None = None
+    # moving obstacles: stop - wait - go
+    yield_to_movers: bool = True
+    yield_lookahead: float = 3.0        # [m] of the remaining plan that must be free
+    yield_margin: float = 0.5           # [m] safety distance to a moving obstacle
+    yield_clear_s: float = 1.0          # [s] the way must stay free before moving on
+    yield_predict_s: float = 2.0        # [s] a moving obstacle is assumed to keep walking this long
 
 
 @dataclass
@@ -85,7 +111,7 @@ def execute(sc: Scenario, path: Path, tracker: Tracker, cfg: ExecConfig | None =
     lidar = mapper = None
     scans: list[dict] = []
     if perception == "lidar":
-        lcfg = LidarConfig(**({"max_range": cfg.lidar_range} if cfg.lidar_range else {}))
+        lcfg = LidarConfig(**{**getattr(sc, "lidar", {}), **({"max_range": cfg.lidar_range} if cfg.lidar_range else {})})
         lidar, mapper = Lidar2D(v, lcfg), ObstacleMapper(lcfg)
         scan_every = max(int(round(1.0 / (lcfg.rate_hz * cfg.ctrl_dt))), 1)
     plant = _make_plant(sc, cfg, path.poses[0])
@@ -93,7 +119,16 @@ def execute(sc: Scenario, path: Path, tracker: Tracker, cfg: ExecConfig | None =
     profile = SpeedProfile(cruise=cfg.cruise * speed_scale)
     noise_pos = float(sc.noise.get("pos_std", 0.0))
     noise_yaw = np.deg2rad(float(sc.noise.get("yaw_std_deg", 0.0)))
-    events = [dict(e) for e in sc.events]
+    n_meas_delay = max(int(round(float(sc.noise.get("delay_s", 0.0)) / cfg.ctrl_dt)), 0)
+    dropout = float(sc.noise.get("dropout", 0.0))
+    meas_buf: deque = deque(maxlen=n_meas_delay + 1)
+    meas_prev = None
+    events = [dict(e) for e in sc.events if e.get("type") != "moving_obstacle"]
+    movers = [dict(e) for e in sc.events if e.get("type") == "moving_obstacle"]
+    mover_log: list[list] = []
+    clear_t = 0.0
+    yield_stops, yield_wait = 0, 0.0
+    hit_pedestrian = False
     log = {k: [] for k in ("t", "x", "y", "yaw", "v", "delta", "delta_cmd", "v_cmd", "seg", "gear",
                            "cte", "yaw_err", "clearance", "slip", "blend", "phase")}
     ev_log: list[dict] = []
@@ -116,6 +151,12 @@ def execute(sc: Scenario, path: Path, tracker: Tracker, cfg: ExecConfig | None =
         pose_true = plant.rear_pose
         meas = pose_true + np.array([rng.normal(0, noise_pos), rng.normal(0, noise_pos),
                                      rng.normal(0, noise_yaw)]) if (noise_pos or noise_yaw) else pose_true
+        if n_meas_delay:                 # the controller sees the pose of n steps ago
+            meas_buf.append(meas)
+            meas = meas_buf[0]
+        if dropout and meas_prev is not None and rng.random() < dropout:
+            meas = meas_prev             # measurement lost: keep the previous one
+        meas_prev = meas
         # ------------------------------------------------ world events
         for e in events:
             if not e.get("_done") and t >= e["time"]:
@@ -141,10 +182,32 @@ def execute(sc: Scenario, path: Path, tracker: Tracker, cfg: ExecConfig | None =
                                "distance_m": round(dist, 2)})
             if new_polys and _check_plan(known, segments, seg_i, t, ev_log) and phase != "stop_for_replan":
                 phase = "stop_for_replan"
+        # ------------------------------------------------ moving obstacles
+        for m in movers:
+            if "from" not in m and t >= float(m.get("time", 0.0)):
+                _place_crossing(m, segments, seg_i, pose_true, v, world.bounds)
+            if not m.get("_shown") and "from" in m and t >= float(m.get("time", 0.0)):
+                m["_shown"] = True
+                ev_log.append({"t": round(t, 2), "type": "mover_appeared", "from": list(m["from"]),
+                               "to": list(m["to"]), "speed": float(m.get("speed", 1.0)),
+                               "size": float(m.get("size", 0.5)), "loop": bool(m.get("loop", False))})
+        active = [m for m in movers if mover_polygon(m, t) is not None]
+        mover_polys = [mover_polygon(m, t) for m in active]
+        # zones the car must keep clear of: where each walker is and will be within yield_predict_s
+        # (a walker that is waiting for the car only blocks it if it stands right in its path)
+        zones = [_mover_zone(m, 0.0, 0.0) if m.get("_waiting") else
+                 _mover_zone(m, cfg.yield_predict_s, cfg.yield_margin) for m in active]
+        if movers:
+            mover_log.append([q.round(3).tolist() for q in mover_polys])
+        blocked = bool(mover_polys) and cfg.yield_to_movers and phase in ("track", "yield") and \
+            _path_blocked(segments, seg_i, zones, v, cfg.yield_lookahead)
         # ------------------------------------------------ collision / safety
-        if world.in_collision(pose_true, 0.0)[0]:
+        hit_static = bool(world.in_collision(pose_true, 0.0)[0])
+        if hit_static or _hits_mover(pose_true, v, mover_polys):
             reason = Failure.COLLISION_DURING_EXECUTION.value
-            ev_log.append({"t": round(t, 2), "type": reason, "pose": pose_true.tolist()})
+            hit_pedestrian = not hit_static
+            ev_log.append({"t": round(t, 2), "type": reason, "pose": pose_true.tolist(),
+                           "object": "pedestrian" if hit_pedestrian else "obstacle"})
             break
         if t > timeout:
             reason = Failure.EXECUTION_TIMEOUT.value
@@ -157,6 +220,16 @@ def execute(sc: Scenario, path: Path, tracker: Tracker, cfg: ExecConfig | None =
             break
         # ------------------------------------------------ phase logic
         v_cmd = 0.0
+        if phase == "track" and blocked:
+            phase, clear_t = "yield", 0.0
+            yield_stops += 1
+            ev_log.append({"t": round(t, 2), "type": "yield_stop"})
+        if phase == "yield":
+            yield_wait += cfg.ctrl_dt
+            clear_t = 0.0 if blocked else clear_t + cfg.ctrl_dt
+            if clear_t >= cfg.yield_clear_s:
+                phase = "track"
+                ev_log.append({"t": round(t, 2), "type": "yield_resume"})
         if phase == "track":
             vr = profile.speed(pr.s, ref.length)
             vp = ref.vplan_at(pr.s + cfg.vplan_lookahead)
@@ -221,12 +294,14 @@ def execute(sc: Scenario, path: Path, tracker: Tracker, cfg: ExecConfig | None =
                 "t": round(t, 3), "x": float(pose_true[0]), "y": float(pose_true[1]), "yaw": float(pose_true[2]),
                 "v": plant.v, "delta": plant.delta, "delta_cmd": float(delta_cmd), "v_cmd": float(v_cmd),
                 "gear": int(segments[seg_i].gear), "cte": float(pr.cte), "phase": phase, "segment": seg_i,
-                "replans": replans, "events": ev_log[n_ev_sent:], "scan": scans[-1] if len(scans) > n_scan_sent else None,
+                "replans": replans, "events": ev_log[n_ev_sent:], "movers": [q.tolist() for q in mover_polys], "scan": scans[-1] if len(scans) > n_scan_sent else None,
                 "new_paths": paths[n_path_sent:]})
             n_ev_sent, n_scan_sent, n_path_sent = len(ev_log), len(scans), len(paths)
             for e in new or []:
-                events.append(dict(e))
+                (movers if e.get("type") == "moving_obstacle" else events).append(dict(e))
         plant.step(v_cmd, delta_cmd, cfg.ctrl_dt)
+        if movers:
+            _advance_movers(movers, t, cfg.ctrl_dt, footprint_polygon(plant.rear_pose, v))
         t += cfg.ctrl_dt
         step += 1
 
@@ -238,6 +313,8 @@ def execute(sc: Scenario, path: Path, tracker: Tracker, cfg: ExecConfig | None =
         if pos_err > sc.tolerance["pos"] or np.rad2deg(yaw_err) > sc.tolerance["yaw_deg"]:
             reason = Failure.GOAL_TOLERANCE_NOT_MET.value
     metrics = compute_metrics(log, v, pos_err, yaw_err, world, final)
+    if movers:
+        metrics.update(yield_stops=yield_stops, yield_wait_s=round(yield_wait, 2), hit_pedestrian=int(hit_pedestrian))
     metrics.update(replans=replans, exec_wall_s=round(time.perf_counter() - wall0, 3),
                    outcome="SUCCESS" if reason is None else reason)
     first_added = next((e["t"] for e in ev_log if e["type"] == "obstacle_added"), None)
@@ -248,6 +325,8 @@ def execute(sc: Scenario, path: Path, tracker: Tracker, cfg: ExecConfig | None =
                    detection_distance_m=first_det["distance_m"] if first_det else np.nan)
     res = ExecResult(reason is None, reason, log, metrics, ev_log, paths)
     res.scans = scans
+    res.movers = movers
+    res.mover_log = mover_log           # per logged step: polygons of the moving obstacles
     return res
 
 
@@ -286,6 +365,92 @@ def compute_metrics(log, v, pos_err, yaw_err, world, final) -> dict:
         "clearance_p5": round(float(np.percentile(clr, 5)), 4) if len(clr) else float("nan"),
         "max_rear_slip": round(float(np.max(np.abs(log["slip"]))) if len(t) else 0.0, 4),
     }
+
+
+def _mover_square(m: dict, s: float) -> np.ndarray:
+    p0, p1 = np.asarray(m["from"], float), np.asarray(m["to"], float)
+    length = max(float(np.hypot(*(p1 - p0))), 1e-6)
+    if m.get("loop"):                       # back and forth: from -> to -> from -> ...
+        s = s % (2 * length)
+        s = 2 * length - s if s > length else s
+    c = p0 + min(s / length, 1.0) * (p1 - p0)
+    size = float(m.get("size", 0.5))
+    return rect(c[0], c[1], size, size, 0.0)
+
+
+def mover_polygon(m: dict, t: float) -> np.ndarray | None:
+    """Footprint of a moving obstacle (a square of side ``size``) at time t, or None
+    while it is not in the scene. It appears at ``from`` at time ``time``, walks
+    towards ``to`` at ``speed`` and leaves the scene there; ``m['_s']`` holds the
+    distance walked so far. With ``loop`` it walks back and forth and never leaves."""
+    if "from" not in m or t < float(m.get("time", 0.0)):
+        return None
+    length = float(np.hypot(*(np.asarray(m["to"], float) - np.asarray(m["from"], float))))
+    if not m.get("loop") and m.get("_s", 0.0) >= length:
+        return None
+    return _mover_square(m, m.get("_s", 0.0))
+
+
+def _advance_movers(movers, t, dt, car) -> None:
+    """Walk every active moving obstacle one step; it waits while the car's body
+    (shapely polygon ``car``) is in its way."""
+    for m in movers:
+        if mover_polygon(m, t) is None:
+            continue
+        s_new = m.get("_s", 0.0) + float(m.get("speed", 1.0)) * dt
+        m["_waiting"] = bool(car.intersects(ShPolygon(_mover_square(m, s_new)).buffer(0.1)))
+        if not m["_waiting"]:
+            m["_s"] = s_new
+
+
+def _place_crossing(m: dict, segments, seg_i, pose, vehicle, bounds, min_gap: float = 1.5) -> None:
+    """Give a moving obstacle without ``from``/``to`` a straight crossing of the
+    remaining plan: perpendicular to it, ``ahead`` metres (default 5) along it in
+    front of the vehicle (at least ``min_gap`` from its body), ``cross`` metres
+    (default 3) to each side, clipped to the map."""
+    rem = _remaining_poses(segments, seg_i)
+    s = np.r_[0.0, np.cumsum(np.hypot(np.diff(rem[:, 0]), np.diff(rem[:, 1])))]
+    car = footprint_polygon(pose, vehicle)
+    k = int(min(np.searchsorted(s, float(m.get("ahead", 5.0))), len(rem) - 1))
+    while k < len(rem) - 1 and car.distance(ShPolygon(rect(rem[k, 0], rem[k, 1], 0.5, 0.5))) < min_gap:
+        k += 1
+    x, y, yaw = rem[k]
+    n = np.array([-np.sin(yaw), np.cos(yaw)]) * float(m.get("cross", 3.0))
+    lo, hi = np.array(bounds[:2]) + 0.3, np.array(bounds[2:]) - 0.3
+    m["from"] = np.clip([x + n[0], y + n[1]], lo, hi).round(3).tolist()
+    m["to"] = np.clip([x - n[0], y - n[1]], lo, hi).round(3).tolist()
+    m["time"] = float(m.get("time", 0.0))
+
+
+def _hits_mover(pose, vehicle, mover_polys) -> bool:
+    if not mover_polys:
+        return False
+    car = footprint_polygon(pose, vehicle)
+    return any(car.intersects(ShPolygon(q)) for q in mover_polys)
+
+
+def _mover_zone(m: dict, predict_s: float, margin: float):
+    """Area (shapely) covered by a moving obstacle now and while it walks on for
+    ``predict_s`` seconds, inflated by ``margin``."""
+    s0 = m.get("_s", 0.0)
+    now = ShPolygon(_mover_square(m, s0))
+    if predict_s > 0:
+        now = now.union(ShPolygon(_mover_square(m, s0 + float(m.get("speed", 1.0)) * predict_s))).convex_hull
+    return now.buffer(margin) if margin > 0 else now
+
+
+def _path_blocked(segments, seg_i, zones, vehicle, lookahead) -> bool:
+    """True if a zone of a moving obstacle (see ``_mover_zone``) overlaps the area that the vehicle
+    will newly cover on the next ``lookahead`` metres of the remaining plan (the
+    swept footprints minus the current one: a pedestrian beside the car is not in
+    its way, one in front of it is)."""
+    rem = _remaining_poses(segments, seg_i)
+    s = np.r_[0.0, np.cumsum(np.hypot(np.diff(rem[:, 0]), np.diff(rem[:, 1])))]
+    rem = rem[s <= lookahead]
+    poses = rem[:: max(len(rem) // 12, 1)].tolist() + [rem[-1].tolist()]
+    swept = unary_union([footprint_polygon(q, vehicle) for q in poses])
+    ahead = swept.difference(footprint_polygon(rem[0], vehicle))
+    return any(ahead.intersects(z) for z in zones)
 
 
 def _check_plan(known, segments, seg_i, t, ev_log) -> bool:

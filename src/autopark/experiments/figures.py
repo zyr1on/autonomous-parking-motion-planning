@@ -573,11 +573,76 @@ def d10(d: pd.DataFrame):
     write_table(ex, "D10_random_starts_exec")
 
 
+# ---------------------------------------------------------------- D11
+SENSOR_TAGS = ["clean", "pose_noise", "pose_delay_loss", "lidar", "all"]
+SENSOR_LABEL = {"clean": "bozulmasız", "pose_noise": "konum gürültüsü", "pose_delay_loss": "gecikme + ölçüm kaybı",
+                "lidar": "lidar ışın kaybı", "all": "hepsi (S15)"}
+
+
+def d11(d: pd.DataFrame):
+    """Pedestrian (S13), slope (S14) and sensor degradation (S15). Rates are over
+    the runs whose plan was found; plan success is reported separately."""
+    e = d[d.controller.fillna("") != ""].copy()
+    keys = ["part", "planner", "seed"] + [k for k in ("ped_time",) if k in d]
+    plans = d.drop_duplicates(keys + (["param_slope_deg"] if "param_slope_deg" in d else []))
+    write_table(plans.groupby(["part", "planner"]).plan_success.mean().reset_index(), "D11_plans")
+    e["collision"] = (e.outcome == "COLLISION_DURING_EXECUTION").astype(int)
+    fig, axs = plt.subplots(1, 3, figsize=(17, 4.6))
+    # (a) pedestrian: yielding vs not yielding (LQR, every planner and moment)
+    ped = e[e.part == "pedestrian"]
+    t = ped.groupby(["tag", "plant", "controller"]).agg(
+        n=("success", "size"), success=("success", "mean"), collision=("collision", "mean"),
+        hit_pedestrian=("hit_pedestrian", "mean"),
+        yield_stops=("yield_stops", "mean"), yield_wait_s=("yield_wait_s", "mean"),
+        duration_s=("exec_duration_s", "mean")).reset_index()
+    write_table(t, "D11_pedestrian")
+    lq = t[t.controller == "lqr"].set_index(["tag", "plant"])
+    xs, labels = np.arange(4), []
+    for k, (tag, pk) in enumerate([("yield", "kinematic"), ("yield", "dynamic"), ("no_yield", "kinematic"),
+                                   ("no_yield", "dynamic")]):
+        r = lq.loc[(tag, pk)] if (tag, pk) in lq.index else None
+        labels.append(("yol verir" if tag == "yield" else "yol vermez") + "\n" + ("kinematik" if pk == "kinematic" else "dinamik"))
+        if r is not None:
+            axs[0].bar(k - 0.2, r.success, 0.4, color=SLOTS[2], label="başarı" if k == 0 else None)
+            axs[0].bar(k + 0.2, r.hit_pedestrian, 0.4, color=SLOTS[7], label="yayaya çarpma" if k == 0 else None)
+    axs[0].set_xticks(xs, labels); axs[0].set_ylim(0, 1.05); axs[0].set_ylabel("oran (LQR, planı bulunan koşular)")
+    axs[0].legend(fontsize=8); axs[0].set_title("S13: yaya — dur, bekle, devam et", fontsize=10)
+    # (b) slope with / without gravity compensation (TrajOpt plans, dynamic plant)
+    sl = e[e.part == "slope"].copy()
+    t = sl.groupby(["planner", "param_slope_deg", "tag", "controller"]).agg(
+        n=("success", "size"),
+        success=("success", "mean"), outcome=("outcome", "first"), cte_max=("cte_max", "mean"),
+        pos_err=("pos_err", "mean"), duration_s=("exec_duration_s", "mean")).reset_index()
+    write_table(t, "D11_slope")
+    for tag, col, mk, lab in [("comp", SLOTS[0], "o", "eğim ileri beslemeli hız döngüsü"),
+                              ("no_comp", SLOTS[1], "s", "yalnız P hız döngüsü")]:
+        g = sl[(sl.planner == "trajopt") & (sl.tag == tag)].groupby("param_slope_deg").success.mean()
+        axs[1].plot(g.index, g.values, marker=mk, color=col, label=lab)
+    axs[1].set_xlabel("zemin eğimi (°)"); axs[1].set_ylabel("başarı (TrajOpt, 4 denetleyici, dinamik)")
+    axs[1].set_ylim(-0.05, 1.05); axs[1].legend(fontsize=8); axs[1].set_title("S14: eğimli zemin", fontsize=10)
+    # (c) sensor degradation
+    se = e[e.part == "sensor"]
+    t = se.groupby(["tag", "plant", "planner"]).agg(
+        n=("success", "size"), success=("success", "mean"), collision=("collision", "mean"),
+        cte_mean=("cte_mean", "mean"), detected=("detection_distance_m", lambda x: float(np.mean(~x.isna()))),
+        detection_distance_m=("detection_distance_m", "mean")).reset_index()
+    write_table(t, "D11_sensor")
+    for k, (pk, col) in enumerate([("kinematic", SLOTS[0]), ("dynamic", SLOTS[1])]):
+        g = se[se.plant == pk].groupby("tag").success.mean().reindex(SENSOR_TAGS)
+        axs[2].bar(np.arange(5) + (k - 0.5) * 0.4, g.values, 0.4, color=col,
+                   label="ideal kinematik" if pk == "kinematic" else "dinamik tesis")
+    axs[2].set_xticks(np.arange(5), [SENSOR_LABEL[x] for x in SENSOR_TAGS], rotation=20, ha="right")
+    axs[2].set_ylim(0, 1.05); axs[2].set_ylabel("başarı (LQR+MPC, planı bulunan koşular)")
+    axs[2].legend(fontsize=8); axs[2].set_title("S15: algılayıcı bozulması (beklenmedik engelli düzen)", fontsize=10)
+    fig.tight_layout()
+    save(fig, "F16_dynamic_conditions.png")
+
+
 def build_all():
     FIG.mkdir(parents=True, exist_ok=True)
     fig_scenarios()
     fig_cspace()
-    for exp, fn in [("D1", d1), ("D3", d3), ("D4", d4), ("D5", d5), ("D6", d6), ("D7", d7), ("D9", d9), ("D10", d10)]:
+    for exp, fn in [("D1", d1), ("D3", d3), ("D4", d4), ("D5", d5), ("D6", d6), ("D7", d7), ("D9", d9), ("D10", d10), ("D11", d11)]:
         df = load(exp)
         if df is None:
             print(f"[figures] {exp}: no results, skipped")

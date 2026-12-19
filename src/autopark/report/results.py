@@ -69,7 +69,7 @@ def results_sections(doc) -> str:
 
 # ---------------------------------------------------------------- 12
 def sec12(doc):
-    n_rows = {e: meta(e).get("n_rows", 0) for e in ["D1", "D3", "D4", "D5", "D6", "D7", "D9", "D10"]}
+    n_rows = {e: meta(e).get("n_rows", 0) for e in ["D1", "D3", "D4", "D5", "D6", "D7", "D9", "D10", "D11"]}
     total = sum(n_rows.values())
     commits = sorted({meta(e).get("git_commit", "?") for e in n_rows})
     rows = pd.DataFrame([
@@ -81,6 +81,7 @@ def sec12(doc):
         {"Deney": "D7", "İçerik": "beklenmedik engel ve yeniden planlama (S07)", "Satır": n_rows["D7"]},
         {"Deney": "D9", "İçerik": "güvenlik payı 0.05–0.3 m", "Satır": n_rows["D9"]},
         {"Deney": "D10", "İçerik": "20 rastgele başlangıç pozu (S08)", "Satır": n_rows["D10"]},
+        {"Deney": "D11", "İçerik": "yaya geçişi (S13), eğimli zemin (S14), algılayıcı bozulması (S15)", "Satır": n_rows["D11"]},
     ])
     txt = f"""# 12. Deney Tasarımı ve Metrikler
 
@@ -156,6 +157,8 @@ def sec13(doc):
     parts.append(sub_margin(doc))
     parts.append(sub_random(doc))
     parts.append(sub_strengths(doc))
+    if (SUM / "D11_pedestrian.csv").exists():
+        parts.append(sub_dynamic(doc))
     return "\n\n".join(parts)
 
 
@@ -566,6 +569,119 @@ Genel başarı tablosu bütün senaryoların ortalamasıdır; bir yöntem bazı 
 İmkânsız düzenlerde (S06, S06b) hiçbir yöntem plan üretmemiş ve başarısızlık nedeni her zaman kaydedilmiştir (13.1)."""
 
 
+# ---------------------------------------------------------------- 13.10 (D11)
+SENSOR_TR = {"clean": "bozulmasız", "pose_noise": "konum gürültüsü (σ = 5 cm, 1°)",
+             "pose_delay_loss": "ölçüm gecikmesi 0.15 s + %30 ölçüm kaybı", "lidar": "lidar: %30 ışın kaybı, σr = 5 cm",
+             "all": "hepsi birlikte (S15)"}
+OUT_TR = {"SUCCESS": "başarı", "COLLISION_DURING_EXECUTION": "çarpışma", "EXECUTION_TIMEOUT": "zaman aşımı",
+          "GOAL_TOLERANCE_NOT_MET": "hedef toleransı aşıldı", "TRACKING_DIVERGED": "izleme ıraksadı",
+          "PLAN_INVALIDATED": "yeniden planlama başarısız"}
+
+
+def sub_dynamic(doc):
+    ped, sl, se = s("D11_pedestrian"), s("D11_slope"), s("D11_sensor")
+    m11 = meta("D11")
+
+    def wavg(x, col):
+        return (x[col] * x.n).sum() / x.n.sum() if len(x) and x.n.sum() else float("nan")
+    # (a) pedestrian
+    prow = []
+    for tag, tl in (("yield", "yol verir"), ("no_yield", "yol vermez")):
+        for pk, plab in (("kinematic", "ideal kinematik"), ("dynamic", "dinamik tesis")):
+            x = ped[(ped.tag == tag) & (ped.plant == pk) & (ped.controller == "lqr")]
+            if len(x):
+                r = x.iloc[0]
+                prow.append({"Araç (LQR)": tl, "Yürütme": plab, "Koşu (n)": int(r.n), "Başarı": pct(r.success),
+                             "Yayaya çarpma": pct(r.hit_pedestrian), "Herhangi bir çarpışma": pct(r.collision),
+                             "Duruş sayısı (ort.)": f2(r.yield_stops, 1),
+                             "Bekleme (s, ort.)": f2(r.yield_wait_s, 1), "Manevra süresi (s, ort.)": f2(r.duration_s, 1)})
+    y = ped[ped.tag == "yield"]
+    ny = ped[ped.tag == "no_yield"]
+    y_coll, ny_coll = wavg(y, "hit_pedestrian"), wavg(ny, "hit_pedestrian")
+    y_any = wavg(y, "collision")
+    rest_txt = (f"yol veren araçtaki başarısızlıklar (herhangi bir çarpışma oranı {pct(y_any)}) park etmiş araçlara "
+                "çarpma veya hedefe ulaşamamadır ve 13.2'deki izlenebilirlik sorunundan gelir, yayadan değil."
+                if y_coll == 0 else
+                f"yol veren araçta da yayaya çarpan koşular vardır; herhangi bir çarpışma oranı {pct(y_any)}'dir.")
+    y_kin = wavg(y[y.plant == "kinematic"], "success")
+    y_dyn = wavg(y[y.plant == "dynamic"], "success")
+    wait = wavg(y, "yield_wait_s")
+    # (b) slope
+    srow = []
+    for deg_ in sorted(sl.param_slope_deg.unique()):
+        r = {"Eğim (°)": f"{deg_:g}"}
+        for pl in ("trajopt", "hybrid_astar"):
+            for tag, tl in (("comp", "ileri beslemeli"), ("no_comp", "yalnız P")):
+                x = sl[(sl.planner == pl) & (sl.param_slope_deg == deg_) & (sl.tag == tag)]
+                r[f"{PL[pl]}, {tl}"] = pct(x.success.mean()) if len(x) else "–"
+        srow.append(r)
+    to = sl[sl.planner == "trajopt"]
+    smax = to.param_slope_deg.max()
+    comp_max = to[(to.param_slope_deg == smax) & (to.tag == "comp")].success.mean()
+    nc = to[(to.tag == "no_comp") & (to.param_slope_deg > 0)]
+    nc_ok = nc.groupby("param_slope_deg").success.mean()
+    nc_first_fail = next((d for d, v in nc_ok.items() if v < 1), None)
+    nc_out = nc[nc.success == 0].outcome.map(lambda o: OUT_TR.get(o, o)).value_counts()
+    nc_out_txt = ", ".join(f"{k} ({v})" for k, v in nc_out.items()) or "yok"
+    # (c) sensors
+    erow = []
+    for tag in ("clean", "pose_noise", "pose_delay_loss", "lidar", "all"):
+        r = {"Algılayıcı durumu": SENSOR_TR[tag]}
+        for pk, plab in (("kinematic", "kinematik"), ("dynamic", "dinamik")):
+            x = se[(se.tag == tag) & (se.plant == pk)]
+            r[f"Başarı ({plab})"] = pct(wavg(x, "success"))
+            r[f"Ort. iz hatası, m ({plab})"] = f2(wavg(x, "cte_mean"), 3)
+        x = se[se.tag == tag]
+        r["Engel algılandı"] = pct(wavg(x, "detected"))
+        erow.append(r)
+    succ = {tag: wavg(se[se.tag == tag], "success") for tag in ("clean", "pose_noise", "pose_delay_loss", "lidar", "all")}
+    worst = min(("pose_noise", "pose_delay_loss", "lidar"), key=lambda k: succ[k])
+    cte = {tag: wavg(se[se.tag == tag], "cte_mean") for tag in succ}
+    pl_tab = s("D11_plans")
+    lat_plan = pl_tab[(pl_tab.part == "sensor") & (pl_tab.planner == "state_lattice")].plan_success
+    return f"""## 13.10 Yaya, eğimli zemin ve algılayıcı bozulması (D11)
+
+Bu deney, statik ve düz bir dünyanın dışındaki üç koşulu ölçer ({m11.get("n_rows", "–")} koşu satırı). Oranlar planı bulunan koşular üzerindendir.
+
+- **Yaya (S13).** Dik park sırasında t = 3, 8 veya 13 s'de bir yaya, kalan planı aracın 5 m önünde dik olarak keser (planın 3 m yanından başlar, 1 m/s). Yol veren araç Bölüm 10'daki kurala göre durur ve aynı planla devam eder. Karşılaştırma için LQR ile yol vermeyen bir araç da sürülmüştür.
+- **Eğim (S14).** S03 düzeni, koridora doğru 0–12° yükselen bir zeminde, dört denetleyiciyle ve dinamik tesiste yürütülmüştür; hız döngüsü eğimi ileri beslemeyle karşılar ya da yalnız oransal çalışır (Bölüm 4.2).
+- **Algılayıcı bozulması (S15).** S07'deki beklenmedik engel düzeni lidarla, her bozulma türü tek başına ve hepsi birlikte uygulanarak (LQR ve MPC, iki yürütme modeli, üç gürültü tohumu) koşulmuştur.
+
+{doc.table("d11ped", "Yaya geçişi: yol veren ve vermeyen araç (S13, LQR; üç geçiş anı, tüm planlayıcılar, RRT*: 3 tohum).", table(pd.DataFrame(prow)))}
+
+{doc.table("d11slope", "Eğimli zeminde başarı (S14, dinamik tesis, dört denetleyicinin ortalaması).", table(pd.DataFrame(srow)))}
+
+{doc.table("d11sens", "Algılayıcı bozulmasının etkisi (S15 düzeni; tüm planlayıcılar, LQR ve MPC, üç tohum).", table(pd.DataFrame(erow)))}
+
+<<figure:F16_dynamic_conditions.png|D11: yaya geçişinde yol veren ve vermeyen araç (solda), eğim ve hız döngüsü (ortada), algılayıcı bozulması (sağda).>>
+
+- **Dur, bekle, devam et.** Yayaya çarpma oranı yol veren araçta {pct(y_coll)}, yol vermeyen araçta {pct(ny_coll)} olmuştur. Yol veren aracın başarısı ideal kinematik yürütmede {pct(y_kin)}, dinamik tesiste {pct(y_dyn)} olmuştur; {rest_txt} Araç bir geçişte ortalama {f2(wait, 1)} s beklemiş ve plan değişmediği için yeniden planlama gerekmemiştir. Bedeli, bekleme süresi kadar uzayan manevradır. Yolun geometrisi değil yalnızca zamanlaması değiştiğinden, hareketli bir engel için yeniden planlamaya göre çok daha ucuz bir tepkidir; ancak yaya yolda durursa araç da süresiz bekler. Bu durumda yeniden planlama veya yayanın hareketini öngören bir planlama gerekir.
+- **Eğim ve hız döngüsü.** Eğim ileri beslemeyle karşılandığında TrajOpt planları {smax:g}°'de de {pct(comp_max)} başarıyla yürütülmüştür. Yalnız oransal hız döngüsünde ise {"başarı " + f"{nc_first_fail:g}" + "°'den itibaren düşmüştür" if nc_first_fail is not None else "başarı düşmemiştir"} (başarısız koşuların sonuçları: {nc_out_txt}). Nedeni Bölüm 4.2'deki kalıcı hız hatası ve sürüş komutunun $a_{{max}}$ ile doymasıdır: hız profili park sürünme hızına indiğinde, yokuş yukarı gidilen parçada araç durur ve hedefe ulaşamaz. Geometrik olarak aynı plan, düşük seviyeli hız denetiminin bir ayrıntısı yüzünden izlenemez hâle gelir; bu, “geometrik olarak mümkün ≠ izlenebilir” bulgusunun boylamasına yöndeki karşılığıdır.
+- **Algılayıcı bozulması.** Başarı bozulmasız algılamada {pct(succ["clean"])}, tüm bozulmalar birlikteyken {pct(succ["all"])} olmuştur. Tek başına en etkili bozulma “{SENSOR_TR[worst]}” olmuştur ({pct(succ[worst])}). Ortalama çapraz iz hatası bozulmasız {f2(cte["clean"], 3)} m, tüm bozulmalarla {f2(cte["all"], 3)} m olmuştur. Bu düzende başarıyı asıl sınırlayan yine planların dinamik tesiste izlenebilirliğidir (13.2, 13.6); bozulmalar bunun üzerine ek kayıp getirir. State Lattice bu düzende {pct(lat_plan.mean()) if len(lat_plan) else "–"} planlama başarısı göstermiştir; oranlar planı bulunan koşular üzerinden olduğundan planlayıcılar arası karşılaştırma için 13.1 esas alınmalıdır."""
+
+
+def d11_summary() -> str:
+    """One README paragraph on D11 (pedestrian, slope, sensors), read from the summary tables."""
+    if not (SUM / "D11_pedestrian.csv").exists():
+        return ""
+    ped, sl, se = s("D11_pedestrian"), s("D11_slope"), s("D11_sensor")
+
+    def wavg(x, col):
+        return (x[col] * x.n).sum() / x.n.sum() if len(x) and x.n.sum() else float("nan")
+    to = sl[sl.planner == "trajopt"]
+    smax = to.param_slope_deg.max()
+    comp = to[(to.param_slope_deg == smax) & (to.tag == "comp")].success.mean()
+    ncomp = to[(to.param_slope_deg == smax) & (to.tag == "no_comp")].success.mean()
+    return (f"**Dinamik koşullar (D11):** Yolu kesen bir yayaya çarpma oranı yol veren araçta "
+            f"{pct(wavg(ped[ped.tag == 'yield'], 'hit_pedestrian'))}, yol vermeyen araçta "
+            f"{pct(wavg(ped[ped.tag == 'no_yield'], 'hit_pedestrian'))} olmuştur; araç bir geçişte ortalama "
+            f"{f2(wavg(ped[ped.tag == 'yield'], 'yield_wait_s'), 1)} s bekleyip aynı planla devam eder. "
+            f"{smax:g}° eğimde TrajOpt planları, hız döngüsü eğimi ileri beslemeyle karşıladığında {pct(comp)}, "
+            f"yalnız oransal döngüyle {pct(ncomp)} başarıyla yürütülmüştür. Algılayıcı bozulması (gürültü, gecikme, "
+            f"ölçüm ve lidar ışın kaybı birlikte) altında başarı {pct(wavg(se[se.tag == 'clean'], 'success'))} yerine "
+            f"{pct(wavg(se[se.tag == 'all'], 'success'))} olmuştur. Ayrıntı: rapor 13.10, "
+            "[şekil F16](assets/figures/F16_dynamic_conditions.png).")
+
 # ---------------------------------------------------------------- 14/15
 def grid_edges() -> str:
     """Which tuned controller parameters sit on the edge of the T0 grid (read from best.json)."""
@@ -594,7 +710,7 @@ def sec14():
 
 SEC14 = """# 14. Sınırlılıklar
 
-- **Fiziksel model.** Yürütme tesisi düz zeminde, harmanlanmış kinematik/dinamik tek izli bir modeldir ve `tanh` doymalı basit bir lastik modeli kullanır. Model parametreleri temsilî varsayımlardır ve gerçek bir araçla doğrulanmamıştır. Süspansiyon, yük aktarımı ve Ackermann geometrisi modellenmemiştir.
+- **Fiziksel model.** Yürütme tesisi düzlemsel (düz veya sabit eğimli) zeminde, harmanlanmış kinematik/dinamik tek izli bir modeldir ve `tanh` doymalı basit bir lastik modeli kullanır. Model parametreleri temsilî varsayımlardır ve gerçek bir araçla doğrulanmamıştır. Süspansiyon, yük aktarımı ve Ackermann geometrisi modellenmemiştir.
 - **Hız aralığı.** Park hızlarında lastik kaymasının etkisi küçüktür. Raporlanan izlenebilirlik farkı ağırlıkla aktüatör dinamiğinden (direksiyon hızı sınırı, gecikme, boylamasına gecikme) kaynaklanır. Kayma etkisi yalnızca düşük sürtünme ve iki kat hızda belirginleşmiştir (13.4).
 - **Denetleyici ayarı.** Denetleyiciler, hiçbir deneyde kullanılmayan dört ayar senaryosunda (S01, S03, S03b ve S04 düzenlerinin farklı boşluk, koridor, açı ve başlangıç pozlu varyantları) eşit bütçeli 3×3'lük bir ızgarayla ayarlanmıştır. Seçilen değerlerin bir kısmı ızgaranın kenarındadır (<<EDGES>>); daha geniş bir ızgara daha iyi değerler verebilir. Planlayıcılar tek bir parametre setiyle ve 30 s bütçeyle değerlendirilmiştir; farklı ayarlarla sıralama değişebilir.
 - **Planlayıcı uyarlamaları.** Algoritmalar kaynaklarındaki biçimleriyle gerçeklenmiştir; A\\* tabanlı aramalar standart (ağırlıksız) sezgisel kullanır. Bilinçli farklar: aramalar önce hedeften başlar (Bölüm 6; orijinal ileri yön D6'da ayrıca ölçülmüştür), Hybrid A\\*'ın yumuşatma adımının yerini TrajOpt alır ve Pure Pursuit ile Stanley geri vitese uyarlanmıştır. Hybrid A\\* sürekli pozları hücrelerde birleştirdiği için optimal değildir. State Lattice 16 yönlü tek bir ilkel kümesiyle sınanmıştır; daha zengin bir küme sonuçlarını iyileştirebilir. RRT\\* sabit yineleme ve zaman bütçesiyle çalıştırılmıştır. TrajOpt'ta çarpışma kısıtları düğümlerde uygulanır ve düğümler arası açıklık sonradan denetlenir (Bölüm 8).
@@ -602,7 +718,8 @@ SEC14 = """# 14. Sınırlılıklar
 - **Düzeltilen hatalar ve değişiklikler.** 2026-12-18'de iki hata düzeltilmiş ve tüm deneyler yeniden koşulmuştur: tesisin hız döngüsünde geri viteste fren `max_accel` ile sınırlanıyordu (1 m/s'den durma mesafesi geride ileridekinin yaklaşık iki katıydı); MPC direksiyon hızı kısıtını önceki komut yerine gecikmeli ölçülen açıya uyguluyordu. Aynı gün denetleyici ayarı ayrı bir ayar kümesine taşınmış, TrajOpt yeniden planlaması Hybrid A\\* yerine TrajOpt ile yapılmaya ve TrajOpt'un planladığı hız yürütmede kullanılmaya başlanmıştır. 2026-12-19'da Hybrid A\\* ve State Lattice ağırlıklı A\\* (w = 2) yerine standart A\\* ile çalıştırılmaya başlanmış (ön ölçümde çözülen senaryolar değişmedi, yalnızca süreler uzadı), denetleyici ayarı ve tüm deneyler yeniden koşulmuştur.
 - **Güvenlik payı.** Pay, dikdörtgenin her yönde büyütülmesiyle uygulanır. Bu yöntem köşelerde Minkowski toplamından daha muhafazakârdır (Bölüm 2).
 - **İstatistik.** Deterministik planlayıcılar her senaryoda tek bir koşu üretir. Rastgelelik yalnızca RRT\\* tohumlarında, başlangıç pozu oynatmasında ve ölçüm gürültüsünde vardır. Oranlar küçük örneklemlerden hesaplandığından kesin üstünlük iddiası olarak okunmamalıdır.
-- **Kapsam.** Algılama, konum belirleme, hareketli engel öngörüsü ve 3B arazi kapsam dışıdır. Süre ölçümleri tek bir makinede alınmıştır."""
+- **Hareketli engel.** Yayanın konumu doğrudan bilinir ve yaya düz bir çizgide yürür. Araç yayaya yalnızca durup bekleyerek tepki verir; yayanın algılanması, hareketinin öngörülerek planlanması ve yolda duran bir yayanın etrafından dolaşma kapsam dışıdır.
+- **Kapsam.** Kamera ile algılama, konum belirleme, hareketli engel öngörüsü ve eğimli düzlem dışındaki 3B arazi kapsam dışıdır. Süre ölçümleri tek bir makinede alınmıştır."""
 
 
 def sec15():

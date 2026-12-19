@@ -1,0 +1,6 @@
+name: S14_slope
+description: S03 düzeni eğimli zeminde; zemin koridora doğru 8° yükselir. Hız döngüsü yerçekimini ileri beslemeyle karşılar (slope_comp); kapatılırsa araç yokuşta durur veya yokuş aşağı taşar.
+layout: {type: slots, angle_deg: 90, slot_width: 2.6, aisle_width: 6.0, entry: reverse}
+vehicle: sedan
+seed: 14
+plant: {slope_deg: 8.0, slope_dir_deg: 90.0, slope_comp: true}

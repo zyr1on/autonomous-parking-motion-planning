@@ -2,6 +2,10 @@
 
 Nonholonomic kısıtlı bir aracın dar park alanlarında çarpışmasız planlanması ve fiziksel bir araç modeliyle izlenmesi. Dört planlayıcı ve dört izleme denetleyicisi aynı altyapıda karşılaştırılır; etkileşimli 2B ve canlı 3B simülasyon içerir.
 
+![Demo: dik park sırasında yaya geçişi — araç durur, bekler, aynı planla devam eder (TrajOpt + LQR, dinamik tesis)](assets/media/S13_trajopt_lqr_dynamic.gif)
+
+*S13: TrajOpt planı LQR ile fiziksel tesis üzerinde yürütülüyor. Yaya (pembe) aracın yolunu kesince araç durur, yol açılınca aynı planla devam eder. Mavi: ileri, kırmızı: geri yol parçaları; siyah: gerçekleşen iz.*
+
 > Simülasyonu çalıştırmak için: [Hızlı Başlangıç](#hızlı-başlangıç). Sonuçlar: [Sonuçlar](#sonuçlar).
 
 ## 01 Proje Adı, Konu Numarası ve Grup Üyeleri
@@ -40,16 +44,16 @@ Nonholonomic kısıtlı bir aracın dar park alanlarında çarpışmasız planla
 
 ### Kapsam ve İş Paketleri
 
-**Kapsam:** 2B park alanı; statik engeller ve yürütme sırasında eklenen, 2B lidar ile algılanan beklenmedik engel; ileri-geri manevralar; ölçüm gürültüsü, aktüatör gecikmesi, düşük sürtünme ve model hatası. **Kapsam dışı:** ROS2/Gazebo (her şey saf Python), gerçek araç, lokalizasyon, kamera ile algılama, hareketli engeller.
+**Kapsam:** 2B park alanı; statik engeller ve yürütme sırasında eklenen, 2B lidar ile algılanan beklenmedik engel; yolu kesen yaya (dur-bekle-devam); ileri-geri manevralar; ölçüm gürültüsü, gecikmesi ve kaybı, lidar ışın kaybı, aktüatör gecikmesi, düşük sürtünme, eğimli zemin ve model hatası. **Kapsam dışı:** ROS2/Gazebo (her şey saf Python), gerçek araç, lokalizasyon, kamera ile algılama, hareketli engellerin algılanması ve hareketlerinin öngörülerek planlanması.
 
 | İP | Başlık | Çıktı |
 |----|--------|-------|
 | İP1 | Literatür ve problem formülasyonu | [references.md](references/references.md) (50 doğrulanmış kaynak) |
-| İP2 | Araç modeli ve simülasyon ortamı | kinematik model, dinamik tesis, çarpışma denetimi, 16 senaryo |
+| İP2 | Araç modeli ve simülasyon ortamı | kinematik model, dinamik tesis (eğim dahil), çarpışma denetimi, 19 senaryo |
 | İP3 | Planlayıcılar | Hybrid A\*, State Lattice, RRT\*, TrajOpt (+ Reeds–Shepp / Dubins) |
 | İP4 | İzleme denetleyicileri | Pure Pursuit, Stanley, LQR, MPC; ileri-geri geçiş yönetimi |
-| İP5 | Entegrasyon ve simülasyon | yürütücü, izleyici, yeniden planlama, 2B GUI, canlı 3B |
-| İP6 | Deneyler | D1–D10, denetleyici ayarı (T0), [results/](results) |
+| İP5 | Entegrasyon ve simülasyon | yürütücü, izleyici, yeniden planlama, yayaya yol verme, 2B GUI, canlı 3B (karşılaştırma modu) |
+| İP6 | Deneyler | D1–D11, denetleyici ayarı (T0), [results/](results) |
 | İP7 | Rapor | [Teorik rapor (PDF)](docs/report/teorik_rapor.pdf) |
 
 Gereksinim izlenebilirliği: [docs/PLAN.md](docs/PLAN.md), kanıtlar: [docs/izlenebilirlik_kanit.md](docs/izlenebilirlik_kanit.md).
@@ -81,7 +85,9 @@ Gereksinim izlenebilirliği: [docs/PLAN.md](docs/PLAN.md), kanıtlar: [docs/izle
 
 **Çarpışma denetimi:** Araç gövdesi yönlendirilmiş dikdörtgendir; planlayıcılar Ayırıcı Eksen Teoremi (SAT) ile vektörize ve kesin test kullanır, açıklık ölçümleri shapely ile yapılır.
 
-**Yürütme:** Plan sabit vitesli parçalara bölünür; her parçanın sonunda araç durur ve vites değiştirir. Bir izleyici çarpışmayı, izleme ıraksamasını ve dünyadaki değişiklikleri denetler; plan geçersizleşirse araç durur ve mevcut pozdan yeniden planlar.
+**Yürütme:** Plan sabit vitesli parçalara bölünür; her parçanın sonunda araç durur ve vites değiştirir. Bir izleyici çarpışmayı, izleme ıraksamasını ve dünyadaki değişiklikleri denetler; plan geçersizleşirse araç durur ve mevcut pozdan yeniden planlar. Bir yaya planın önümüzdeki 3 m'sinin süpüreceği alana yaklaşırsa (2 s ileriye öngörü, 0.5 m pay) araç durur, yol 1 s boyunca açık kalınca aynı planla devam eder; yayanın konumu doğrudan bilinir.
+
+**Eğim ve algılayıcı bozulması:** Tesis, eğimli zeminde yerçekiminin boylamasına bileşenini hesaba katar; hız döngüsü bunu ileri beslemeyle karşılar (kapatılabilir), frenler aracı eğimde tutar. Konum ölçümüne gürültü, gecikme ve ölçüm kaybı, lidara ışın kaybı eklenebilir.
 
 **Algılama:** Beklenmedik engeller 180 ışınlı, gürültülü ve menzili sınırlı bir 2B lidar ile algılanır; haritada açıklanamayan noktalar kümelenip engel olarak eklenir.
 
@@ -127,6 +133,9 @@ Planlayıcı modülleri yürütme tesisini hiçbir zaman içe aktarmaz; bu ayrı
 | S10 | Düşük sürtünme + gürültü + gecikme + model hatası | Dinamik koşullar |
 | S11 | Dar şerit, sınırlı direksiyon hızı | Geometrik geçerli ama izlenemez |
 | S12 | S03'te hedef pozu kaydırılmış | Hedef yerleşimi |
+| S13 | Dik park sırasında aracın önünden yaya geçer | Dur-bekle-devam |
+| S14 | S03 düzeni 8° eğimli zeminde | Eğim ve hız döngüsü |
+| S15 | S07 düzeni bozulmuş algılayıcılarla (gürültü, gecikme, ölçüm ve ışın kaybı) | Algılayıcı bozulması |
 
 Senaryolar parametriktir (`simulation/scenarios/*.yaml`).
 
@@ -171,10 +180,11 @@ python -m autopark.sim --live3d
 1. Yerel bir sunucu açılır ve tarayıcı kendiliğinden `http://127.0.0.1:8765/` adresini açar. İnternet gerekmez.
 2. Sayfada yalnızca senaryo yüklenir, hiçbir şey kendiliğinden başlamaz. Senaryo, planlayıcı, denetleyici ve yürütme modelini seçin.
 3. **Planla + Yürüt** düğmesine basın. Önce planlayıcının araması (genişletilen düğümler veya ağaç; TrajOpt'ta ara çözümler), ardından bulunan yol çizilir. Araç sonra gerçek zamanlı hareket eder.
-4. Yürütme sırasında **Engel ekle** kalan yola beklenmedik bir engel koyar: lidar algılar, plan geçersizleşir, araç durur ve yeniden planlar. **Duraklat / Devam**, **Durdur**, hız (0.5×–4×) ve kamera (üstten / takip / serbest) seçilebilir.
-5. Kapatmak için terminalde `Ctrl+C`.
+4. Yürütme sırasında **Engel ekle** kalan yola beklenmedik bir engel koyar: lidar algılar, plan geçersizleşir, araç durur ve yeniden planlar. **Yaya ekle** aracın 5 m önünden yolu kesen bir yaya gönderir: araç durur, bekler ve aynı planla devam eder. **Duraklat / Devam**, **Durdur**, hız (0.5×–4×) ve kamera (üstten / takip / serbest) seçilebilir.
+5. **Karşılaştırma modu** kutusu işaretlenirse ikinci bir araç (B, mor ve yarı saydam) için planlayıcı, denetleyici ve yürütme modeli seçilir. İki araç aynı anda, aynı dünyanın kopyasında sürülür; A'nın dünyasına eklenen engel ve yayalar B'ninkine de aynı anda eklenir. Aynı planlayıcı seçilirse iki araç aynı planı izler; örneğin aynı plan ideal kinematik modelde ve dinamik tesiste yan yana yürütülerek “geometrik olarak mümkün ≠ izlenebilir” farkı doğrudan görülür. Bitince iki aracın sonuçları bir tabloda karşılaştırılır.
+6. Kapatmak için terminalde `Ctrl+C`.
 
-Aracın önü farlar, ön cam ve tavandaki sarı okla; lidar tavandaki mor sensörle gösterilir. Fizik Python'da adım adım çalışır, sayfa yalnızca gelen durumu çizer. Seçenekler: `--scenario S07`, `--port 9000`, `--no-browser`.
+Aracın önü farlar, ön cam ve tavandaki sarı okla; lidar tavandaki mor sensörle gösterilir. Eğimli senaryolarda zemin eğik çizilir. Fizik Python'da adım adım çalışır, sayfa yalnızca gelen durumu çizer. Seçenekler: `--scenario S07`, `--port 9000`, `--no-browser`.
 
 ### Etkileşimli 2B simülasyon (masaüstü penceresi)
 
@@ -183,8 +193,8 @@ python -m autopark.sim
 ```
 
 1. Pencere ekranın ortasında açılır; yalnızca senaryo yüklenir.
-2. Senaryo, planlayıcı, denetleyici ve yürütme modelini seçin. Boşluk/koridor genişliği, hedef kayması, sürtünme, gürültü, direksiyon gecikmesi ve güvenlik payı kaydırıcılarla değiştirilebilir.
-3. **Planla + Yürüt** ile önce arama ve yol çizilir, sonra araç gerçek zamanlı hareket eder. **Engel ekle**, **Duraklat** ve **Baştan** düğmeleri vardır.
+2. Senaryo, planlayıcı, denetleyici ve yürütme modelini seçin. Boşluk/koridor genişliği, hedef kayması, sürtünme, gürültü, direksiyon gecikmesi, güvenlik payı ve zemin eğimi kaydırıcılarla değiştirilebilir.
+3. **Planla + Yürüt** ile önce arama ve yol çizilir, sonra araç gerçek zamanlı hareket eder. **Engel ekle**, **Yaya ekle**, **Duraklat** ve **Baştan** düğmeleri vardır.
 
 Ekranda ileri (mavi) ve geri (kırmızı) yol parçaları, aracın izi, güvenlik payı çerçevesi, lidar noktaları (mor) ve direksiyon, hız, çapraz iz hatası grafikleri görünür. Aracın önü sarı farlar ve koyu ön camla, arkası kırmızı stop lambalarıyla belirtilir.
 
@@ -207,12 +217,14 @@ pytest                                                                # testler
 | [S04b – Hybrid A\* + Pure Pursuit](assets/media/S04b_hybrid_astar_pure_pursuit_kinematic.gif) | 60° açılı park |
 | [S07 – Hybrid A\* + LQR](assets/media/S07_obs0.5_hybrid_astar_lqr_kinematic.gif) / [S07 – State Lattice + LQR, dinamik](assets/media/S07_obs0.3_state_lattice_lqr_dynamic.gif) | Beklenmedik engel → dur → yeniden planla |
 | [S11 – Hybrid A\* + LQR](assets/media/S11_hybrid_astar_lqr_dynamic.gif) / [S11 – TrajOpt + LQR](assets/media/S11_trajopt_lqr_dynamic.gif), dinamik | Sınırlı direksiyon hızında izlenemeyen planlar |
+| [S13 – TrajOpt + LQR, dinamik](assets/media/S13_trajopt_lqr_dynamic.gif) | Yaya geçişi: dur, bekle, devam et |
+| [S02 – karşılaştırma](assets/media/S02_compare_hybrid_astar_lqr_kinematic_vs_lqr_dynamic.gif) | Aynı Hybrid A\* planı: ideal kinematik (yeşil) ve dinamik tesis (mor) yan yana |
 
 ## 08 Test, Deney, Metrik ve Örnek Çıktılar
 
 ### Testler
 
-`pytest` model tutarlılığını, çarpışma denetiminin shapely ile uyumunu, Reeds–Shepp/Dubins doğruluğunu, her planlayıcının basit senaryoyu çözüp imkânsız düzeni doğru nedenle reddetmesini, denetleyicilerin yakınsamasını, lidar → yeniden planlama zincirini, 2B GUI'yi ve canlı 3B sunucusunu doğrular. Son çıktı ve el ile GUI test kaydı: [results/tests](results/tests).
+`pytest` model tutarlılığını, çarpışma denetiminin shapely ile uyumunu, Reeds–Shepp/Dubins doğruluğunu, her planlayıcının basit senaryoyu çözüp imkânsız düzeni doğru nedenle reddetmesini, denetleyicilerin yakınsamasını, lidar → yeniden planlama zincirini, yayaya yol vermeyi, eğimde tesis davranışını, algılayıcı bozulmasını, 2B GUI'yi ve canlı 3B sunucusunu (karşılaştırma modu dahil) doğrular. Son çıktı ve el ile GUI test kaydı: [results/tests](results/tests).
 
 ### Deneyler ve metrikler
 
@@ -226,6 +238,7 @@ pytest                                                                # testler
 | D7 | Beklenmedik engel, lidar menzili ve yeniden planlama |
 | D9 | Güvenlik payı taraması |
 | D10 | Rastgele başlangıç pozları (20 tohum) |
+| D11 | Yaya (yol veren / vermeyen araç), eğim (0–12°, ileri beslemeli / beslemesiz hız döngüsü) ve algılayıcı bozulması |
 | T0 | Denetleyicilerin eşit bütçeli ayarı (deneylerde kullanılmayan ayrı bir ayar kümesinde) |
 
 Metrikler: başarı ve başarısızlık nedeni, son konum/yönelim hatası, ileri-geri geçiş sayısı, yol uzunluğu, direksiyon eforu, en küçük açıklık, çapraz iz hatası, direksiyon (hızı) doyum oranı, planlama süresi. Rastgele olan her şey sabit tohumla üretilir.
@@ -241,19 +254,19 @@ Aşağıdaki tablolar `python -m autopark.report build` ile deney verisinden oto
 
 | Planlayıcı | Deneme (n) | Plan bulma | İmkânsız düzende doğru red | Uçtan uca başarı, ideal kinematik | Uçtan uca başarı, dinamik tesis | Medyan planlama süresi (s) |
 |---|---|---|---|---|---|---|
-| Hybrid A* | 10 | %100 | %100 | %70 | %22.5 | 0.18 |
-| State Lattice | 10 | %60 | %100 | %27.5 | %12.5 | 0.21 |
-| RRT* | 50 | %90 | %100 | %61.5 | %13 | 1.82 |
-| TrajOpt | 10 | %100 | %100 | %95 | %97.5 | 5.52 |
+| Hybrid A* | 10 | %100 | %100 | %70 | %22.5 | 1.32 |
+| State Lattice | 10 | %60 | %100 | %37.5 | %22.5 | 1.06 |
+| RRT* | 50 | %90 | %100 | %61.5 | %13.5 | 1.79 |
+| TrajOpt | 10 | %100 | %100 | %95 | %97.5 | 10.93 |
 
 **Denetleyiciler (dinamik tesis, uçtan uca başarı):**
 
 | Denetleyici | Hybrid A* | State Lattice | RRT* | TrajOpt | Ortalama, dinamik tesis | Ortalama, ideal kinematik |
 |---|---|---|---|---|---|---|
-| Pure Pursuit | %50 | %10 | %22 | %90 | %43 | %50.5 |
-| Stanley | %0 | %10 | %6 | %100 | %29 | %76.5 |
-| LQR | %0 | %10 | %8 | %100 | %29.5 | %76.5 |
-| MPC | %40 | %20 | %16 | %100 | %44 | %50.5 |
+| Pure Pursuit | %50 | %20 | %22 | %90 | %45.5 | %53 |
+| Stanley | %0 | %20 | %6 | %100 | %31.5 | %79 |
+| LQR | %0 | %20 | %10 | %100 | %32.5 | %79 |
+| MPC | %40 | %30 | %16 | %100 | %46.5 | %53 |
 
 **Senaryo türüne göre (ideal kinematik / dinamik tesis):**
 
@@ -263,13 +276,15 @@ Aşağıdaki tablolar `python -m autopark.report build` ile deney verisinden oto
 | Paralel, dar (S02) | %75 / %0 | %0 / %0 | %0 / %0 | %75 / %75 |
 | Dik, geri giriş (S03, S12) | %50 / %0 | %88 / %12 | %57 / %2 | %100 / %100 |
 | Dik, ileri giriş (S03b) | %0 / %0 | %0 / %0 | %65 / %0 | %100 / %100 |
-| Açılı 45° / 60° (S04, S04b) | %100 / %38 | %0 / %12 | %80 / %40 | %100 / %100 |
+| Açılı 45° / 60° (S04, S04b) | %100 / %38 | %50 / %62 | %80 / %42 | %100 / %100 |
 | Dar koridor (S05) | %50 / %0 | %0 / %0 | %60 / %5 | %100 / %100 |
 | Van / compact (S09, S09b) | %88 / %50 | %0 / %0 | %78 / %20 | %88 / %100 |
 
 Hücreler: ideal kinematik / dinamik tesis uçtan uca başarı (dört denetleyicinin ortalaması). **Hangi planlayıcı nerede güçlü?** Arama yapan üç planlayıcı arasında ideal kinematikte en başarılı olan: paralel, rahat: Hybrid A* ve State Lattice (%100); paralel, dar: Hybrid A* (%75); dik, geri giriş: State Lattice (%88); dik, ileri giriş: RRT* (%65); açılı 45° / 60°: Hybrid A* (%100); dar koridor: RRT* (%60); van / compact: Hybrid A* (%88). TrajOpt, Hybrid A\* yolunu başlangıç tahmini olarak alıp optimize eder ve dinamik tesiste her senaryo türünde en yüksek başarıyı vermiştir.
 
-**Ana bulgu:** Aynı planlar ideal kinematik modelde başarılıyken fiziksel tesiste 129 plan–denetleyici çifti başarısız olmuştur; bunlar eğriliği süreksiz planlardan (Hybrid A*, RRT*, State Lattice) gelir. Direksiyon hızı sınırını planlamaya katan TrajOpt, iki modelde de en yüksek başarıyı vermiştir. İmkânsız düzenlerde (S06, S06b) tüm planlayıcılar plan üretmemiş ve nedeni kaydedilmiştir.
+**Ana bulgu:** Aynı planlar ideal kinematik modelde başarılıyken fiziksel tesiste 128 plan–denetleyici çifti başarısız olmuştur; bunlar eğriliği süreksiz planlardan (Hybrid A*, RRT*, State Lattice) gelir. Direksiyon hızı sınırını planlamaya katan TrajOpt, iki modelde de en yüksek başarıyı vermiştir. İmkânsız düzenlerde (S06, S06b) tüm planlayıcılar plan üretmemiş ve nedeni kaydedilmiştir.
+
+**Dinamik koşullar (D11):** Yolu kesen bir yayaya çarpma oranı yol veren araçta %0, yol vermeyen araçta %25 olmuştur; araç bir geçişte ortalama 3.5 s bekleyip aynı planla devam eder. 12° eğimde TrajOpt planları, hız döngüsü eğimi ileri beslemeyle karşıladığında %100, yalnız oransal döngüyle %0 başarıyla yürütülmüştür. Algılayıcı bozulması (gürültü, gecikme, ölçüm ve lidar ışın kaybı birlikte) altında başarı %28 yerine %19 olmuştur. Ayrıntı: rapor 13.10, [şekil F16](assets/figures/F16_dynamic_conditions.png).
 
 Şekiller: [uçtan uca başarı](assets/figures/F15_overall_success.png), [yürütme matrisi](assets/figures/F04_execution_matrix.png), [S11 izleri](assets/figures/F07_S11_traces.png), [geometri taramaları](assets/figures/F09_geometry_sweeps.png).
 <!-- RESULTS:END -->
@@ -291,6 +306,7 @@ Tarihli ayrıntılı günlük: [docs/ilerleme_gunlugu.md](docs/ilerleme_gunlugu.
 | 2026-11-11 | Depo, README iskeleti, klasör yapısı, ekip CV'leri |
 | 2026-12-18 | Plan ve izlenebilirlik; araç modeli, çarpışma, senaryolar; Reeds–Shepp/Dubins; dört planlayıcı; fiziksel tesis ve dört denetleyici |
 | 2026-12-18 | Deneyler D1–D10, denetleyici ayarı, teorik rapor, 50 doğrulanmış kaynak; lidar algılama; 2B GUI ve canlı 3B simülasyon |
+| 2026-12-19 | Standart A\*; uçtan uca başarı ölçüsü; yaya (dur-bekle-devam), eğimli zemin, algılayıcı bozulması (D11); canlı 3B karşılaştırma modu; README demo GIF'i |
 | Planlandı | Kaynak PDF'leriyle atıfların rafine edilmesi; sunum |
 
 ## 10 Araştırma Kaynakları ve Referanslar

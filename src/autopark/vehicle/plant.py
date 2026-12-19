@@ -12,7 +12,18 @@
   tyre forces F = -mu Fz tanh(C alpha / (mu Fz)) are used; in between the state
   derivatives are blended linearly. Body-frame Newton-Euler equations and the
   slip-angle definition with |v_long| make the model valid in reverse too.
-* optional parameter mismatch (true wheelbase differs from the planner's).
+* optional parameter mismatch (true wheelbase differs from the planner's);
+* optional ground slope: a plane rising by ``slope_deg`` towards the world
+  direction ``slope_dir_deg``. Gravity adds -g sin(slope) cos(psi - dir) to the
+  longitudinal acceleration (the lateral component is neglected). With
+  ``slope_comp`` the speed loop feeds this term forward while driving (as a
+  controller with an inclination sensor would); without it the proportional
+  speed loop keeps a steady speed error of g sin(slope) / speed_gain (slower
+  uphill, faster downhill), and since its drive command is limited to
+  ``max_accel`` the vehicle cannot climb at all where g sin(slope) > max_accel. When asked to stop, the brakes - a friction element
+  that needs no slope sensor - also take up gravity, up to ``max_brake``, and
+  hold the vehicle at standstill. On restart without compensation the vehicle
+  may roll back until the speed loop has built up enough drive force.
 
 ``KinematicPlant`` applies (v_cmd, delta_cmd) instantaneously to the kinematic
 bicycle: the "ideal execution" used to separate geometric feasibility from
@@ -44,6 +55,9 @@ class PlantConfig:
     wheelbase_error: float = 0.0     # relative error of the true wheelbase
     v_blend_low: float = 0.5
     v_blend_high: float = 1.0
+    slope_deg: float = 0.0           # ground slope (0 = flat ground)
+    slope_dir_deg: float = 0.0       # world direction in which the ground rises
+    slope_comp: bool = True          # speed loop compensates gravity (feed-forward)
     dt: float = 0.005
 
     @staticmethod
@@ -102,6 +116,13 @@ class DynamicPlant:
         mf = self.cfg.mu * Fz
         return -mf * np.tanh(C * alpha / max(mf, 1e-6))
 
+    def _a_grav(self, psi) -> float:
+        """Longitudinal acceleration caused by gravity on the slope [m/s^2]."""
+        c = self.cfg
+        if not c.slope_deg:
+            return 0.0
+        return -G * np.sin(np.deg2rad(c.slope_deg)) * np.cos(psi - np.deg2rad(c.slope_dir_deg))
+
     def _deriv(self, s, delta_target, v_cmd):
         c = self.cfg
         X, Y, psi, vx, vy, r, de, a = s
@@ -111,18 +132,23 @@ class DynamicPlant:
             ddelta = 0.0
         if (de >= self.p.max_steer and ddelta > 0) or (de <= -self.p.max_steer and ddelta < 0):
             ddelta = 0.0
+        a_grav = self._a_grav(psi)
         a_tgt = c.speed_gain * (v_cmd - vx)
         # braking (acceleration opposing the current motion) is limited by max_brake,
         # speeding up by max_accel - in both gears
         a_lim = c.max_brake if a_tgt * vx < 0 else self.p.max_accel
         a_tgt = float(np.clip(a_tgt, -a_lim, a_lim))
+        if v_cmd == 0.0:              # stopping: the brakes also take up gravity
+            a_tgt = float(np.clip(a_tgt - a_grav, -c.max_brake, c.max_brake))
+        elif c.slope_comp:
+            a_tgt -= a_grav           # gravity feed-forward on top of the comfort limits
         da = (a_tgt - a) / c.accel_tau
         # kinematic part (no-slip constraint enforced by fast relaxation)
         tan_d = np.tan(de)
         r_kin = vx * tan_d / self.L
         vy_kin = self.lr * r_kin
         tau_k = 0.02
-        k_vx = a
+        k_vx = a + a_grav
         k_vy = (vy_kin - vy) / tau_k
         k_r = (r_kin - r) / tau_k
         # dynamic part
@@ -138,7 +164,7 @@ class DynamicPlant:
             Fzr = self.m * G * self.lf / self.L
             Fyf = self._tire(alpha_f, Fzf, self.Cf)
             Fyr = self._tire(alpha_r, Fzr, self.Cr)
-            d_vx = a + vy * r - Fyf * sd / self.m
+            d_vx = a + a_grav + vy * r - Fyf * sd / self.m
             d_vy = (Fyr + Fyf * cd) / self.m - vx * r
             d_r = (self.lf * Fyf * cd - self.lr * Fyr) / self.Iz
         else:
@@ -161,10 +187,13 @@ class DynamicPlant:
             else:
                 target = delta_cmd
             s = self.s
-            # hold at standstill when asked to stop (static friction)
-            if v_cmd == 0.0 and abs(s[3]) < 0.02 and abs(s[7]) < 0.3:
+            # hold at standstill when asked to stop (brakes / static friction); on a slope the
+            # brakes hold against gravity as long as they can (|g sin(slope)| <= max_brake)
+            a_grav = self._a_grav(s[2])
+            brakes_hold = a_grav != 0.0 and abs(a_grav) <= c.max_brake     # on a slope: from standstill on
+            if v_cmd == 0.0 and abs(s[3]) < 0.02 and (abs(s[7] + a_grav) < 0.3 or brakes_hold):
                 s[3] = s[4] = s[5] = 0.0
-                s[7] = 0.0
+                s[7] = -a_grav
                 d, lam = self._deriv(s, target, v_cmd)
                 s[6] = np.clip(s[6] + h * d[6], -self.p.max_steer, self.p.max_steer)
                 self.blend = 0.0

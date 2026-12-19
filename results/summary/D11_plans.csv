@@ -1,0 +1,10 @@
+part,planner,plan_success
+pedestrian,hybrid_astar,1.0
+pedestrian,rrt_star,1.0
+pedestrian,state_lattice,1.0
+pedestrian,trajopt,1.0
+sensor,hybrid_astar,1.0
+sensor,rrt_star,1.0
+sensor,state_lattice,1.0
+sensor,trajopt,1.0
+slope,trajopt,1.0

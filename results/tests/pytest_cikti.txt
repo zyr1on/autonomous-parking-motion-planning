@@ -4,18 +4,19 @@ rootdir: <repo>
 configfile: pyproject.toml
 testpaths: tests
 plugins: cov-7.1.0
-collected 89 items
+collected 104 items
 
-tests\test_control.py .......................                            [ 25%]
-tests\test_core.py .....................                                 [ 49%]
-tests\test_curves.py .....                                               [ 55%]
-tests\test_docs.py ...                                                   [ 58%]
-tests\test_gui_walkthrough.py .                                          [ 59%]
-tests\test_lidar.py ....                                                 [ 64%]
-tests\test_links.py .........                                            [ 74%]
-tests\test_live3d.py .....                                               [ 79%]
-tests\test_planners.py ..........                                        [ 91%]
-tests\test_search_record.py ....                                         [ 95%]
+tests\test_control.py .......................                            [ 22%]
+tests\test_core.py ........................                              [ 45%]
+tests\test_curves.py .....                                               [ 50%]
+tests\test_docs.py ...                                                   [ 52%]
+tests\test_dynamic_conditions.py ..........                              [ 62%]
+tests\test_gui_walkthrough.py .                                          [ 63%]
+tests\test_lidar.py ....                                                 [ 67%]
+tests\test_links.py .........                                            [ 75%]
+tests\test_live3d.py .......                                             [ 82%]
+tests\test_planners.py ..........                                        [ 92%]
+tests\test_search_record.py ....                                         [ 96%]
 tests\test_viz.py ....                                                   [100%]
 
-======================= 89 passed in 130.51s (0:02:10) ========================
+======================= 104 passed in 200.23s (0:03:20) =======================

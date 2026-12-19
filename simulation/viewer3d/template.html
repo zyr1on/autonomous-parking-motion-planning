@@ -124,6 +124,17 @@ D.events.filter(e => e.type === 'obstacle_added').forEach(e => {
   cone.position.copy(P(c[0], c[1], 0.35)); cone.visible = false; scene.add(cone);
   eventObjs.push({ t: e.t, obj: cone });
 });
+// pedestrians (moving obstacles), positions per exported step
+const MV = D.movers || [], pedPool = [];
+function setPeds(list) {
+  while (pedPool.length < list.length) {
+    const g = new THREE.Group(), mat = new THREE.MeshLambertMaterial({ color: 0xe377c2 });
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 1.2, 14), mat); b.position.y = 0.6;
+    const h = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 10), mat); h.position.y = 1.4;
+    g.add(b, h); scene.add(g); pedPool.push(g);
+  }
+  pedPool.forEach((g, i) => { g.visible = i < list.length; if (g.visible) g.position.copy(P(list[i][0], list[i][1], 0)); });
+}
 // ego vehicle: group origin at the rear axle
 const car = new THREE.Group();
 const bodyMat = new THREE.MeshLambertMaterial({ color: 0x2ca02c });
@@ -195,7 +206,7 @@ function updateHud(i) {
   hud.innerHTML = `<b>${D.name}</b><br>${D.planner} + ${D.controller} · ${D.plant === 'dynamic' ? 'dinamik tesis' : 'ideal kinematik'}<br>` +
     `t = ${T.t[i].toFixed(1)} s &nbsp; vites: <span class="${g ? 'fwd' : 'rev'}">${g ? 'İLERİ' : 'GERİ'}</span> &nbsp; v = ${T.v[i].toFixed(2)} m/s<br>` +
     `δ = ${deg(T.delta[i])}° (sınır ±${deg(V.max_steer)}°) <span id="steer"><span id="steerbar" style="left:${Math.min(frac, 0.5) * 100}%;width:${Math.abs(frac - 0.5) * 100}%"></span></span><br>` +
-    `çapraz iz hatası = ${T.cte[i].toFixed(3)} m<br>` +
+    `çapraz iz hatası = ${T.cte[i].toFixed(3)} m` + (D.yield && D.yield[i] ? ' &nbsp; <b class="rev">YAYA YOLDA: araç duruyor ve bekliyor</b>' : '') + '<br>' +
     (last ? `<b>Sonuç: ${outcomeTR[D.outcome] || D.outcome}</b> — konum hatası ${D.metrics.pos_err.toFixed(3)} m, yönelim ${D.metrics.yaw_err_deg.toFixed(1)}°, min. açıklık ${D.metrics.min_clearance.toFixed(2)} m`
           : (!playing && i === 0 ? 'Başlatmak için ▶ düğmesine basın.' : 'yürütülüyor ...'));
 }
@@ -214,6 +225,7 @@ function animate(now) {
   bodyMat.color.set(k >= N - 1 && D.outcome !== 'SUCCESS' ? 0xd62728 : 0x2ca02c);
   trailGeo.setDrawRange(0, k + 1);
   eventObjs.forEach(e => e.obj.visible = T.t[k] >= e.t);
+  setPeds(MV[k] || []);
   if (camMode === 'top') {
     const span = Math.max((x1 - x0) / camera.aspect, y1 - y0) * 1.15;
     const h = span / (2 * Math.tan(camera.fov * Math.PI / 360));

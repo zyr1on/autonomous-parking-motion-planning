@@ -1,0 +1,9 @@
+name: S13_pedestrian_crossing
+description: Dik park sırasında bir yaya aracın önünden yolu keser; araç yayayı yolunda görünce durur, yol açılınca aynı planla devam eder (dur-bekle-devam).
+layout: {type: slots, angle_deg: 90, slot_width: 2.6, aisle_width: 6.0, entry: reverse}
+vehicle: sedan
+seed: 13
+events:
+  # at t = 3 s a pedestrian starts 3 m beside the remaining plan, 5 m ahead of the
+  # vehicle, and walks straight across it at 1 m/s
+  - {type: moving_obstacle, time: 3.0, ahead: 5.0, cross: 3.0, speed: 1.0, size: 0.5}

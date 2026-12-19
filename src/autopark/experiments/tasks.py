@@ -65,7 +65,7 @@ def nonholonomic_violation(path: Path) -> float:
 
 def run_task(task: dict) -> list[dict]:
     """task keys: exp, scenario, overrides, planner, planner_opts, seed, margin,
-    time_limit, jitter (bool), executions [ {controller, plant, plant_over, noise_over, exec_over, tag} ],
+    time_limit, jitter (bool), executions [ {controller, plant, plant_over, noise_over, lidar_over, exec_over, tag} ],
     keep_trace (bool), extra (dict)"""
     rows = []
     try:
@@ -127,6 +127,8 @@ def run_task(task: dict) -> list[dict]:
                 sc_e.plant = {**sc_e.plant, **e["plant_over"]}
             if e.get("noise_over") is not None:
                 sc_e.noise = {**sc_e.noise, **e["noise_over"]}
+            if e.get("lidar_over") is not None:
+                sc_e.lidar = {**sc_e.lidar, **e["lidar_over"]}
             if e.get("no_events"):
                 sc_e.events = []
             cfg = ExecConfig(plant=e["plant"], **e.get("exec_over", {}))

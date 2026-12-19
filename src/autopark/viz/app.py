@@ -7,7 +7,9 @@ the vehicle with steered front wheels and its safety-margin outline. Side
 panels show steering angle (with the +-delta_max limits), speed and
 cross-track error over time. "Engel ekle" drops an unexpected obstacle on the
 remaining path at the current time: the plan is invalidated and the vehicle
-stops and replans.
+stops and replans. "Yaya ekle" sends a pedestrian across the remaining path
+ahead of the vehicle: it stops, waits until the way is clear and goes on with
+the same plan. A slider sets the ground slope.
 
 Rendering: the static scene (map, plans, time series, widgets) is drawn once
 per run; during playback only the moving artists (vehicle, trace, lidar points,
@@ -34,8 +36,8 @@ from ..planners import PLANNER_LABELS
 from ..sim.executor import ExecConfig
 from ..sim.pipeline import plan_case, run_case
 from ..sim.scenario import list_scenarios, load_scenario
-from .drawing import (EVENT_COLOR, EXEC_COLOR, TR_OUTCOME, car_patches, car_polygons, draw_world, gear_segments,
-                      intro_durations)
+from .drawing import (EVENT_COLOR, EXEC_COLOR, PED_COLOR, TR_OUTCOME, car_patches, car_polygons, draw_world,
+                      gear_segments, intro_durations)
 
 FIG_ASPECT = 9.5 / 16.0        # height / width of the window content
 TIMER_MS = 30                  # GUI timer period (Windows timers tick in ~15.6 ms steps)
@@ -108,7 +110,7 @@ class ParkingApp:
         # sliders
         self.sliders = {}
         specs = [("p1", 0.27), ("p2", 0.235), ("p3", 0.20), ("mu", 0.165), ("noise", 0.13),
-                 ("delay", 0.095), ("margin", 0.06)]
+                 ("delay", 0.095), ("margin", 0.06), ("slope", 0.025)]
         for key, y in specs:
             axs = self.fig.add_axes([0.165, y, 0.25, 0.022])
             self.sliders[key] = Slider(axs, key, 0, 1, valinit=0.5)
@@ -116,6 +118,7 @@ class ParkingApp:
         self._set_slider("noise", "Ölçüm gürültüsü σ (m)", 0.0, 0.15, 0.0)
         self._set_slider("delay", "Direksiyon gecikmesi (s)", 0.0, 0.4, 0.05)
         self._set_slider("margin", "Güvenlik payı (m)", 0.0, 0.4, 0.1)
+        self._set_slider("slope", "Zemin eğimi (°)", 0.0, 15.0, 0.0)
         # radio buttons
         ax_r1 = self.fig.add_axes([0.45, 0.10, 0.12, 0.18])
         ax_r2 = self.fig.add_axes([0.58, 0.10, 0.10, 0.18])
@@ -133,7 +136,8 @@ class ParkingApp:
             b.on_clicked(cb)
             return b
         self.b_run = btn([0.81, 0.235, 0.17, 0.045], "Planla + Yürüt", self.on_run)
-        self.b_obs = btn([0.81, 0.18, 0.17, 0.045], "Engel ekle (anlık)", self.on_obstacle)
+        self.b_obs = btn([0.81, 0.18, 0.08, 0.045], "Engel ekle", self.on_obstacle)
+        self.b_ped = btn([0.90, 0.18, 0.08, 0.045], "Yaya ekle", self.on_pedestrian)
         self.b_pause = btn([0.81, 0.125, 0.08, 0.045], "Duraklat", self.on_pause)
         self.b_restart = btn([0.90, 0.125, 0.08, 0.045], "Baştan", self.on_restart)
         self.b_prev = btn([0.81, 0.07, 0.08, 0.045], "◀ Senaryo", lambda e: self.on_scenario(-1))
@@ -183,6 +187,7 @@ class ParkingApp:
         pl = base.plant
         self.sliders["mu"].set_val(pl.get("mu", 0.9))
         self.sliders["delay"].set_val(pl.get("steer_delay", 0.05))
+        self.sliders["slope"].set_val(pl.get("slope_deg", 0.0))
         self.sliders["noise"].set_val(base.noise.get("pos_std", 0.0))
         self.sliders["margin"].set_val(base.planner.get("margin", 0.1))
         self.result = None
@@ -197,7 +202,9 @@ class ParkingApp:
             lay_over = {"slot_width": self.sliders["p1"].val, "aisle_width": self.sliders["p2"].val,
                         "goal_depth_offset": self.sliders["p3"].val}
         plant = dict(self.base.plant)
-        plant.update(mu=float(self.sliders["mu"].val), steer_delay=float(self.sliders["delay"].val))
+        plant.update(mu=float(self.sliders["mu"].val), steer_delay=float(self.sliders["delay"].val),
+                     slope_deg=float(self.sliders["slope"].val))
+        plant.setdefault("slope_dir_deg", 90.0)      # rising towards the aisle / away from the curb
         noise = dict(self.base.noise)
         noise["pos_std"] = float(self.sliders["noise"].val)
         sc = load_scenario(self.names[self.si], layout=lay_over, plant=plant, noise=noise,
@@ -238,7 +245,17 @@ class ParkingApp:
         if self.result is None or self.result.execution is None:
             return
         t = float(self.result.execution.log["t"][min(self.frame, len(self.result.execution.log["t"]) - 1)])
-        self.extra_events = [{"type": "obstacle_on_path", "time": t + 0.05, "path_fraction": 0.5, "size": 0.5}]
+        self.extra_events = self.extra_events + [{"type": "obstacle_on_path", "time": t + 0.05,
+                                                  "path_fraction": 0.5, "size": 0.5}]
+        self._run(keep_frame=True)
+
+    def on_pedestrian(self, _):
+        """A pedestrian crosses the remaining plan 5 m ahead of the vehicle (stop - wait - go)."""
+        if self.result is None or self.result.execution is None:
+            return
+        t = float(self.result.execution.log["t"][min(self.frame, len(self.result.execution.log["t"]) - 1)])
+        self.extra_events = self.extra_events + [{"type": "moving_obstacle", "time": t + 0.05, "ahead": 5.0,
+                                                  "cross": 3.0, "speed": 1.0, "size": 0.5}]
         self._run(keep_frame=True)
 
     def on_pause(self, _):
@@ -330,6 +347,13 @@ class ParkingApp:
                 self.detected.append((e["t"], ln))
         self.lidar_rays = LineCollection([], colors="#6a4ce2", linewidths=0.4, alpha=0.35, zorder=7)
         ax.add_collection(self.lidar_rays)
+        # moving obstacles (pedestrians): one patch per walker that is in the scene at the same time
+        self.mover_log = getattr(ex, "mover_log", [])
+        n_mov = max((len(q) for q in self.mover_log), default=0)
+        self.mover_art = [mpatches.Polygon(np.zeros((4, 2)), closed=True, fc=PED_COLOR, ec="k", lw=0.8,
+                                           zorder=9, visible=False) for _ in range(n_mov)]
+        for a in self.mover_art:
+            ax.add_patch(a)
         # ---- planner search (recorded), shown before the vehicle moves
         search = r.plan.meta.get("search") or {}
         edges = np.asarray(search.get("edges", np.zeros((0, 5))), float).reshape(-1, 5)
@@ -371,7 +395,7 @@ class ParkingApp:
         self.anim = [*(ln for ln, _ in self.ts_lines), *(r_ for r_, _, _ in self.rev_spans),
                      self.search_lc, self.warm_line, self.iter_line,
                      *(a for _, lc, cu, _ in self.path_art for a in (lc, cu)), *(p for _, p in self.obs_art),
-                     *self.car_artists, self.trace, self.lidar_rays, self.lidar_pts,
+                     *self.car_artists, self.trace, self.lidar_rays, self.lidar_pts, *self.mover_art,
                      *(ln for _, ln in self.detected), *self.cursor, self.info]
         for a in self.anim:
             a.set_animated(self.blit)
@@ -412,6 +436,11 @@ class ParkingApp:
             self.lidar_rays.set_segments([[o, p_] for p_ in pts[::3]])
         else:
             self.lidar_rays.set_segments([])
+        movers = self.mover_log[i] if i < len(self.mover_log) else []
+        for k, a in enumerate(self.mover_art):
+            a.set_visible(k < len(movers))
+            if k < len(movers):
+                a.set_xy(np.asarray(movers[k]))
         self._set_paths(t_now, 1.0)
         self.iter_line.set_visible(False)
         self.warm_line.set_visible(False)
@@ -433,7 +462,10 @@ class ParkingApp:
             f"t={L['t'][i]:5.1f} s  vites={gear:5s}  v={L['v'][i]:+.2f} m/s  "
             f"δ={np.rad2deg(L['delta'][i]):+5.1f}° (sınır ±{np.rad2deg(r.scenario.vehicle.max_steer):.1f}°)  "
             f"e_y={L['cte'][i]:+.3f} m  açıklık={clr:.2f} m  yeniden planlama={m['replans']}\n"
-            f"algılama: {'lidar' if m.get('perception') == 'lidar' else 'tam bilgi'}   durum: {status}"
+            f"algılama: {'lidar' if m.get('perception') == 'lidar' else 'tam bilgi'}"
+            + (f"   eğim: {r.scenario.plant.get('slope_deg', 0.0):.1f}°" if r.scenario.plant.get("slope_deg") else "")
+            + ("   YAYA YOLDA: araç duruyor ve bekliyor" if L["phase"][i] == "yield" else "")
+            + f"   durum: {status}"
             + (f"   son konum hatası {m['pos_err']:.3f} m, yönelim hatası {m['yaw_err_deg']:.1f}°"
                if i == n - 1 else ""))
 

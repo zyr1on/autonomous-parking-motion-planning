@@ -262,7 +262,7 @@ def check_docx(docx: Path, md: Path) -> dict:
 
 def update_readme():
     """Fill the README results block (between RESULTS markers) from the summary tables."""
-    from .results import overall_tables, scenario_tables
+    from .results import d11_summary, overall_tables, scenario_tables
     t1, t2, note = overall_tables()
     t3, note3 = scenario_tables()
     cls = read_sum("D3_trackability_classes")
@@ -274,6 +274,7 @@ def update_readme():
              "çifti başarısız olmuştur; bunlar eğriliği süreksiz planlardan (Hybrid A*, RRT*, State Lattice) gelir. "
              "Direksiyon hızı sınırını planlamaya katan TrajOpt, iki modelde de en yüksek başarıyı vermiştir. "
              "İmkânsız düzenlerde (S06, S06b) tüm planlayıcılar plan üretmemiş ve nedeni kaydedilmiştir.\n\n"
+             + (d11_summary() + "\n\n" if d11_summary() else "") +
              "Şekiller: [uçtan uca başarı](assets/figures/F15_overall_success.png), "
              "[yürütme matrisi](assets/figures/F04_execution_matrix.png), [S11 izleri](assets/figures/F07_S11_traces.png), "
              "[geometri taramaları](assets/figures/F09_geometry_sweeps.png).")

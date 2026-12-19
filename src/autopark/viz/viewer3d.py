@@ -33,6 +33,10 @@ def case_to_json(case, stride: int = 2) -> dict:
                                                           "COLLISION_DURING_EXECUTION")],
         "traj": {k: np.round(np.asarray(L[k])[sl], 4).tolist()
                  for k in ("t", "x", "y", "yaw", "delta", "v", "gear", "cte")},
+        # pedestrians: centres of the moving obstacles at every exported step; 1 while the vehicle yields
+        "movers": [[np.asarray(q).mean(0).round(3).tolist() for q in m]
+                   for m in getattr(ex, "mover_log", [])[sl]],
+        "yield": [int(ph == "yield") for ph in L["phase"][sl]],
     }
 
 

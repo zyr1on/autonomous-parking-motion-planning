@@ -3,9 +3,9 @@ S01_parallel_easy,holonomic_shortcut,lqr,kinematic,0.0,1.0,GOAL_TOLERANCE_NOT_ME
 S01_parallel_easy,holonomic_shortcut,pure_pursuit,kinematic,0.0,1.0,COLLISION_DURING_EXECUTION,2.9693,,,
 S09b_compact,holonomic_shortcut,lqr,kinematic,0.0,1.0,GOAL_TOLERANCE_NOT_MET,3.9467,,,
 S09b_compact,holonomic_shortcut,pure_pursuit,kinematic,0.0,1.0,COLLISION_DURING_EXECUTION,2.905,,,
-S01_parallel_easy,hybrid_astar_fwd_only,,,,,PLAN_FAIL:TIMEOUT,,0.0,TIMEOUT,30.0002
-S02_parallel_tight,hybrid_astar_fwd_only,,,,,PLAN_FAIL:TIMEOUT,,0.0,TIMEOUT,30.0019
-S03_perpendicular_reverse,hybrid_astar_fwd_only,,,,,PLAN_FAIL:TIMEOUT,,0.0,TIMEOUT,30.0021
-S03b_perpendicular_forward,hybrid_astar_fwd_only,,,,,PLAN_FAIL:TIMEOUT,,0.0,TIMEOUT,30.0035
-S04_angled_45,hybrid_astar_fwd_only,,,,,SUCCESS,,1.0,,0.0783
-S05_perpendicular_narrow_aisle,hybrid_astar_fwd_only,,,,,PLAN_FAIL:TIMEOUT,,0.0,TIMEOUT,30.0073
+S01_parallel_easy,hybrid_astar_fwd_only,,,,,PLAN_FAIL:TIMEOUT,,0.0,TIMEOUT,30.0056
+S02_parallel_tight,hybrid_astar_fwd_only,,,,,PLAN_FAIL:TIMEOUT,,0.0,TIMEOUT,30.0016
+S03_perpendicular_reverse,hybrid_astar_fwd_only,,,,,PLAN_FAIL:TIMEOUT,,0.0,TIMEOUT,30.0002
+S03b_perpendicular_forward,hybrid_astar_fwd_only,,,,,PLAN_FAIL:TIMEOUT,,0.0,TIMEOUT,30.0019
+S04_angled_45,hybrid_astar_fwd_only,,,,,SUCCESS,,1.0,,0.416
+S05_perpendicular_narrow_aisle,hybrid_astar_fwd_only,,,,,PLAN_FAIL:TIMEOUT,,0.0,TIMEOUT,30.001

@@ -141,3 +141,45 @@ def test_step_hook_does_not_change_execution(plant):
     for k in ("x", "y", "yaw", "v", "delta"):
         assert np.array_equal(a.log[k], b.log[k])
     assert a.metrics["outcome"] == b.metrics["outcome"]
+
+
+def test_comparison_mode_runs_two_vehicles(server):
+    """Same plan, two execution models: both vehicles are streamed and finish."""
+    srv, base = server
+    srv.sim.realtime = False
+    st = Stream(base)
+    assert st.wait(lambda: st.of("hello"), 10)
+    assert post(base, "/api/run", {"scenario": "S04_angled_45", "planner": "hybrid_astar", "controller": "lqr",
+                                   "plant": "kinematic", "compare": {"planner": "hybrid_astar",
+                                                                     "controller": "lqr", "plant": "dynamic"}})["ok"]
+    assert st.wait(lambda: {m.get("car") for m in st.of("done")} >= {"a", "b"}, 180), "both runs must finish"
+    st.close()
+    scene = st.of("scene")[-1]
+    assert scene["compare"]["a"]["plant"] == "kinematic" and scene["compare"]["b"]["plant"] == "dynamic"
+    assert len([p for p in st.of("plan") if not p.get("replan")]) == 1      # one shared plan
+    sa = [s for s in st.of("state") if s["car"] == "a"]
+    sb = [s for s in st.of("state") if s["car"] == "b"]
+    assert len(sa) > 50 and len(sb) > 50
+    done = {m["car"]: m for m in st.of("done")}
+    assert done["a"]["outcome"] == "SUCCESS"
+    # the ideal kinematic run reproduces the plan; the dynamic plant deviates from it
+    assert done["b"]["metrics"]["cte_max"] > done["a"]["metrics"]["cte_max"]
+
+
+def test_pedestrian_command_is_mirrored_to_the_second_vehicle(server):
+    srv, base = server
+    srv.sim.realtime, srv.sim.speed = True, 4.0
+    st = Stream(base)
+    post(base, "/api/run", {"scenario": "S03_perpendicular_reverse", "planner": "hybrid_astar",
+                            "controller": "lqr", "plant": "kinematic",
+                            "compare": {"planner": "hybrid_astar", "controller": "stanley", "plant": "kinematic"}})
+    assert st.wait(lambda: len([s for s in st.of("state") if s["car"] == "a"]) > 20, 60)
+    assert post(base, "/api/pedestrian", {"ahead": 5.0})["ok"]
+    assert st.wait(lambda: {m.get("car") for m in st.of("done")} >= {"a", "b"}, 180)
+    st.close()
+    appeared = [m for m in st.of("event") if m["event"]["type"] == "mover_appeared"]
+    assert {m["car"] for m in appeared} == {"a", "b"}
+    ea, eb = (next(m["event"] for m in appeared if m["car"] == c) for c in ("a", "b"))
+    assert ea["from"] == eb["from"] and ea["to"] == eb["to"]               # the same pedestrian
+    assert any(s.get("movers") for s in st.of("state"))
+    assert not post(base, "/api/pedestrian", {})["ok"]                      # nothing running any more

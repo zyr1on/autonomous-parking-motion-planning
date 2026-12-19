@@ -19,8 +19,15 @@ Messages (``type`` field):
     plan      plan result (path or failure reason); also sent for every replan
     state     one control step: pose, speed, steering, gear, cross-track error, phase
     event     world/monitor events: obstacle_added, obstacle_detected, PLAN_INVALIDATED, replan, cusp, ...
-    scan      lidar points of the latest scan
-    done      outcome and metrics of the run
+    scan      lidar points of the latest scan (vehicle A)
+    done      outcome and metrics of the run (one per vehicle)
+
+Comparison mode (``POST /api/run`` with ``compare`` = {planner, controller, plant}):
+a second vehicle B runs at the same time in a copy of the world; plan, state,
+event and done messages carry ``car`` = "a" or "b". With the same planner both
+vehicles share one plan, so the difference comes from the controller or the
+execution model alone (e.g. ideal kinematic vs. dynamic plant). Obstacles and
+pedestrians that appear in A's world are copied into B's at the same moment.
     error     an exception message
 """
 from __future__ import annotations
@@ -77,9 +84,13 @@ def _clean(o):
     return o
 
 
-def scene_message(sc) -> dict:
+def scene_message(sc, cars: dict | None = None) -> dict:
+    """World of a scenario; ``cars`` = {"a": {planner, controller, plant}, "b": {...}} in comparison mode."""
     v = sc.vehicle
     return {"type": "scene", "name": sc.name, "description": sc.description, "bounds": list(sc.bounds),
+            "slope": {"deg": float(sc.plant.get("slope_deg", 0.0)), "dir_deg": float(sc.plant.get("slope_dir_deg", 0.0))},
+            "compare": {k: {kk: c[kk] for kk in ("planner", "controller", "plant")} for k, c in cars.items()}
+            if cars else None,
             "obstacles": [o.tolist() for o in sc.obstacles],
             "labels": [np.asarray(lab["poly"]).tolist() for lab in sc.labels],
             "start": sc.start.tolist(), "goal": sc.goal.tolist(), "perception": sc.perception,
@@ -106,10 +117,10 @@ class LiveSim:
         self.unpaused.set()
         self.speed = 1.0
         self.realtime = True               # False: run as fast as possible (tests)
-        self.pending_events: list[dict] = []
+        self.pending: dict[str, list[dict]] = {"a": [], "b": []}   # events for vehicle A / B
         self.snapshot: dict = {}           # latest scene / plans / status for late joiners
         self.selection = {"scenario": list_scenarios()[0], "planner": "hybrid_astar", "controller": "lqr",
-                          "plant": "dynamic"}
+                          "plant": "dynamic", "compare": None}
         self.running = False
         self.t_sim = 0.0
 
@@ -118,13 +129,15 @@ class LiveSim:
         msg = _clean(msg)
         t = msg["type"]
         if t == "scene":
-            self.snapshot = {"scene": msg, "plans": [], "status": None, "done": None, "search": None}
+            self.snapshot = {"scene": msg, "plans": [], "status": None, "done": {}, "search": None}
         elif t == "search":
             self.snapshot["search"] = msg
         elif t == "plan":
             self.snapshot.setdefault("plans", []).append(msg)
-        elif t in ("status", "done"):
+        elif t == "status":
             self.snapshot[t] = msg
+        elif t == "done":
+            self.snapshot.setdefault("done", {})[msg.get("car", "a")] = msg
         with self.lock:
             clients = list(self.clients)
         for q in clients:
@@ -150,9 +163,10 @@ class LiveSim:
                 q.put(snap["search"])
             for p in snap.get("plans", []):
                 q.put(p)
-            for k in ("status", "done"):
-                if snap.get(k):
-                    q.put(snap[k])
+            if snap.get("status"):
+                q.put(snap["status"])
+            for m in (snap.get("done") or {}).values():
+                q.put(m)
         with self.lock:
             self.clients.append(q)
         return q
@@ -171,16 +185,22 @@ class LiveSim:
         self.publish(scene_message(sc))
         self.status("Senaryo yüklendi. 'Planla + Yürüt' ile başlatın.")
 
-    def start(self, scenario: str, planner: str, controller: str, plant: str) -> None:
-        if planner not in PLANNER_LABELS or controller not in TRACKER_LABELS or plant not in PLANTS:
-            raise ValueError("unknown planner / controller / plant")
+    def start(self, scenario: str, planner: str, controller: str, plant: str, compare: dict | None = None) -> None:
+        """Run one vehicle (A) or, with ``compare`` = {planner, controller, plant}, a second
+        vehicle (B) at the same time in a copy of the same world."""
+        for pl, ct, pk in [(planner, controller, plant)] + \
+                ([(compare.get("planner"), compare.get("controller"), compare.get("plant"))] if compare else []):
+            if pl not in PLANNER_LABELS or ct not in TRACKER_LABELS or pk not in PLANTS:
+                raise ValueError("unknown planner / controller / plant")
         self.stop()
-        self.selection = {"scenario": scenario, "planner": planner, "controller": controller, "plant": plant}
+        self.selection = {"scenario": scenario, "planner": planner, "controller": controller, "plant": plant,
+                          "compare": dict(compare) if compare else None}
         self.abort.clear()
         self.unpaused.set()
-        self.pending_events = []
+        with self.lock:
+            self.pending = {"a": [], "b": []}
         self.running = True
-        self.thread = threading.Thread(target=self._run, args=(scenario, planner, controller, plant),
+        self.thread = threading.Thread(target=self._run, args=(scenario, planner, controller, plant, compare),
                                        daemon=True, name="live3d-sim")
         self.thread.start()
 
@@ -205,43 +225,78 @@ class LiveSim:
         self.status(last if not self.running else ("Duraklatıldı" if not self.unpaused.is_set() else "Yürütülüyor"),
                     t=self.t_sim)
 
+    def _push(self, car: str, event: dict) -> None:
+        with self.lock:
+            self.pending[car].append(event)
+
+    def _take(self, car: str) -> list[dict]:
+        with self.lock:
+            new, self.pending[car] = self.pending[car], []
+        return new
+
     def add_obstacle(self, path_fraction: float = 0.5, size: float = 0.5) -> bool:
+        """Drop a cone on vehicle A's remaining path (mirrored into B's world when it appears)."""
         if not self.running:
             return False
-        self.pending_events.append({"type": "obstacle_on_path", "time": self.t_sim, "path_fraction": path_fraction,
-                                    "size": size, "lateral": 0.0})
+        self._push("a", {"type": "obstacle_on_path", "time": self.t_sim, "path_fraction": path_fraction,
+                         "size": size, "lateral": 0.0})
+        return True
+
+    def add_pedestrian(self, ahead: float = 5.0, cross: float = 3.0, speed: float = 1.0) -> bool:
+        """Send a pedestrian across vehicle A's remaining plan, ``ahead`` metres in front of it."""
+        if not self.running:
+            return False
+        self._push("a", {"type": "moving_obstacle", "time": self.t_sim, "ahead": ahead, "cross": cross,
+                         "speed": speed, "size": 0.5})
         return True
 
     # ------------------------------------------------------------ simulation thread
-    def _run(self, scenario, planner, controller, plant):
+    def _run(self, scenario, planner, controller, plant, compare=None):
         try:
             sc = load_scenario(scenario)
-            self.publish(scene_message(sc))
+            cars = {"a": {"planner": planner, "controller": controller, "plant": plant}}
+            if compare:
+                cars["b"] = {k: compare[k] for k in ("planner", "controller", "plant")}
+            self.publish(scene_message(sc, cars if compare else None))
             margin = sc.planner.get("margin", DEFAULT_MARGIN)
             self.status(f"Planlanıyor: {PLANNER_LABELS[planner]} ...")
             plan = plan_case(sc, planner, seed=sc.seed, margin=margin, record_search=True)
+            cars["a"]["plan"] = plan
+            if compare:
+                if compare["planner"] == planner:       # same plan, executed differently
+                    cars["b"]["plan"], cars["b"]["same_plan"] = plan, True
+                else:
+                    self.status(f"Planlanıyor (B): {PLANNER_LABELS[compare['planner']]} ...")
+                    cars["b"]["plan"] = plan_case(sc, compare["planner"], seed=sc.seed, margin=margin)
             if self.abort.is_set():
                 return
-            if not plan.success:
-                self.publish({"type": "plan", "success": False, "reason": plan.reason, "detail": plan.detail,
-                              "plan_time": plan.plan_time})
+            search = plan.meta.pop("search", None) or {}
+            t_s = t_i = t_p = 0.0
+            if plan.success:
+                edges = search.get("edges", np.zeros((0, 5)))
+                t_s, t_i, t_p = intro_durations(len(edges), len(search.get("iterates", [])))
+                self.publish({"type": "search", "planner": planner, "edges": edges,
+                              "iterates": [[x, y] for x, y in search.get("iterates", [])],
+                              "warm": list(search["warm"]) if search.get("warm") is not None else None,
+                              "nodes_expanded": plan.nodes_expanded, "plan_time": plan.plan_time,
+                              "direction": plan.meta.get("direction"),
+                              "t_search": t_s, "t_iter": t_i, "t_path": t_p})
+            for car, c in cars.items():
+                pr = c["plan"]
+                if not pr.success:
+                    self.publish({"type": "plan", "car": car, "success": False, "reason": pr.reason,
+                                  "detail": pr.detail, "plan_time": pr.plan_time})
+                    self.publish({"type": "done", "car": car, "outcome": f"PLAN_FAIL:{pr.reason}", "metrics": {}})
+                elif not c.get("same_plan"):
+                    msg = path_message(pr.path)
+                    msg.update(car=car, plan_time=pr.plan_time)
+                    self.publish(msg)
+            runnable = [car for car, c in cars.items() if c["plan"].success]
+            if not runnable:
                 self.running = False
-                self.publish({"type": "done", "outcome": f"PLAN_FAIL:{plan.reason}", "metrics": {}})
                 self.status("Plan bulunamadı")
                 return
-            search = plan.meta.pop("search", None) or {}
-            edges = search.get("edges", np.zeros((0, 5)))
-            t_s, t_i, t_p = intro_durations(len(edges), len(search.get("iterates", [])))
-            self.publish({"type": "search", "planner": planner, "edges": edges,
-                          "iterates": [[x, y] for x, y in search.get("iterates", [])],
-                          "warm": list(search["warm"]) if search.get("warm") is not None else None,
-                          "nodes_expanded": plan.nodes_expanded, "plan_time": plan.plan_time,
-                          "direction": plan.meta.get("direction"),
-                          "t_search": t_s, "t_iter": t_i, "t_path": t_p})
-            msg = path_message(plan.path)
-            msg["plan_time"] = plan.plan_time
-            self.publish(msg)
-            if self.realtime:                 # the vehicle waits while the planning is displayed
+            if self.realtime and plan.success:     # the vehicle waits while the planning is displayed
                 self.status(f"Planlama gösteriliyor: {PLANNER_LABELS[planner]} ({plan.nodes_expanded} düğüm, "
                             f"{plan.plan_time:.2f} s)")
                 t_end = time.perf_counter() + (t_s + t_i + t_p) / max(self.speed, 0.25)
@@ -250,19 +305,48 @@ class LiveSim:
                 if self.abort.is_set():
                     return
             self.status("Yürütülüyor", t=0.0)
-            wall = {"t0": time.perf_counter(), "sim0": 0.0}
-            sent = {"events": 0, "paths": 1}          # paths[0] is the plan sent above
             self.t_sim = 0.0
+            t0 = time.perf_counter()
+            mirror = "b" in runnable and "a" in runnable
+            workers = [threading.Thread(target=self._execute, args=(car, sc, cars[car], margin, t0, mirror),
+                                        daemon=True, name=f"live3d-{car}") for car in runnable[1:]]
+            for w in workers:
+                w.start()
+            self._execute(runnable[0], sc, cars[runnable[0]], margin, t0, mirror)
+            for w in workers:
+                while w.is_alive():
+                    w.join(timeout=0.2)
+            if self.abort.is_set():
+                return
+            self.running = False
+            self.status("Bitti", t=self.t_sim)
+        except Abort:
+            self.running = False
+        except Exception as exc:  # pragma: no cover - reported to the page
+            self.running = False
+            self.publish({"type": "error", "text": f"{type(exc).__name__}: {exc}",
+                          "trace": traceback.format_exc()[-2000:]})
 
-            def ex_paths_unsent(new_paths):
+    def _execute(self, car: str, sc, c: dict, margin: float, t0: float, mirror: bool) -> None:
+        """Execute one vehicle's plan step by step and stream it. In comparison mode
+        vehicle B runs in a copy of the world without the scenario's own events: every
+        obstacle or pedestrian that appears in A's world is copied into B's at the
+        same moment, so both vehicles meet the same situation."""
+        try:
+            if car == "b":
+                sc = load_scenario(sc.name)
+                sc.events = []
+            wall = {"t0": t0, "sim0": 0.0}
+            sent = {"paths": 1, "events": 0}      # paths[0] is the plan sent before
+            first = {"v": True}
+
+            def unsent_paths(new_paths):
                 """new_paths holds the paths appended since the previous step; the very
                 first call also contains the original plan, which was already sent."""
-                skip = 1 if sent["paths"] == 1 and st_first["v"] else 0
-                st_first["v"] = False
+                skip = 1 if first["v"] else 0
+                first["v"] = False
                 sent["paths"] += len(new_paths) - skip
                 return new_paths[skip:]
-
-            st_first = {"v": True}
 
             def on_step(st):
                 if self.abort.is_set():
@@ -272,20 +356,30 @@ class LiveSim:
                     if self.abort.is_set():
                         raise Abort
                     wall["t0"], wall["sim0"] = time.perf_counter(), st["t"]
-                self.t_sim = st["t"]
-                for e in st["events"]:
-                    self.publish({"type": "event", "event": e})
+                if car == "a":
+                    self.t_sim = st["t"]
                 sent["events"] += len(st["events"])
-                for p in ex_paths_unsent(st["new_paths"]):
-                    self.publish(path_message(p, replan=True))
-                    if self.realtime:         # let the new plan be drawn before driving on
+                for e in st["events"]:
+                    self.publish({"type": "event", "car": car, "event": e})
+                    if car == "a" and mirror:
+                        if e["type"] == "obstacle_added":
+                            self._push("b", {"type": "obstacle", "time": st["t"], "polygon": e["polygon"]})
+                        elif e["type"] == "mover_appeared":
+                            self._push("b", {"type": "moving_obstacle", "time": st["t"],
+                                             **{k: e[k] for k in ("from", "to", "speed", "size", "loop")}})
+                for p in unsent_paths(st["new_paths"]):
+                    msg = path_message(p, replan=True)
+                    msg["car"] = car
+                    self.publish(msg)
+                    if self.realtime and car == "a":      # let the new plan be drawn before driving on
                         time.sleep(1.0 / max(self.speed, 0.25))
                         wall["t0"], wall["sim0"] = time.perf_counter(), st["t"]
-                if st["scan"] is not None:
+                if st["scan"] is not None and car == "a":
                     self.publish({"type": "scan", "t": st["scan"]["t"], "origin": st["scan"]["origin"],
                                   "points": st["scan"]["points"]})
-                self.publish({"type": "state", **{k: st[k] for k in ("t", "x", "y", "yaw", "v", "delta", "delta_cmd",
-                                                                     "gear", "cte", "phase", "replans")}})
+                self.publish({"type": "state", "car": car,
+                              **{k: st[k] for k in ("t", "x", "y", "yaw", "v", "delta", "delta_cmd",
+                                                    "gear", "cte", "phase", "replans", "movers")}})
                 # pace to the wall clock (speed x real time)
                 if self.realtime:
                     target = wall["t0"] + (st["t"] - wall["sim0"]) / self.speed
@@ -296,25 +390,22 @@ class LiveSim:
                         time.sleep(min(d, 0.05))
                         if self.speed_changed(wall, st["t"]):
                             target = wall["t0"] + (st["t"] - wall["sim0"]) / self.speed
-                new, self.pending_events = self.pending_events, []
-                return new
+                return self._take(car)
 
-            replanner = make_planner(planner)
-            ex = execute(sc, plan.path, make_tracker(controller, sc.vehicle), ExecConfig(plant=plant), seed=sc.seed,
-                         planner=replanner, margin=margin, on_step=on_step)
+            ex = execute(sc, c["plan"].path, make_tracker(c["controller"], sc.vehicle), ExecConfig(plant=c["plant"]),
+                         seed=sc.seed, planner=make_planner(c["planner"]), margin=margin, on_step=on_step)
             for e in ex.events[sent["events"]:]:       # logged after the last step (e.g. a failed replan)
-                self.publish({"type": "event", "event": e})
+                self.publish({"type": "event", "car": car, "event": e})
             for p in ex.paths[sent["paths"]:]:
-                self.publish(path_message(p, replan=True))
-            self.running = False
-            self.publish({"type": "done", "outcome": ex.metrics["outcome"], "metrics": ex.metrics,
+                msg = path_message(p, replan=True)
+                msg["car"] = car
+                self.publish(msg)
+            self.publish({"type": "done", "car": car, "outcome": ex.metrics["outcome"], "metrics": ex.metrics,
                           "success": ex.success})
-            self.status("Bitti", t=self.t_sim)
         except Abort:
-            self.running = False
+            pass
         except Exception as exc:  # pragma: no cover - reported to the page
-            self.running = False
-            self.publish({"type": "error", "text": f"{type(exc).__name__}: {exc}",
+            self.publish({"type": "error", "text": f"{car.upper()}: {type(exc).__name__}: {exc}",
                           "trace": traceback.format_exc()[-2000:]})
 
     def speed_changed(self, wall, t_now) -> bool:
@@ -390,9 +481,9 @@ class Handler(BaseHTTPRequestHandler):
         sim, path = self.sim, self.path.split("?")[0]
         try:
             if path == "/api/run":
-                sel = {**sim.selection, **{k: body[k] for k in ("scenario", "planner", "controller", "plant")
+                sel = {**sim.selection, **{k: body[k] for k in ("scenario", "planner", "controller", "plant", "compare")
                                            if k in body}}
-                sim.start(sel["scenario"], sel["planner"], sel["controller"], sel["plant"])
+                sim.start(sel["scenario"], sel["planner"], sel["controller"], sel["plant"], sel.get("compare"))
                 return self._json({"ok": True, "selection": sel})
             if path == "/api/select":
                 sim.select(body["scenario"])
@@ -405,6 +496,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": True, "speed": sim.speed})
             if path == "/api/obstacle":
                 ok = sim.add_obstacle(float(body.get("path_fraction", 0.5)), float(body.get("size", 0.5)))
+                return self._json({"ok": ok, "error": None if ok else "çalışan bir simülasyon yok"})
+            if path == "/api/pedestrian":
+                ok = sim.add_pedestrian(float(body.get("ahead", 5.0)), float(body.get("cross", 3.0)),
+                                        float(body.get("speed", 1.0)))
                 return self._json({"ok": ok, "error": None if ok else "çalışan bir simülasyon yok"})
             if path == "/api/stop":
                 sim.stop()

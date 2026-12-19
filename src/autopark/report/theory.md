@@ -80,9 +80,15 @@ $$\dot\delta=\operatorname{sat}_{\pm\dot\delta_{max}}\!\left(\frac{\delta_c(t-\t
 
 Boylamasına hareket, hız komutunu izleyen düşük seviyeli bir hız döngüsü ($a^{*}=\operatorname{sat}(k_v(v_c-v_x))$) ve birinci dereceden ivme gecikmesi ($\tau_a$) ile modellenir. Doyum sınırı yöne bağlıdır: mevcut hareketi yavaşlatan ivme ($a^{*}v_x<0$) en çok $a_{fren}$, hızlandıran ivme en çok $a_{max}$ olabilir. Böylece ileri ve geri viteste fren davranışı aynıdır. İsteğe bağlı olarak ölçüm gürültüsü, tesisin gerçek dingil mesafesinde planlayıcıdan farklı bir değer (model hatası) ve “durarak direksiyon çevirememe” seçeneği eklenebilir. Varsayılan değerler Tablo <<tab:plant>>'de verilmiştir. Çözüm RK4 ile <<plant_dt>> s adımıyla yapılır; denetleyici <<ctrl_hz>> Hz'de çalışır.
 
+**Eğimli zemin.** Zemin, dünya çerçevesinde $\psi_s$ yönünde $\beta$ açısıyla yükselen bir düzlem olarak alınabilir. Yerçekiminin boylamasına bileşeni araç ivmesine eklenir; yanal bileşen ihmal edilir:
+
+$$\dot v_x = a + a_g,\qquad a_g=-g\sin\beta\,\cos(\psi-\psi_s).$$
+
+Hız döngüsü bir eğim algılayıcısı varmış gibi $a_g$'yi ileri beslemeyle karşılayabilir ($a^{*}\leftarrow a^{*}-a_g$). Bu kapatılırsa yalnız oransal döngü kalır ve sürekli hâlde $v_x=v_c+a_g/k_v$ olur: yokuş yukarı yavaş, yokuş aşağı hızlı. Park sürünme hızlarında ($v_c\approx0.2$–$0.3$ m/s) bu hata komutun kendisi kadar büyüyebilir. Ayrıca sürüş komutu konfor sınırı $a_{max}$ ile doyduğundan, $g\sin\beta>a_{max}$ olan eğimlerde ileri besleme olmadan araç yokuş yukarı hiç ilerleyemez. Durma komutunda frenler, eğim algılayıcısı gerektirmeyen bir sürtünme elemanı olarak yerçekimini de $a_{fren}$ sınırına kadar karşılar ve aracı durağan tutar.
+
 <<table:plant>>
 
-**Modelin varsayımları ve sınırları.** Tesis düz zeminde çalışır; yük aktarımı (normal kuvvetler statik dağılımdan değişmez), birleşik kayma (boylamasına kuvvetin yanal kapasiteyi azaltması), yuvarlanma direnci, aerodinamik direnç ve süspansiyon modellenmemiştir. Ön ve arka aks aynı $\mu$ değerini paylaşır. Kinematik bölgede kaymasız kısıt, $v_y$ ve $r$ durumlarının kinematik değerlere 0.02 s zaman sabitiyle çekilmesiyle uygulanır. Kütle, atalet, kayma rijitliği ve aktüatör değerleri binek araçları temsil etmesi için seçilmiş model varsayımlarıdır; belirli bir aracın ölçülmüş verisi değildir ve böyle bir veriyle karşılaştırılmamıştır (doğrulanmadı). Park hızlarında ($v\le 1.5$ m/s) bu basitleştirmelerin etkisi küçüktür; izlenebilirlik farkını ağırlıkla aktüatör dinamiği belirler (§13.2).
+**Modelin varsayımları ve sınırları.** Tesis düzlemsel zeminde (düz veya sabit eğimli) çalışır; yük aktarımı (normal kuvvetler statik dağılımdan değişmez), birleşik kayma (boylamasına kuvvetin yanal kapasiteyi azaltması), yuvarlanma direnci, aerodinamik direnç ve süspansiyon modellenmemiştir. Ön ve arka aks aynı $\mu$ değerini paylaşır. Kinematik bölgede kaymasız kısıt, $v_y$ ve $r$ durumlarının kinematik değerlere 0.02 s zaman sabitiyle çekilmesiyle uygulanır. Kütle, atalet, kayma rijitliği ve aktüatör değerleri binek araçları temsil etmesi için seçilmiş model varsayımlarıdır; belirli bir aracın ölçülmüş verisi değildir ve böyle bir veriyle karşılaştırılmamıştır (doğrulanmadı). Park hızlarında ($v\le 1.5$ m/s) bu basitleştirmelerin etkisi küçüktür; izlenebilirlik farkını ağırlıkla aktüatör dinamiği belirler (§13.2).
 
 Gecikmeler sıfıra, sürtünme büyük değerlere götürüldüğünde tesisin kinematik modele yakınsadığı (300 adımda < 5 cm) ve düşük sürtünmede yaw hızının azaldığı (yetersiz dönüş) birim testlerle doğrulanmıştır.
 
@@ -93,6 +99,10 @@ Beklenmedik engeller önceden bilinmez; araç onları simüle edilmiş bir 2B li
 $$t_i=\min_{\text{kenarlar}}\left\{t>0\;:\;o+t\,d_i=p+u\,e,\;0\le u\le 1\right\},\qquad r_i=t_i+\varepsilon_i,\quad \varepsilon_i\sim\mathcal N(0,\sigma_r^2),\quad r_i\le r_{max}.$$
 
 Bilinen haritadaki engellere ve sınıra $\tau$'dan daha uzak olan dönüş noktaları “açıklanamayan” noktalardır. Bu noktalar mesafeye göre kümelenir ve her küme (en az <<lidar_minpts>> nokta), dışbükey zarfının <<lidar_inflate>> m büyütülmüşü olarak haritaya eklenir. Lidar nesnenin yalnızca görünen yüzeyini gördüğünden, çıkarılan şekil yaklaşıktır. Bu basit model konum belirleme (lokalizasyon) ve nesne takibi içermez. Amacı, planın geçerliliğinin algılamaya bağlı olduğunu ölçülebilir kılmaktır (Bölüm 13.6).
+
+**Algılayıcı bozulması.** Bozulmuş algılama üç biçimde modellenir. Denetleyicinin gördüğü poz, gerçek poza eklenen Gauss gürültüsüdür ($\sigma_p$, $\sigma_\theta$). Ölçüm $\tau_m$ kadar gecikir: denetleyici $\hat q_k=q_{k-n}$, $n=\tau_m/\Delta t$ görür. Her ölçüm $p_m$ olasılıkla kaybolur ve yerine bir önceki ölçüm kullanılır. Lidarda her ışın $p_l$ olasılıkla dönüş vermez. Böylece daha az nokta görülür ve küme eşiğine daha geç ulaşılır.
+
+**Hareketli engel (yaya).** Yaya, düz bir çizgide sabit hızla yürüyen kare bir engeldir. Aracın gövdesi önündeyse yaya bekler. Yayanın konumu araç tarafından doğrudan bilinir; algılanması ve izlenmesi kapsam dışıdır. Yol verme kuralı Bölüm 10'da verilmiştir.
 
 # 5. Motion Primitives ve State Lattice
 
@@ -184,6 +194,7 @@ Planlayıcı ile denetleyici arasındaki arayüz, yoğun örneklenmiş bir pozla
 2. **Geçiş noktaları.** Her ileri-geri geçişte araç durur; tekerleklerin yeniden yönlendirilmesi ve boylamasına taşma, geçiş noktasının çevresinde ek bir güvenlik payı ister.
 3. **Güvenlik payı – izleme hatası ilişkisi.** Plan, engellere $d_{safe}$ mesafesini korur. Yürütmede çarpışmama koşulu yaklaşık olarak $\max_t|e_{\perp}(t)|<d_{safe}$'dir; burada $e_\perp$, gövdenin engele dik yöndeki sapmasıdır. Pay büyüdükçe plan bulmak zorlaşır, küçüldükçe izleme hatası tolere edilemez (Deney D9).
 4. **Algılama ve yeniden planlama.** İzleyici (monitor), bilinen harita değiştiğinde kalan planı yeniden çarpışma denetiminden geçirir. Harita, lidar ile algılanan engellerle güncellenir. Plan geçersizleşirse araç durdurulur ve aynı planlayıcı mevcut pozdan yeniden çağrılır. Algılamanın gecikmesi, yeniden planlama için kalan mesafeyi azaltır (Deney D7).
+5. **Hareketli engele yol verme.** Yaya için yeniden planlamak yerine plan korunur ve yalnızca hız değiştirilir (dur, bekle, devam et). Kalan planın önümüzdeki $\ell$ metresinde gövdenin süpüreceği alan $A_\ell$ ile yayanın şimdiki ve $T_p$ saniye sonraki konumunu kapsayan bölgenin $d_y$ kadar büyütülmüşü $Z$ kesişirse araç durur. Yol $T_c$ boyunca açık kalınca ($A_\ell\cap Z=\emptyset$) aynı plana devam eder. Bu, yolun geometrisini değil zamanlamasını değiştiren bir hız planlamasıdır. Yaya hareketini sürdürdüğü sürece yeniden planlamaya göre daha ucuzdur; yaya yolda durursa araç da bekler (Deney D11).
 
 # 11. Hesaplama Maliyeti ve Geometrik Uygulanabilirlik
 

@@ -1,0 +1,10 @@
+name: S15_sensor_degradation
+description: S07 düzeni bozulmuş algılayıcılarla; konum ölçümünde gürültü, 0.15 s gecikme ve %30 ölçüm kaybı, lidarda %30 ışın kaybı ve daha büyük menzil gürültüsü. Beklenmedik engel yine algılanıp yeniden planlanmalı.
+layout: {type: slots, angle_deg: 90, slot_width: 2.6, aisle_width: 7.0, entry: reverse}
+vehicle: sedan
+seed: 15
+events:
+  - {type: obstacle_on_path, time: 2.0, path_fraction: 0.5, size: 0.5, lateral: 0.0}
+perception: lidar
+noise: {pos_std: 0.05, yaw_std_deg: 1.0, delay_s: 0.15, dropout: 0.3}
+lidar: {range_std: 0.05, dropout: 0.3}
