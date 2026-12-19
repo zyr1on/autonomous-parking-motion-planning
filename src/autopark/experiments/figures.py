@@ -61,6 +61,24 @@ def load(exp: str) -> pd.DataFrame | None:
     return d
 
 
+def with_plan_failures(d: pd.DataFrame) -> pd.DataFrame:
+    """Execution rows where a missing plan counts as a failed run.
+
+    The runner writes one row per failed plan (no controller). Here that row is
+    repeated for every controller and plant of the experiment with success 0, so
+    success rates are end-to-end: same denominator for every method.
+    """
+    e = d[d.controller.fillna("") != ""]
+    f = d[d.plan_success == 0]
+    if f.empty:
+        return e
+    combos = e[["controller", "plant"]].drop_duplicates()
+    f = f.drop(columns=["controller", "plant"]).merge(combos, how="cross")
+    f["success"] = 0
+    f["outcome"] = f["plan_reason"]
+    return pd.concat([e, f], ignore_index=True)
+
+
 def traces(exp: str) -> list[dict]:
     f = RES / exp / "traces.jsonl"
     return [json.loads(l) for l in f.read_text(encoding="utf-8").splitlines()] if f.exists() else []
@@ -216,6 +234,8 @@ def d1(d: pd.DataFrame):
     fig.suptitle("Aynı planlar, iki yürütme modeli: geometrik olarak geçerli ≠ izlenebilir")
     save(fig, "F04_execution_matrix.png")
 
+    overall_success(d, plans)
+
     # ---- geometric-vs-trackable classification
     key = ["scenario", "planner", "seed", "controller"]
     k = e[e.plant == "kinematic"].set_index(key).success.rename("kin")
@@ -258,6 +278,52 @@ def d1(d: pd.DataFrame):
                 ax.grid(False)
             fig.suptitle(f"{scn}: planlanan yollar (mavi: ileri, kırmızı: geri, daire: ileri-geri geçiş)")
             save(fig, f"F05_paths_{short(scn)}.png")
+
+
+def overall_success(d: pd.DataFrame, plans: pd.DataFrame):
+    """End-to-end success with one denominator for every method.
+
+    Denominator: every attempt (scenario x seed) on the solvable scenarios, so a
+    plan that was not found counts as a failure of every controller. The
+    impossible scenarios (S06, S06b) are scored separately: there the correct
+    answer is to report that no plan exists.
+    """
+    impossible = plans.scenario.str.startswith("S06")
+    solv, imp = plans[~impossible], plans[impossible]
+    n = solv.groupby("planner").size()
+    e = d[(d.controller.fillna("") != "") & (d.plan_success == 1) & ~d.scenario.str.startswith("S06")]
+    rows = []
+    for plant in ["kinematic", "dynamic"]:
+        for pl in PLANNERS:
+            for ct in CONTROLLERS:
+                k = int(e[(e.plant == plant) & (e.planner == pl) & (e.controller == ct)].success.fillna(0).sum())
+                rows.append(dict(plant=plant, planner=pl, controller=ct, n_problems=int(n[pl]),
+                                 n_success=k, success_rate=k / n[pl]))
+    long = pd.DataFrame(rows)
+    write_table(long, "D1_overall_success")
+    piv = {p: long[long.plant == p].pivot(index="planner", columns="controller", values="success_rate")
+           .reindex(index=PLANNERS, columns=CONTROLLERS) for p in ("kinematic", "dynamic")}
+    t = pd.DataFrame({
+        "planner": PLANNERS,
+        "n_problems": [int(n[p]) for p in PLANNERS],
+        "plan_found_rate": [solv[solv.planner == p].plan_success.mean() for p in PLANNERS],
+        "correct_reject_rate": [1 - imp[imp.planner == p].plan_success.mean() for p in PLANNERS],
+        "success_kinematic": [piv["kinematic"].loc[p].mean() for p in PLANNERS],
+        "success_dynamic": [piv["dynamic"].loc[p].mean() for p in PLANNERS],
+        "best_dynamic_rate": [piv["dynamic"].loc[p].max() for p in PLANNERS],
+        "best_dynamic_controller": [piv["dynamic"].loc[p].idxmax() for p in PLANNERS],
+    })
+    write_table(t, "D1_overall_planner")
+
+    fig, axs = plt.subplots(1, 2, figsize=(12, 4))
+    for ax, plant, title in zip(axs, ["kinematic", "dynamic"], ["İdeal kinematik yürütme", "Dinamik tesis ile yürütme"]):
+        M = piv[plant].copy()
+        M.index = [f"{PL_LABEL[i]} (n={int(n[i])})" for i in M.index]
+        M.columns = [CT_LABEL[c] for c in M.columns]
+        heat(ax, M, title=f"{title}: uçtan uca başarı")
+    axs[1].set_yticklabels([])
+    fig.suptitle("Uçtan uca başarı: çözülebilir 10 senaryodaki tüm denemeler (plan bulunamayan deneme başarısız sayılır)")
+    save(fig, "F15_overall_success.png")
 
 
 # ---------------------------------------------------------------- D3
@@ -370,7 +436,7 @@ def d4(d: pd.DataFrame):
                                                          path_length=("path_length", "mean"),
                                                          plan_time_s=("plan_time_total_s", "median")).reset_index()
     write_table(t, "D4_geometry_sweeps")
-    e = d[(d.controller.fillna("") != "")]
+    e = with_plan_failures(d)
     te = e.groupby(["sweep", "value", "planner", "plant"]).success.mean().rename("exec_success").reset_index()
     write_table(te, "D4_geometry_exec")
 
@@ -477,7 +543,7 @@ def d7(d: pd.DataFrame):
 # ---------------------------------------------------------------- D9 / D10
 def d9(d: pd.DataFrame):
     plans = d.drop_duplicates(["scenario", "planner", "margin_sweep"])
-    e = d[(d.controller.fillna("") != "")]
+    e = with_plan_failures(d)
     fig, axs = plt.subplots(1, 2, figsize=(13, 4.2))
     for pl in ["hybrid_astar", "trajopt"]:
         s = plans[plans.planner == pl].groupby("margin_sweep").plan_success.mean()
@@ -498,7 +564,7 @@ def d9(d: pd.DataFrame):
 
 def d10(d: pd.DataFrame):
     plans = d.drop_duplicates(["planner", "seed"])
-    e = d[(d.controller.fillna("") != "")]
+    e = with_plan_failures(d)
     t = plans.groupby("planner").agg(plan_success=("plan_success", "mean"), n=("plan_success", "size"),
                                      plan_time_s=("plan_time_total_s", "median"),
                                      n_cusps=("n_cusps", "mean")).reindex(PLANNERS).reset_index()

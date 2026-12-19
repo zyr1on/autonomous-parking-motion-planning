@@ -291,27 +291,29 @@ Rastgele olan her şey sabit tohumla üretilir; ortalamaların yanında koşu sa
 Aşağıdaki özet tablo `python -m autopark.report build` ile deney verisinden otomatik olarak üretilir. Ayrıntılı analiz için [teorik raporun](docs/report/teorik_rapor.pdf) 13. bölümüne, tüm şekiller için [assets/figures](assets/figures) klasörüne bakın.
 
 <!-- RESULTS:START -->
-**Planlayıcılar (D1, 12 senaryo; ortalamalar başarılı planlar üzerinden):**
+**Ölçüm:** D1'deki çözülebilir 10 senaryonun her biri (RRT\*: 5 tohum) her planlayıcı–denetleyici çifti için bir denemedir. Başarı, plan bulunması ve aracın çarpmadan, toleranslar içinde (≤ 0.25 m, ≤ 5°) park etmesidir; plan bulunamayan deneme başarısız sayılır. Böylece tüm yöntemler aynı paydayla karşılaştırılır. Planlayıcı satırlarındaki başarı dört denetleyicinin, denetleyici ortalamaları dört planlayıcının eşit ağırlıklı ortalamasıdır. İmkânsız iki düzende (S06, S06b) doğru davranış plan üretmemektir ve ayrı sütunda verilir.
 
-| Planlayıcı | Planlama başarısı (D1) | Medyan planlama süresi (s) | Ort. ileri-geri geçiş | Ort. plan açıklığı (m) | En iyi yürütme — ideal kinematik | En iyi yürütme — dinamik tesis |
+**Planlayıcılar:**
+
+| Planlayıcı | Deneme (n) | Plan bulma | İmkânsız düzende doğru red | Uçtan uca başarı, ideal kinematik | Uçtan uca başarı, dinamik tesis | Medyan planlama süresi (s) |
 |---|---|---|---|---|---|---|
-| Hybrid A* | %83 | 0.18 | 2.0 | 0.15 | %90 (Stanley) | %50 (Pure Pursuit) |
-| State Lattice | %50 | 0.21 | 4.3 | 0.16 | %50 (Pure Pursuit) | %33 (MPC) |
-| RRT* | %75 | 1.82 | 1.7 | 0.23 | %96 (Stanley) | %24 (Pure Pursuit) |
-| TrajOpt | %83 | 5.52 | 2.0 | 0.10 | %100 (Stanley) | %100 (Stanley) |
+| Hybrid A* | 10 | %100 | %100 | %70 | %22.5 | 0.18 |
+| State Lattice | 10 | %60 | %100 | %27.5 | %12.5 | 0.21 |
+| RRT* | 50 | %90 | %100 | %61.5 | %13 | 1.82 |
+| TrajOpt | 10 | %100 | %100 | %95 | %97.5 | 5.52 |
 
-**Denetleyiciler (D1 planları, dinamik tesiste yürütme başarısı):**
+**Denetleyiciler (dinamik tesis, uçtan uca başarı):**
 
-| Denetleyici | Hybrid A* (dinamik) | State Lattice (dinamik) | RRT* (dinamik) | TrajOpt (dinamik) | Ort. son konum hatası, TrajOpt + dinamik (m) | Ort. son yönelim hatası, TrajOpt + dinamik (°) |
+| Denetleyici | Hybrid A* | State Lattice | RRT* | TrajOpt | Ortalama, dinamik tesis | Ortalama, ideal kinematik |
 |---|---|---|---|---|---|---|
-| Pure Pursuit | %50 | %17 | %24 | %90 | 0.013 | 2.40 |
-| Stanley | %0 | %17 | %7 | %100 | 0.039 | 0.74 |
-| LQR | %0 | %17 | %9 | %100 | 0.021 | 0.41 |
-| MPC | %40 | %33 | %18 | %100 | 0.023 | 0.55 |
+| Pure Pursuit | %50 | %10 | %22 | %90 | %43 | %50.5 |
+| Stanley | %0 | %10 | %6 | %100 | %29 | %76.5 |
+| LQR | %0 | %10 | %8 | %100 | %29.5 | %76.5 |
+| MPC | %40 | %20 | %16 | %100 | %44 | %50.5 |
 
-**Ana bulgu:** Aynı planlar ideal kinematik modelde ve fiziksel tesiste yürütüldüğünde 129 plan–denetleyici çifti “kinematikte başarılı / dinamikte başarısız” sınıfına düşmüştür. Bu çiftler ağırlıkla eğriliği süreksiz planlardan (Hybrid A*, RRT*, State Lattice) gelir. Direksiyon hızı sınırını planlamaya katan TrajOpt yolları fiziksel tesiste izlenebilir kalmıştır (ayrıntı: rapor §13.2). İmkânsız düzenlerde (S06, S06b) tüm planlayıcılar başarısız olmuş ve nedenleri kaydedilmiştir. S07'de beklenmedik engel planı geçersiz kılmış ve yeniden planlama tetiklenmiştir.
+**Ana bulgu:** Aynı planlar ideal kinematik modelde başarılıyken fiziksel tesiste 129 plan–denetleyici çifti başarısız olmuştur; bunlar eğriliği süreksiz planlardan (Hybrid A*, RRT*, State Lattice) gelir. Direksiyon hızı sınırını planlamaya katan TrajOpt, iki modelde de en yüksek başarıyı vermiştir. İmkânsız düzenlerde (S06, S06b) tüm planlayıcılar plan üretmemiş ve nedeni kaydedilmiştir.
 
-Şekiller: [yürütme matrisi](assets/figures/F04_execution_matrix.png), [S11 izleri](assets/figures/F07_S11_traces.png), [geometri taramaları](assets/figures/F09_geometry_sweeps.png), [güvenlik payı](assets/figures/F13_margin_sweep.png).
+Şekiller: [uçtan uca başarı](assets/figures/F15_overall_success.png), [yürütme matrisi](assets/figures/F04_execution_matrix.png), [S11 izleri](assets/figures/F07_S11_traces.png), [geometri taramaları](assets/figures/F09_geometry_sweeps.png).
 <!-- RESULTS:END -->
 
 ### Deneylerin Tekrarı

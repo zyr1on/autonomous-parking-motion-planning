@@ -261,41 +261,20 @@ def check_docx(docx: Path, md: Path) -> dict:
 
 
 def update_readme():
-    """Fill README section 7 between RESULTS markers from the summary tables."""
-    from .results import CT, CTRLS, PL, PLANNERS
-    ps = read_sum("D1_planner_summary").set_index("planner").reindex(PLANNERS)
-    m = read_sum("D2_execution_matrix")
-    best = {}
-    for plant in ("kinematic", "dynamic"):
-        x = m[m.plant == plant]
-        best[plant] = x.loc[x.groupby("planner").success_rate.idxmax()].set_index("planner")
-    t1 = pd.DataFrame({
-        "Planlayıcı": [PL[p] for p in PLANNERS],
-        "Planlama başarısı (D1)": [pct(ps.loc[p, "plan_success_rate"]) for p in PLANNERS],
-        "Medyan planlama süresi (s)": [f"{ps.loc[p, 'plan_time_s']:.2f}" for p in PLANNERS],
-        "Ort. ileri-geri geçiş": [f"{ps.loc[p, 'n_cusps']:.1f}" for p in PLANNERS],
-        "Ort. plan açıklığı (m)": [f"{ps.loc[p, 'min_clearance']:.2f}" for p in PLANNERS],
-        "En iyi yürütme — ideal kinematik": [f"{pct(best['kinematic'].loc[p, 'success_rate'])} ({CT[best['kinematic'].loc[p, 'controller']]})" for p in PLANNERS],
-        "En iyi yürütme — dinamik tesis": [f"{pct(best['dynamic'].loc[p, 'success_rate'])} ({CT[best['dynamic'].loc[p, 'controller']]})" for p in PLANNERS],
-    })
-    d = m[m.plant == "dynamic"]
-    t2 = pd.DataFrame({"Denetleyici": [CT[c] for c in CTRLS]})
-    for p in PLANNERS:
-        t2[f"{PL[p]} (dinamik)"] = [pct(d[(d.planner == p) & (d.controller == c)].success_rate.mean()) for c in CTRLS]
-    t2["Ort. son konum hatası, TrajOpt + dinamik (m)"] = [f"{d[(d.planner == 'trajopt') & (d.controller == c)].pos_err_mean.mean():.3f}" for c in CTRLS]
-    t2["Ort. son yönelim hatası, TrajOpt + dinamik (°)"] = [f"{d[(d.planner == 'trajopt') & (d.controller == c)].yaw_err_deg_mean.mean():.2f}" for c in CTRLS]
+    """Fill the README results block (between RESULTS markers) from the summary tables."""
+    from .results import overall_tables
+    t1, t2, note = overall_tables()
     cls = read_sum("D3_trackability_classes")
     kok = int(cls["kinematikte başarılı / dinamikte başarısız"].sum())
-    block = ("**Planlayıcılar (D1, 12 senaryo; ortalamalar başarılı planlar üzerinden):**\n\n" + md_table(t1) +
-             "\n\n**Denetleyiciler (D1 planları, dinamik tesiste yürütme başarısı):**\n\n" + md_table(t2) +
-             f"\n\n**Ana bulgu:** Aynı planlar ideal kinematik modelde ve fiziksel tesiste yürütüldüğünde {kok} plan–denetleyici "
-             "çifti “kinematikte başarılı / dinamikte başarısız” sınıfına düşmüştür. Bu çiftler ağırlıkla eğriliği süreksiz "
-             "planlardan (Hybrid A*, RRT*, State Lattice) gelir. Direksiyon hızı sınırını planlamaya katan TrajOpt yolları "
-             "fiziksel tesiste izlenebilir kalmıştır (ayrıntı: rapor §13.2). İmkânsız düzenlerde (S06, S06b) tüm planlayıcılar "
-             "başarısız olmuş ve nedenleri kaydedilmiştir. S07'de beklenmedik engel planı geçersiz kılmış ve yeniden "
-             "planlama tetiklenmiştir.\n\n"
-             "Şekiller: [yürütme matrisi](assets/figures/F04_execution_matrix.png), [S11 izleri](assets/figures/F07_S11_traces.png), "
-             "[geometri taramaları](assets/figures/F09_geometry_sweeps.png), [güvenlik payı](assets/figures/F13_margin_sweep.png).")
+    block = (note + "\n\n**Planlayıcılar:**\n\n" + md_table(t1) +
+             "\n\n**Denetleyiciler (dinamik tesis, uçtan uca başarı):**\n\n" + md_table(t2) +
+             f"\n\n**Ana bulgu:** Aynı planlar ideal kinematik modelde başarılıyken fiziksel tesiste {kok} plan–denetleyici "
+             "çifti başarısız olmuştur; bunlar eğriliği süreksiz planlardan (Hybrid A*, RRT*, State Lattice) gelir. "
+             "Direksiyon hızı sınırını planlamaya katan TrajOpt, iki modelde de en yüksek başarıyı vermiştir. "
+             "İmkânsız düzenlerde (S06, S06b) tüm planlayıcılar plan üretmemiş ve nedeni kaydedilmiştir.\n\n"
+             "Şekiller: [uçtan uca başarı](assets/figures/F15_overall_success.png), "
+             "[yürütme matrisi](assets/figures/F04_execution_matrix.png), [S11 izleri](assets/figures/F07_S11_traces.png), "
+             "[geometri taramaları](assets/figures/F09_geometry_sweeps.png).")
     rd = ROOT / "README.md"
     txt = rd.read_text(encoding="utf-8")
     a, b = "<!-- RESULTS:START -->", "<!-- RESULTS:END -->"

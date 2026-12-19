@@ -1,0 +1,5 @@
+planner,n_problems,plan_found_rate,correct_reject_rate,success_kinematic,success_dynamic,best_dynamic_rate,best_dynamic_controller
+hybrid_astar,10,1.0,1.0,0.7,0.225,0.5,pure_pursuit
+state_lattice,10,0.6,1.0,0.27499999999999997,0.125,0.2,mpc
+rrt_star,50,0.9,1.0,0.615,0.13,0.22,pure_pursuit
+trajopt,10,1.0,1.0,0.95,0.975,1.0,stanley

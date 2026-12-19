@@ -40,6 +40,14 @@ def pct(x):
     return "–" if pd.isna(x) else f"%{100 * x:.0f}"
 
 
+def pct1(x):
+    """Percentage with one decimal where needed (averages of 4 rates are multiples of 2.5 %)."""
+    if pd.isna(x):
+        return "–"
+    v = f"{100 * x:.1f}".rstrip("0").rstrip(".")
+    return f"%{v}"
+
+
 def f2(x, n=2):
     return "–" if pd.isna(x) else f"{x:.{n}f}"
 
@@ -89,8 +97,56 @@ def sec12(doc):
 
 
 # ---------------------------------------------------------------- 13
+def overall_tables():
+    """Overall (end-to-end) success tables shared by the report and the README.
+
+    One denominator for every method: all attempts on the ten solvable D1
+    scenarios (RRT*: x5 seeds). A plan that was not found is a failure.
+    """
+    o = s("D1_overall_planner").set_index("planner").reindex(PLANNERS)
+    ps = s("D1_planner_summary").set_index("planner").reindex(PLANNERS)
+    long = s("D1_overall_success")
+    piv = {p: long[long.plant == p].pivot(index="controller", columns="planner", values="success_rate")
+           .reindex(index=CTRLS, columns=PLANNERS) for p in ("kinematic", "dynamic")}
+    t1 = pd.DataFrame({
+        "Planlayıcı": [PL[p] for p in PLANNERS],
+        "Deneme (n)": [int(o.loc[p, "n_problems"]) for p in PLANNERS],
+        "Plan bulma": [pct(o.loc[p, "plan_found_rate"]) for p in PLANNERS],
+        "İmkânsız düzende doğru red": [pct(o.loc[p, "correct_reject_rate"]) for p in PLANNERS],
+        "Uçtan uca başarı, ideal kinematik": [pct1(o.loc[p, "success_kinematic"]) for p in PLANNERS],
+        "Uçtan uca başarı, dinamik tesis": [pct1(o.loc[p, "success_dynamic"]) for p in PLANNERS],
+        "Medyan planlama süresi (s)": [f2(ps.loc[p, "plan_time_s"]) for p in PLANNERS],
+    })
+    d = piv["dynamic"]
+    t2 = pd.DataFrame({"Denetleyici": [CT[c] for c in CTRLS]})
+    for p in PLANNERS:
+        t2[PL[p]] = [pct(d.loc[c, p]) for c in CTRLS]
+    t2["Ortalama, dinamik tesis"] = [pct1(d.loc[c].mean()) for c in CTRLS]
+    t2["Ortalama, ideal kinematik"] = [pct1(piv["kinematic"].loc[c].mean()) for c in CTRLS]
+    note = ("**Ölçüm:** D1'deki çözülebilir 10 senaryonun her biri (RRT\\*: 5 tohum) her planlayıcı–denetleyici çifti "
+            "için bir denemedir. Başarı, plan bulunması ve aracın çarpmadan, toleranslar içinde (≤ 0.25 m, ≤ 5°) park "
+            "etmesidir; plan bulunamayan deneme başarısız sayılır. Böylece tüm yöntemler aynı paydayla karşılaştırılır. "
+            "Planlayıcı satırlarındaki başarı dört denetleyicinin, denetleyici ortalamaları dört planlayıcının eşit "
+            "ağırlıklı ortalamasıdır. İmkânsız iki düzende (S06, S06b) doğru davranış plan üretmemektir ve ayrı sütunda verilir.")
+    return t1, t2, note
+
+
+def sub_overall(doc):
+    t1, t2, note = overall_tables()
+    return f"""## Genel başarı (uçtan uca)
+
+Bu bölüm her algoritmanın genel başarısını tek ve aynı ölçüyle verir; sonraki bölümler bu sonuçların nedenlerini ayrı ayrı inceler. {note}
+
+{doc.table("overall", "Planlayıcıların uçtan uca başarısı (D1). Başarı oranları dört denetleyicinin ortalamasıdır.", table(t1))}
+
+{doc.table("overall_ct", "Denetleyicilerin dinamik tesiste uçtan uca başarısı (D1), planlayıcıya göre.", table(t2))}
+
+<<figure:F15_overall_success.png|Planlayıcı × denetleyici uçtan uca başarı: solda ideal kinematik yürütme, sağda dinamik tesis. Payda, çözülebilir senaryolardaki tüm denemelerdir.>>"""
+
+
 def sec13(doc):
     parts = ["# 13. Sonuçlar ve Geometri Bazlı Analiz"]
+    parts.append(sub_overall(doc))
     parts.append(sub_planners(doc))
     parts.append(sub_trackability(doc))
     parts.append(sub_geometry(doc))
@@ -184,7 +240,7 @@ def sub_trackability(doc):
 
 Bu bölüm projenin ana sorusunu yanıtlar. D1'deki **aynı** planlar, hem ideal kinematik modelde hem de fiziksel tesiste, dört denetleyiciyle yürütülmüştür (Tablo <<tab:exec>>, Şekil <<fig:F04_execution_matrix>>).
 
-{doc.table("exec", "Yürütme başarı oranları: aynı planlar, ideal kinematik (kin.) ve dinamik tesis (din.). Yalnızca planın bulunduğu koşular dahildir.", table(tab))}
+{doc.table("exec", "Koşullu yürütme başarısı: aynı planlar, ideal kinematik (kin.) ve dinamik tesis (din.). Payda yalnızca planın bulunduğu denemelerdir (uçtan uca başarı için Tablo <<tab:overall>>).", table(tab))}
 
 <<figure:F04_execution_matrix.png|Planlayıcı × denetleyici yürütme başarısı: solda ideal kinematik yürütme, sağda dinamik tesis.>>
 
@@ -226,6 +282,11 @@ def sub_geometry(doc):
                      "Paralel: en uzun boşlukta geçiş sayısı": f2(cp.sort_values("value").n_cusps.iloc[-1], 1) if len(cp) else "–"})
     ex = s("D4_geometry_exec")
     exd = ex[(ex.plant == "dynamic")].groupby(["sweep", "planner"]).exec_success.mean().unstack()
+    sl_better = all(exd.loc[sw, "state_lattice"] > max(exd.loc[sw, "hybrid_astar"], exd.loc[sw, "rrt_star"])
+                    for sw in ("parallel_gap", "perpendicular_aisle"))
+    sl_txt = (" State Lattice'in ilkelleri uçlarda sıfır eğrilikle birleştiği için eğrilik süreklidir; bu taramalarda "
+              "Hybrid A\\* ve RRT\\*'tan daha yüksek dinamik başarıya ulaşmıştır. Bu sonuç 13.2'deki eğrilik sürekliliği "
+              "açıklamasını bağımsız olarak destekler." if sl_better else "")
     vlen = 4.6
 
     def thr_text(df):
@@ -262,7 +323,7 @@ Paralel park boşluğu 4.9 m'den (araç boyu + 0.3 m) 8.2 m'ye, dik park koridor
 - **Çözülebilirlik eşiği.** Paralel taramada tüm tohumlarda çözülen en kısa boşluk {pbest:g} m'dir ({", ".join(pwin)}; araç boyunun {pbest / vlen:.2f} katı). Bunun altında 30 s içinde hiçbir planlayıcı çözüm bulamamıştır (Hybrid A\* ve RRT\* `TIMEOUT`, State Lattice `SEARCH_EXHAUSTED`, TrajOpt `OPT_NO_WARMSTART`). Dik park taramasında tüm tohumlarda çözülen en dar koridor {abest:g} m'dir ({", ".join(awin)}). {("Daha dar koridorda kısmi başarı: " + part_txt + ". ") if part_txt else ""}Eşiğin altındaki başarısızlıklar zaman veya çözünürlük bütçesine bağlıdır; bir çözümün kuramsal olarak var olmadığını kanıtlamaz.
 - **Başlangıç koşuluna duyarlılık.** S02'de boşluk 5.75 m olmasına rağmen ({s02_ok} çözmüştür) bu taramada 5.8 m çözülememiştir. İki düzen arasındaki fark şerit genişliği (4.5 m / 5.0 m) ve başlangıç pozudur. Çözülebilirlik eşiği yalnızca boşluk uzunluğuna değil, aracın manevraya nereden başladığına ve aramanın sezgisel ile analitik genişleme davranışına da bağlıdır. Sınıra yakın düzenlerde planlayıcılar kırılgandır.
 - **Ayrıklaştırma etkisi.** {("Monoton olmayan davranış: " + "; ".join(nonmono) + " daha uzun bir boşlukta çözüm bulamamış, daha kısa bir boşlukta bulmuştur. Bu durum, kafes/ızgara noktalarının hedef pozuna göre konumunun boşluk uzunluğuyla değişmesinin bir sonucudur. ") if nonmono else ""}Boşluk daraldıkça çözüm bulan planlayıcılarda ileri-geri geçiş sayısı artar (tablo).
-- **Dinamik yürütme.** Geometri üzerinden ortalama dinamik yürütme başarısı (LQR ve MPC birlikte) paralel taramada TrajOpt için {pct(exd.loc["parallel_gap", "trajopt"])}, Hybrid A\* için {pct(exd.loc["parallel_gap", "hybrid_astar"])}, State Lattice için {pct(exd.loc["parallel_gap", "state_lattice"])} ve RRT\* için {pct(exd.loc["parallel_gap", "rrt_star"])}; dik park taramasında sırasıyla {pct(exd.loc["perpendicular_aisle", "trajopt"])}, {pct(exd.loc["perpendicular_aisle", "hybrid_astar"])}, {pct(exd.loc["perpendicular_aisle", "state_lattice"])} ve {pct(exd.loc["perpendicular_aisle", "rrt_star"])} olmuştur. State Lattice'in ilkelleri uçlarda sıfır eğrilikle birleştiği için eğrilik süreklidir. Bu nedenle bulduğu planlar, Hybrid A\* ve RRT\* planlarına göre dinamik tesiste daha iyi izlenmiştir. Bu sonuç 13.2'deki eğrilik sürekliliği açıklamasını bağımsız olarak destekler."""
+- **Dinamik yürütme.** Geometri üzerinden ortalama uçtan uca dinamik başarı (LQR ve MPC birlikte; plan bulunamayan koşu başarısız sayılır) paralel taramada TrajOpt için {pct(exd.loc["parallel_gap", "trajopt"])}, Hybrid A\* için {pct(exd.loc["parallel_gap", "hybrid_astar"])}, State Lattice için {pct(exd.loc["parallel_gap", "state_lattice"])} ve RRT\* için {pct(exd.loc["parallel_gap", "rrt_star"])}; dik park taramasında sırasıyla {pct(exd.loc["perpendicular_aisle", "trajopt"])}, {pct(exd.loc["perpendicular_aisle", "hybrid_astar"])}, {pct(exd.loc["perpendicular_aisle", "state_lattice"])} ve {pct(exd.loc["perpendicular_aisle", "rrt_star"])} olmuştur.{sl_txt}"""
 
 
 def sub_uncertainty(doc):
@@ -437,13 +498,13 @@ def sub_random(doc):
              "Medyan süre (s)": f2(t.loc[pl, "plan_time_s"]), "Ort. geçiş": f2(t.loc[pl, "n_cusps"], 1)}
         for c in ["lqr", "mpc"]:
             y = ex[(ex.planner == pl) & (ex.controller == c) & (ex.plant == "dynamic")]
-            r[f"{CT[c]} din. yürütme"] = pct(y.exec_success.mean()) if len(y) else "–"
+            r[f"{CT[c]} din. uçtan uca"] = pct(y.exec_success.mean()) if len(y) else "–"
         rows.append(r)
     _k = ex[(ex.planner.isin(["hybrid_astar", "rrt_star"])) & (ex.controller == "lqr") & (ex.plant == "kinematic")].exec_success
     kin_rng = pct(_k.min()) if np.isclose(_k.min(), _k.max()) else f"{pct(_k.min())}–{pct(_k.max())}"
     return f"""## 13.8 Farklı başlangıç pozları (D10)
 
-S08'de başlangıç pozu sabit tohumlarla rastgele oynatılmıştır (20 tohum; konum σ = 0.8 m, yönelim σ = 8°). Yürütme oranları yalnızca planın bulunduğu koşular üzerinden hesaplanmıştır.
+S08'de başlangıç pozu sabit tohumlarla rastgele oynatılmıştır (20 tohum; konum σ = 0.8 m, yönelim σ = 8°). Yürütme oranları uçtan ucadır: payda 20 başlangıcın tümüdür, plan bulunamayan başlangıç başarısız sayılır.
 
 {doc.table("d10", "Rastgele başlangıç pozları (S08).", table(pd.DataFrame(rows)))}
 
@@ -463,18 +524,18 @@ def sub_strengths(doc):
         x = d[d.sc.isin(scs)]
         for pl in PLANNERS:
             y = x[x.planner == pl]
-            ps = y.drop_duplicates(["scenario", "seed"]).plan_success.mean()
+            att = y.drop_duplicates(["scenario", "seed"])
             ex = y[(y.plant == "dynamic")]
-            best = ex.groupby("controller").success.mean().max() if len(ex) else np.nan
-            r[PL[pl]] = f"{pct(ps)} / {pct(best)}"
+            e2e = ex.success.fillna(0).sum() / (len(att) * len(CTRLS))
+            r[PL[pl]] = f"{pct(att.plan_success.mean())} / {pct1(e2e)}"
         rows.append(r)
     return f"""## 13.9 Geometriye göre güçlü ve zayıf yanlar
 
-Tablo <<tab:strength>>, D1 verisini geometri türlerine göre gruplayarak yöntemlerin güçlü ve zayıf yanlarını özetler. Her hücrede iki değer vardır: planlama başarısı ve en iyi denetleyiciyle dinamik tesiste yürütme başarısı. Yürütme başarısı yalnızca bulunan planlar üzerinden hesaplanmıştır.
+Tablo <<tab:strength>>, D1 verisini geometri türlerine göre gruplayarak yöntemlerin güçlü ve zayıf yanlarını özetler. Her hücrede iki değer vardır: planlama başarısı ve dinamik tesiste uçtan uca başarı (dört denetleyicinin ortalaması; plan bulunamayan deneme başarısız sayılır). İmkânsız düzenlerde doğru sonuç plan üretmemektir; bu satırda ikinci değer anlamsızdır ve %0'dır.
 
-{doc.table("strength", "Geometri türüne göre planlama başarısı / en iyi dinamik yürütme başarısı (D1).", table(pd.DataFrame(rows)))}
+{doc.table("strength", "Geometri türüne göre planlama başarısı / dinamik tesiste uçtan uca başarı (D1).", table(pd.DataFrame(rows)))}
 
-Tablo üç gözlemi özetler. (i) Planlama başarısı açısından dar ve kısıtlı geometriler yöntemleri ayırt eder: State Lattice ayrıklaştırma, RRT\\* dar geçit nedeniyle çözüm kaybeder. (ii) Yürütme başarısı açısından ayırıcı etken geometri değil, planın eğrilik sürekliliğidir: aynı geometride TrajOpt planları en iyi dinamik yürütme oranını verir. (iii) Hiçbir yöntem imkânsız düzenlerde (S06, S06b) plan üretmez ve başarısızlık nedeni her zaman kaydedilir."""
+Tablo üç gözlemi özetler. (i) Planlama başarısı açısından dar ve kısıtlı geometriler yöntemleri ayırt eder: State Lattice ayrıklaştırma, RRT\\* dar geçit nedeniyle çözüm kaybeder. (ii) Yürütme başarısı açısından ayırıcı etken geometri değil, planın eğrilik sürekliliğidir: aynı geometride TrajOpt planları en yüksek uçtan uca dinamik başarıyı verir. (iii) Hiçbir yöntem imkânsız düzenlerde (S06, S06b) plan üretmez ve başarısızlık nedeni her zaman kaydedilir."""
 
 
 # ---------------------------------------------------------------- 14/15
