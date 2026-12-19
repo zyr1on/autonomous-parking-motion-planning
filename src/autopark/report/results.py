@@ -388,7 +388,7 @@ def sub_cost(doc):
     ps = s("D1_planner_summary").set_index("planner")
     return f"""## 13.5 Hesaplama maliyeti ve arama yönü (D6)
 
-Bölüm 6'daki zaman tersinirlik argümanı deneysel olarak sınanmıştır. Her planlayıcı, ileri (başlangıç→hedef), ters (hedef→başlangıç) ve otomatik (önce ters) modlarda çalıştırılmıştır (Tablo <<tab:d6>>, Şekil <<fig:F11_search_direction>>).
+Bölüm 6'daki zaman tersinirlik argümanı deneysel olarak sınanmıştır. Her planlayıcı, ileri (başlangıç→hedef; algoritmaların orijinal arama yönü), ters (hedef→başlangıç) ve otomatik (önce ters; diğer tüm deneylerde kullanılan mod) modlarda çalıştırılmıştır (Tablo <<tab:d6>>, Şekil <<fig:F11_search_direction>>).
 
 {doc.table("d6", "Arama yönünün etkisi (D6: S01, S02, S03, S03b, S05, S09, S06b; 30 s bütçe).", table(pd.DataFrame(rows)))}
 
@@ -567,15 +567,39 @@ Genel başarı tablosu bütün senaryoların ortalamasıdır; bir yöntem bazı 
 
 
 # ---------------------------------------------------------------- 14/15
+def grid_edges() -> str:
+    """Which tuned controller parameters sit on the edge of the T0 grid (read from best.json)."""
+    from ..experiments.tuning import GRIDS
+    f = RES / "T0_tuning" / "best.json"
+    if not f.exists():
+        return "doğrulanmadı"
+    best = json.loads(f.read_text(encoding="utf-8"))
+    out = []
+    for c in CTRLS:
+        parts = []
+        for k, v in best[c]["params"].items():
+            g = GRIDS[c]["grid"][k]
+            if np.isclose(v, min(g)):
+                parts.append(f"`{k}` en küçük")
+            elif np.isclose(v, max(g)):
+                parts.append(f"`{k}` en büyük")
+        if parts:
+            out.append(f"{CT[c]}: {', '.join(parts)}")
+    return "; ".join(out) if out else "hiçbiri"
+
+
 def sec14():
-    return """# 14. Sınırlılıklar
+    return SEC14.replace("<<EDGES>>", grid_edges())
+
+
+SEC14 = """# 14. Sınırlılıklar
 
 - **Fiziksel model.** Yürütme tesisi düz zeminde, harmanlanmış kinematik/dinamik tek izli bir modeldir ve `tanh` doymalı basit bir lastik modeli kullanır. Model parametreleri temsilî varsayımlardır ve gerçek bir araçla doğrulanmamıştır. Süspansiyon, yük aktarımı ve Ackermann geometrisi modellenmemiştir.
 - **Hız aralığı.** Park hızlarında lastik kaymasının etkisi küçüktür. Raporlanan izlenebilirlik farkı ağırlıkla aktüatör dinamiğinden (direksiyon hızı sınırı, gecikme, boylamasına gecikme) kaynaklanır. Kayma etkisi yalnızca düşük sürtünme ve iki kat hızda belirginleşmiştir (13.4).
-- **Denetleyici ayarı.** Denetleyiciler, hiçbir deneyde kullanılmayan dört ayar senaryosunda (S01, S03, S03b ve S04 düzenlerinin farklı boşluk, koridor, açı ve başlangıç pozlu varyantları) eşit bütçeli 3×3'lük bir ızgarayla ayarlanmıştır. Seçilen değerlerin bir kısmı ızgaranın kenarındadır (LQR ve Pure Pursuit en küçük, Stanley en büyük değerlerde); daha geniş bir ızgara daha iyi değerler verebilir. Planlayıcılar tek bir parametre setiyle ve 30 s bütçeyle değerlendirilmiştir; farklı ayarlarla sıralama değişebilir.
-- **Planlayıcı uyarlamaları.** Hybrid A\\* ağırlıklı A\\* (w = 2) kullanır ve optimal değildir. State Lattice 16 yönlü tek bir ilkel kümesiyle sınanmıştır; daha zengin bir küme sonuçlarını iyileştirebilir. RRT\\* sabit yineleme ve zaman bütçesiyle çalıştırılmıştır. TrajOpt'ta çarpışma kısıtları düğümlerde uygulanır ve düğümler arası açıklık sonradan denetlenir (Bölüm 8).
+- **Denetleyici ayarı.** Denetleyiciler, hiçbir deneyde kullanılmayan dört ayar senaryosunda (S01, S03, S03b ve S04 düzenlerinin farklı boşluk, koridor, açı ve başlangıç pozlu varyantları) eşit bütçeli 3×3'lük bir ızgarayla ayarlanmıştır. Seçilen değerlerin bir kısmı ızgaranın kenarındadır (<<EDGES>>); daha geniş bir ızgara daha iyi değerler verebilir. Planlayıcılar tek bir parametre setiyle ve 30 s bütçeyle değerlendirilmiştir; farklı ayarlarla sıralama değişebilir.
+- **Planlayıcı uyarlamaları.** Algoritmalar kaynaklarındaki biçimleriyle gerçeklenmiştir; A\\* tabanlı aramalar standart (ağırlıksız) sezgisel kullanır. Bilinçli farklar: aramalar önce hedeften başlar (Bölüm 6; orijinal ileri yön D6'da ayrıca ölçülmüştür), Hybrid A\\*'ın yumuşatma adımının yerini TrajOpt alır ve Pure Pursuit ile Stanley geri vitese uyarlanmıştır. Hybrid A\\* sürekli pozları hücrelerde birleştirdiği için optimal değildir. State Lattice 16 yönlü tek bir ilkel kümesiyle sınanmıştır; daha zengin bir küme sonuçlarını iyileştirebilir. RRT\\* sabit yineleme ve zaman bütçesiyle çalıştırılmıştır. TrajOpt'ta çarpışma kısıtları düğümlerde uygulanır ve düğümler arası açıklık sonradan denetlenir (Bölüm 8).
 - **Yeniden planlama.** Yürütme sırasında plan geçersizleşince aynı planlayıcı mevcut pozdan yeniden çağrılır; TrajOpt'ta bu, Hybrid A\\* sıcak başlangıcı dahil tam bir optimizasyondur ve yeniden planlama süresi saniyeler mertebesindedir (araç bu sırada durur). TrajOpt planları zamanlamayı da içerir; yürütücü planlanan hızı hız profilinin üst sınırı olarak kullanır.
-- **Düzeltilen hatalar ve değişiklikler.** 2026-12-18'de iki hata düzeltilmiş ve tüm deneyler yeniden koşulmuştur: tesisin hız döngüsünde geri viteste fren `max_accel` ile sınırlanıyordu (1 m/s'den durma mesafesi geride ileridekinin yaklaşık iki katıydı); MPC direksiyon hızı kısıtını önceki komut yerine gecikmeli ölçülen açıya uyguluyordu. Aynı gün denetleyici ayarı ayrı bir ayar kümesine taşınmış, TrajOpt yeniden planlaması Hybrid A\\* yerine TrajOpt ile yapılmaya ve TrajOpt'un planladığı hız yürütmede kullanılmaya başlanmıştır.
+- **Düzeltilen hatalar ve değişiklikler.** 2026-12-18'de iki hata düzeltilmiş ve tüm deneyler yeniden koşulmuştur: tesisin hız döngüsünde geri viteste fren `max_accel` ile sınırlanıyordu (1 m/s'den durma mesafesi geride ileridekinin yaklaşık iki katıydı); MPC direksiyon hızı kısıtını önceki komut yerine gecikmeli ölçülen açıya uyguluyordu. Aynı gün denetleyici ayarı ayrı bir ayar kümesine taşınmış, TrajOpt yeniden planlaması Hybrid A\\* yerine TrajOpt ile yapılmaya ve TrajOpt'un planladığı hız yürütmede kullanılmaya başlanmıştır. 2026-12-19'da Hybrid A\\* ve State Lattice ağırlıklı A\\* (w = 2) yerine standart A\\* ile çalıştırılmaya başlanmış (ön ölçümde çözülen senaryolar değişmedi, yalnızca süreler uzadı), denetleyici ayarı ve tüm deneyler yeniden koşulmuştur.
 - **Güvenlik payı.** Pay, dikdörtgenin her yönde büyütülmesiyle uygulanır. Bu yöntem köşelerde Minkowski toplamından daha muhafazakârdır (Bölüm 2).
 - **İstatistik.** Deterministik planlayıcılar her senaryoda tek bir koşu üretir. Rastgelelik yalnızca RRT\\* tohumlarında, başlangıç pozu oynatmasında ve ölçüm gürültüsünde vardır. Oranlar küçük örneklemlerden hesaplandığından kesin üstünlük iddiası olarak okunmamalıdır.
 - **Kapsam.** Algılama, konum belirleme, hareketli engel öngörüsü ve 3B arazi kapsam dışıdır. Süre ölçümleri tek bir makinede alınmıştır."""

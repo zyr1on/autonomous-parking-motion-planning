@@ -74,6 +74,11 @@ Gereksinim izlenebilirliği: [docs/PLAN.md](docs/PLAN.md), kanıtlar: [docs/izle
 | LQR | Arka aks hata modeli, her adımda ayrık Riccati | Tek tasarım iki vitesi kapsar | Kısıtları bilmez |
 | MPC (OSQP) | Önizlemeli doğrusal model; `|δ|` ve `|δ̇|` kısıtları | Aktüatör sınırlarını bilir | Hesaplama yükü |
 
+**Orijinal algoritmalarla farklar:** Algoritmalar kaynaklarındaki biçimleriyle gerçeklenmiştir; A\* tabanlı aramalar standart (ağırlıksız, w = 1) sezgiselle çalışır. Bilinçli farklar şunlardır:
+- **Arama yönü:** Hybrid A\*, State Lattice ve RRT\* aramaya önce hedeften (park yerinden çıkış yönünde) başlar, bulamazsa başlangıçtan arar. Araç iki yönde de gidebildiği için hedeften bulunan yol ters çevrildiğinde geçerli bir park manevrasıdır; algoritmanın kendisi değişmez. Orijinal yön (başlangıçtan ileri) D6 deneyinde ayrıca ölçülmüştür: dar senaryolarda çözüm bulamaz (rapor 13.5).
+- **Yumuşatma:** Hybrid A\*'ın orijinalinde aramadan sonra bir yol yumuşatma adımı vardır. Burada bu rolü TrajOpt üstlenir; tablolardaki “Hybrid A\*” yumuşatılmamış ham yoldur.
+- **Geri vites:** Pure Pursuit ve Stanley'nin orijinal yasaları ileri sürüş içindir. Park geri vites gerektirdiği için geri viteste Pure Pursuit aynı geometriyi ters yönde uygular; Stanley ise arka aks hatası ve eğrilik ileri beslemesiyle çalışır.
+
 **Çarpışma denetimi:** Araç gövdesi yönlendirilmiş dikdörtgendir; planlayıcılar Ayırıcı Eksen Teoremi (SAT) ile vektörize ve kesin test kullanır, açıklık ölçümleri shapely ile yapılır.
 
 **Yürütme:** Plan sabit vitesli parçalara bölünür; her parçanın sonunda araç durur ve vites değiştirir. Bir izleyici çarpışmayı, izleme ıraksamasını ve dünyadaki değişiklikleri denetler; plan geçersizleşirse araç durur ve mevcut pozdan yeniden planlar.

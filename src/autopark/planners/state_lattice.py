@@ -26,7 +26,7 @@ class StateLatticeConfig:
     reverse_cost: float = 1.5
     switch_cost: float = 4.0
     curvature_cost: float = 0.3
-    heuristic_weight: float = 2.0
+    heuristic_weight: float = 1.0   # 1 = standard A*
     snap_radius: float = 0.6         # search radius for lattice states near start/goal [m]
     snap_max_candidates: int = 12
     max_nodes: int = 80000

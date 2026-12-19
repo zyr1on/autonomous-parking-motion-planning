@@ -32,7 +32,7 @@ class HybridAStarConfig:
     analytic_every: int = 1
     analytic_tries: int = 6
     max_nodes: int = 60000
-    heuristic_weight: float = 2.0   # weighted A*: faster, bounded suboptimality
+    heuristic_weight: float = 1.0   # 1 = standard A* (>1: weighted A*, faster, bounded suboptimality)
     # "forward": start->goal, "reverse": goal->start (escape from the slot, then
     # time-reverse the path), "auto": reverse first, forward with the remaining budget
     direction: str = "auto"

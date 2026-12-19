@@ -135,7 +135,7 @@ def _error_model(v, L, kappa, dt):
 @dataclass
 class LQRConfig:
     q_e: float = 1.0
-    q_psi: float = 0.5    # tuned in T0 on the separate tuning set (grid 0.5/1.5/4.0)
+    q_psi: float = 4.0    # tuned in T0 on the separate tuning set (grid 0.5/1.5/4.0)
     r: float = 0.5        # tuned in T0 on the separate tuning set (grid 0.5/2.0/6.0)
     v_min: float = 0.3
 
