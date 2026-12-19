@@ -28,11 +28,6 @@ N_H = len(DIRS)
 DATA_DIR = FsPath(__file__).resolve().parent / "data"
 
 
-def heading_index(yaw: float) -> int:
-    d = np.abs(np.angle(np.exp(1j * (HEADINGS - yaw))))
-    return int(np.argmin(d))
-
-
 def _spiral(params, th0, n=61):
     k1, k2, sf = params
     s = np.linspace(0.0, sf, n)
