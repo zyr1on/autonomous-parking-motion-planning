@@ -15,3 +15,5 @@ docs/report/*
 # Local tooling caches
 .ruff_cache/
 .mypy_cache/
+# Local assistant notes (not part of the project)
+CLAUDE.md

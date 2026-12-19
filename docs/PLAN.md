@@ -43,7 +43,7 @@ README'deki mevcut 10 kaynak henüz **doğrulanmadı**; Faz 2'de tek tek web üz
 | `assets/` | Üretilen şekiller (`figures/`), GIF/MP4 (`media/`) |
 | **`tests/` (YENİ, kök dizin)** | pytest birim/entegrasyon testleri. Gerekçe: pytest konvansiyonu, kaynak paketin dağıtımından ayrı tutulması. Alternatif: `src/autopark/tests/` (yeni üst klasör gerekmez) — **Soru 1**. |
 
-Kök dizine ayrıca `pyproject.toml`, `.gitignore`, `CLAUDE.md` eklenir. `requirements.txt` içinde `-e .` satırı olacağı için `pip install -r requirements.txt` paketi de kurar.
+Kök dizine ayrıca `pyproject.toml` ve `.gitignore` eklenir. `requirements.txt` içinde `-e .` satırı olacağı için `pip install -r requirements.txt` paketi de kurar.
 
 ---
 
@@ -206,7 +206,7 @@ Tekrarlanabilirlik: her koşu `(scenario, planner, controller, seed)` ile tanım
 - Konular (her biri ≥2–3): nonholonomic & Reeds–Shepp/Dubins; kinematik/dinamik bisiklet modeli; Hybrid A* (Dolgov ve ark. + park uygulamaları); State Lattice (Pivtoraiko & Kelly ve ilgili); RRT/RRT*; trajectory optimization & optimizasyon tabanlı çarpışma kaçınma (ör. OBCA ailesi); Pure Pursuit; Stanley; LQR/MPC yol izleme; survey'ler; ders kitapları (LaValle, Rajamani, …).
 - PythonRobotics: ilgili algoritma sayfaları ve atıfları listelenir; lisans (MIT — doğrulanacak) ve atıf belirtilir; kod kopyalanmaz, yalnızca test kehaneti/karşılaştırma.
 - Çıktılar: `references/references.md` (konu gruplu, 1 cümle önem, doğrulama durumu, açık erişim PDF bağlantısı varsa), `references/references.bib`, `references/source_map.md` (kaynak → rapor bölümü).
-- PDF'leri koyduğunuzda: PDF↔bib eşleme ve rapor atıflarını rafine etme adımı (bkz. Bölüm 9, skill önerisi).
+- PDF'leri koyduğunuzda: PDF↔bib eşleme ve rapor atıflarını rafine etme adımı.
 
 ### 7.2 Rapor üretimi (Türkçe)
 `py -m autopark.report build` → `docs/report/teorik_rapor.md` (şablon metin + otomatik tablolar/şekiller) → pandoc → `teorik_rapor.docx` (+ isteğe bağlı PDF).
@@ -225,16 +225,7 @@ Rapor bölümleri: R§1 Giriş & problem tanımı · R§2 Configuration Space ·
 
 ---
 
-## 8. CLAUDE.md
-Kök dizine eklendi (bu plan ile birlikte). İçerik: amaç, klasör yapısı, dil kuralları, komutlar, kodlama standartları, "yapma" listesi, commit kuralları.
-
-## 9. Skill Kararı
-- **Şimdi oluşturulmayacak.** Deney koşturma ve rapor üretimi tek komutlu CLI'lar olacak (`autopark.experiments`, `autopark.report`), CLAUDE.md'de belgelenir; ayrı skill tekrar yaratır.
-- **Faz 7 sonunda önerilecek:** `sync-reference-pdfs` — `references/pdf/` içine eklenen PDF'lerin metadata'sını `.bib` ile eşleştirip eksik/uyumsuzları raporlayan, kaynak→bölüm eşlemesini güncelleyen tekrar eden iş. Gerçekten tekrarlanan tek iş budur.
-
----
-
-## 10. Fazlar, Çıktılar ve Kabul Kriterleri
+## 8. Fazlar, Çıktılar ve Kabul Kriterleri
 
 | Faz | İş | Çıktı | Kabul kriteri |
 |-----|----|-------|---------------|
@@ -253,7 +244,7 @@ Her faz sonunda yerel commit (İngilizce, **Claude ibaresi/trailer olmadan**); *
 
 ---
 
-## 11. Riskler
+## 9. Riskler
 - CasADi/IPOPT çözüm süresi uzun olabilir → zaman aşımı ve `OPT_INFEASIBLE` kaydı; MPC için kısa ufuk.
 - Park hızlarında lastik dinamiği etkisi küçük → bu bir bulgu olarak raporlanır, abartılmaz.
 - Görsel docx doğrulaması için uygun görüntüleyici yok (Soru 2).

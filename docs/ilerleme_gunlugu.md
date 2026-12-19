@@ -7,7 +7,7 @@ Tarihler git geçmişinden alınmıştır (`git log --date=short`). Her girdi, o
 | Faz | İş paketi | Çıktı | Durum |
 |-----|-----------|-------|-------|
 | F0 | Proje iskeleti, klasör yapısı, ekip CV'leri | README iskeleti, `cv/` | ✔ 2026-11-11 / 2026-11-15 |
-| F0 | Altyapı ve bağımlılıklar | `requirements.txt`, `pyproject.toml`, `CLAUDE.md`, plan | ✔ 2026-12-18 |
+| F0 | Altyapı ve bağımlılıklar | `requirements.txt`, `pyproject.toml`, plan | ✔ 2026-12-18 |
 | F1 | Araç modeli, çarpışma denetimi, senaryo kataloğu | `vehicle/`, `collision/`, 16 senaryo | ✔ 2026-12-18 |
 | F2 | Literatür ve kaynak doğrulama | 50 doğrulanmış kaynak, `.bib`, kaynak→bölüm eşlemesi | ✔ 2026-12-18 |
 | F3 | Reeds–Shepp ve Dubins eğrileri | `geometry/`, PythonRobotics ile çapraz doğrulama | ✔ 2026-12-18 |
